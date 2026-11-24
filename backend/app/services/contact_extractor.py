@@ -255,27 +255,31 @@ def extract_name(text: str, is_name_step: bool = False) -> Optional[str]:
     # e.g. "my name is Aryan Kumar", "you can call me Aryan", "this is Aryan Kumar", "I am Aryan Kumar"
     intro_pattern = (
         r"(?i)\b(?:my\s+name\s+is|you\s+can\s+call\s+me|this\s+is|i\s+am|it\'?s|name\s*[:\-])\s+"
-        r"([A-Za-z]+(?:\s+[A-Za-z]+)*)"
+        r"([A-Za-z\-]+(?:\s+[A-Za-z\-]+)*)"
     )
     m = re.search(intro_pattern, trimmed)
     if m:
         raw_words = m.group(1).split()
         clean_words = []
         for w in raw_words:
-            if w.lower() in NAME_STOP_WORDS or not w.isalpha():
+            if w.lower() in NAME_STOP_WORDS or not w.replace("-", "").isalpha():
                 break
-            clean_words.append(w.capitalize())
+            clean_words.append("-".join(part.capitalize() for part in w.split("-")))
         if clean_words:
             name = " ".join(clean_words)
             if 2 <= len(name) <= 60 and not any(w in name.lower() for w in INVALID_NAME_WORDS):
                 return name
 
     # 2. Correction phrasing: e.g. "Actually my name is Aryan Sharma", "No, it's Aryan Sharma"
-    correction_pattern = r"(?i)\b(?:actually|no|correction|instead|correct\s+name\s+is)\s+(?:my\s+name\s+is\s+)?([A-Za-z]+(?:\s+[A-Za-z]+)*)"
+    correction_pattern = r"(?i)\b(?:actually|no|correction|instead|correct\s+name\s+is)\s+(?:my\s+name\s+is\s+)?([A-Za-z\-]+(?:\s+[A-Za-z\-]+)*)"
     m_corr = re.search(correction_pattern, trimmed)
     if m_corr:
         raw_words = m_corr.group(1).split()
-        clean_words = [w.capitalize() for w in raw_words if w.isalpha() and w.lower() not in NAME_STOP_WORDS]
+        clean_words = [
+            "-".join(part.capitalize() for part in w.split("-"))
+            for w in raw_words
+            if w.replace("-", "").isalpha() and w.lower() not in NAME_STOP_WORDS
+        ]
         if clean_words:
             name = " ".join(clean_words)
             if 2 <= len(name) <= 60 and not any(w in name.lower() for w in INVALID_NAME_WORDS):

@@ -226,6 +226,7 @@ class VoiceOrchestrator:
         agent_error = turn_result.get("error")
 
         # 5. Conversational Spoken Presentation Layer & Local Piper TTS Synthesis
+        t_format = time.perf_counter()
         from app.services.voice_formatter import (
             format_spoken_response,
             strip_and_rephrase_property_ids,
@@ -246,6 +247,7 @@ class VoiceOrchestrator:
 
         # Natural Speech Formatting: ensure human-like consultant cadence, dirham pronunciation, and 12-hr times
         spoken_reply = format_speech_for_tts(spoken_reply, user_asked_id=ask_id)
+        formatting_time = time.perf_counter() - t_format
 
         audio_b64: Optional[str] = None
         duration_sec: float = 0.0
@@ -283,11 +285,21 @@ class VoiceOrchestrator:
         elif tts_error and synthesize_audio:
             status = "tts_error"
 
+        exec_stats = turn_result.get("execution_stats") or {}
+        llm_sec = float(exec_stats.get("llm_generation_seconds", 0.0))
+        langgraph_tool_sec = max(0.0, agent_time - llm_sec)
+        is_llm_backed = llm_sec > 0.0
+
         metadata = {
             "stt_seconds": round(stt_time, 3),
-            "agent_seconds": round(agent_time, 3),
+            "llm_seconds": round(llm_sec, 3),
+            "langgraph_tool_seconds": round(langgraph_tool_sec, 3),
+            "response_formatting_seconds": round(formatting_time, 3),
             "tts_seconds": round(tts_time, 3),
-            "total_turn_seconds": round(total_time, 3),
+            "total_server_orchestration_seconds": round(total_time, 3),
+            "agent_seconds": round(agent_time, 3),
+            "is_llm_backed": is_llm_backed,
+            "mode": "llm_backed" if is_llm_backed else "deterministic_fallback",
             "stt_model": getattr(self.voice_service.stt, "model_name", "faster-whisper"),
             "tts_engine": getattr(self.voice_service.tts, "engine_name", "piper"),
             "tools_used": tools_used,
@@ -296,7 +308,7 @@ class VoiceOrchestrator:
             "spoken_response": spoken_reply,
         }
 
-        # Phase 13 Observability event logging
+        # Phase 13/14 Observability event logging
         try:
             from app.services.observability_service import record_event
             if audio_input is not None and stt_time > 0:
@@ -325,7 +337,19 @@ class VoiceOrchestrator:
                 duration_ms=total_time * 1000.0,
                 status="success" if status == "ok" else "error",
                 correlation_id=active_conv_id,
-                payload={"intent": detected_intent, "tools_used": tools_used},
+                payload={
+                    "intent": detected_intent,
+                    "tools_used": tools_used,
+                    "is_llm_backed": is_llm_backed,
+                    "mode": "llm_backed" if is_llm_backed else "deterministic_fallback",
+                    "breakdown_ms": {
+                        "stt": round(stt_time * 1000.0, 1),
+                        "llm": round(llm_sec * 1000.0, 1),
+                        "langgraph_tool": round(langgraph_tool_sec * 1000.0, 1),
+                        "response_formatting": round(formatting_time * 1000.0, 1),
+                        "tts": round(tts_time * 1000.0, 1),
+                    },
+                },
                 error_message=agent_error or tts_error,
             )
         except Exception:

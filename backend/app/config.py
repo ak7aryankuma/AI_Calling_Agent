@@ -56,6 +56,12 @@ class Settings(BaseSettings):
     agent_history_limit: int = 10
     agent_db_path: str = "data/agent_conversations.db"
 
+    # ── RAG & Grounding Evidence Gate (Phase 14.4) ─────────────────────────────
+    rag_similarity_threshold: float = 0.60
+    rag_min_relevant_chunks: int = 1
+    rag_high_confidence_threshold: float = 0.75
+    evidence_gate_strict: bool = True
+
     # ── Customer & Lead Management (Phase 7) ──────────────────────────────────
     customer_db_path: str = "data/customer_profiles.db"
 

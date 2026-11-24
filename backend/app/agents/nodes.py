@@ -44,6 +44,13 @@ from app.services.appointment_service import (
 from app.models.appointment import AppointmentCreate
 from app.services.customer_service import anonymize_customer, mask_pii
 from app.services.llm_service import LLMError, LLMService, get_llm_service
+from app.rag.evidence_gate import (
+    evaluate_evidence_gate,
+    verify_property_evidence,
+    verify_knowledge_evidence,
+    EvidenceStatus,
+    is_legal_or_tenancy_query,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -157,13 +164,34 @@ def analyze_intent_node(state: AgentState) -> Dict[str, Any]:
     stats = dict(state.get("execution_stats") or {})
     stats["intent_analysis_seconds"] = round(elapsed, 3)
 
-    return {
+    # Phase 14.4: Check evidence gate early
+    gate_decision = evaluate_evidence_gate(
+        user_message=user_message,
+        intent=tool_plan_obj.intent,
+        property_id=target_prop_id,
+        retrieved_chunks=None,
+    )
+    out_of_market = tool_plan_obj.out_of_market
+    clarification_prompt = tool_plan_obj.clarification_prompt
+    unsupported_ev = False
+    abstention_text = None
+    requires_legal = gate_decision.requires_legal_disclaimer or is_legal_or_tenancy_query(user_message)
+
+    if gate_decision.status == EvidenceStatus.UNSUPPORTED and gate_decision.abstention_response:
+        if gate_decision.target_type == "property" and "outside" in gate_decision.reason.lower():
+            out_of_market = True
+            clarification_prompt = gate_decision.abstention_response
+        else:
+            unsupported_ev = True
+            abstention_text = gate_decision.abstention_response
+
+    ret = {
         "detected_intent": tool_plan_obj.intent,
         "intent_confidence": 0.95,
-        "requires_tools": tool_plan_obj.requires_tools,
+        "requires_tools": tool_plan_obj.requires_tools and not unsupported_ev,
         "requires_clarification": tool_plan_obj.requires_clarification,
-        "clarification_prompt": tool_plan_obj.clarification_prompt,
-        "out_of_market": tool_plan_obj.out_of_market,
+        "clarification_prompt": clarification_prompt,
+        "out_of_market": out_of_market,
         "out_of_market_location": tool_plan_obj.out_of_market_location,
         "tool_plan": [p.model_dump() for p in tool_plan_obj.tool_plan],
         "property_search_params": updated_search_params,
@@ -171,6 +199,10 @@ def analyze_intent_node(state: AgentState) -> Dict[str, Any]:
         "missing_information": ["location", "property_type", "budget"] if tool_plan_obj.requires_clarification else [],
         "execution_stats": stats,
     }
+    ret["unsupported_evidence"] = unsupported_ev
+    ret["abstention_response"] = abstention_text if unsupported_ev else None
+    ret["requires_legal_disclaimer"] = requires_legal
+    return ret
 
 
 # ---------------------------------------------------------------------------
@@ -231,9 +263,30 @@ def property_search_node(state: AgentState) -> Dict[str, Any]:
 def property_details_node(state: AgentState) -> Dict[str, Any]:
     """
     Retrieves full details for a specific property ID via validated tool executor.
+    Guarded by Phase 14.4 deterministic evidence verification.
     """
     start_time = time.perf_counter()
     prop_id = state.get("active_property_id", "")
+    user_msg = state.get("user_message", "")
+
+    # Phase 14.4: Check property evidence validity
+    prop_ver = verify_property_evidence(user_msg, property_id=prop_id)
+    if prop_ver.status == EvidenceStatus.UNSUPPORTED and prop_ver.abstention_response:
+        elapsed = time.perf_counter() - start_time
+        stats = dict(state.get("execution_stats") or {})
+        stats["property_details_seconds"] = round(elapsed, 3)
+        return {
+            "assistant_response": prop_ver.abstention_response,
+            "retrieved_properties": [],
+            "tools_used": ["property_details"],
+            "tool_results": {"property_details": {"found": False, "status": "unsupported"}},
+            "tool_execution_records": [],
+            "execution_stats": stats,
+            "unsupported_evidence": True,
+            "abstention_response": prop_ver.abstention_response,
+            "requires_followup": False,
+            "sources": [],
+        }
 
     record = execute_single_tool("property_details", {"property_id": prop_id})
     exec_records = list(state.get("tool_execution_records") or [])
@@ -273,6 +326,7 @@ def property_details_node(state: AgentState) -> Dict[str, Any]:
 def rag_retrieval_node(state: AgentState) -> Dict[str, Any]:
     """
     Queries company knowledge base via validated RAG tool executor.
+    Guarded by Phase 14.4 evidence threshold and legal safety verification.
     """
     start_time = time.perf_counter()
     query = state.get("user_message", "")
@@ -298,13 +352,24 @@ def rag_retrieval_node(state: AgentState) -> Dict[str, Any]:
     stats = dict(state.get("execution_stats") or {})
     stats["rag_retrieval_seconds"] = round(elapsed, 3)
 
-    return {
+    # Phase 14.4: Verify knowledge evidence sufficiency
+    know_ver = verify_knowledge_evidence(query, documents)
+    ret_dict: Dict[str, Any] = {
         "retrieved_documents": documents,
         "tools_used": tools_used,
         "tool_results": tool_results,
         "tool_execution_records": exec_records,
         "execution_stats": stats,
     }
+    if know_ver.status == EvidenceStatus.UNSUPPORTED and know_ver.abstention_response:
+        ret_dict["unsupported_evidence"] = True
+        ret_dict["abstention_response"] = know_ver.abstention_response
+        ret_dict["assistant_response"] = know_ver.abstention_response
+        ret_dict["requires_followup"] = False
+    elif know_ver.requires_legal_disclaimer:
+        ret_dict["requires_legal_disclaimer"] = True
+
+    return ret_dict
 
 
 # ---------------------------------------------------------------------------
@@ -413,6 +478,16 @@ def direct_response_node(state: AgentState) -> Dict[str, Any]:
     Handles greetings, capabilities, out-of-market inquiries, and general conversation.
     Supports conversational phone-call controls: repeat, speak slower, and end call.
     """
+    # 0. Unsupported evidence abstention (Phase 14.4)
+    if state.get("unsupported_evidence") and state.get("abstention_response"):
+        return {
+            "assistant_response": state["abstention_response"],
+            "requires_followup": False,
+            "call_ended": False,
+            "tools_used": [],
+            "sources": [],
+        }
+
     # 1. Out-of-market location handling
     if state.get("out_of_market"):
         reply = state.get("clarification_prompt") or (
@@ -495,7 +570,7 @@ def direct_response_node(state: AgentState) -> Dict[str, Any]:
 def generate_response_node(state: AgentState) -> Dict[str, Any]:
     """
     Combines retrieved property data and RAG documents to generate a grounded LLM answer.
-    Incorporates partial-failure explanations if applicable.
+    Guarded by Phase 14.4 deterministic evidence gate to prevent hallucinations.
     """
     start_time = time.perf_counter()
     user_message = state.get("user_message", "")
@@ -503,8 +578,40 @@ def generate_response_node(state: AgentState) -> Dict[str, Any]:
     documents = state.get("retrieved_documents", [])
     messages = state.get("messages", [])
 
-    context_blocks: List[str] = []
     sources: List[Dict[str, Any]] = []
+
+    # Phase 14.4: Check for preset unsupported evidence abstention
+    if state.get("unsupported_evidence") and state.get("abstention_response"):
+        elapsed = time.perf_counter() - start_time
+        stats = dict(state.get("execution_stats") or {})
+        stats["llm_generation_seconds"] = round(elapsed, 3)
+        return {
+            "assistant_response": state["abstention_response"],
+            "sources": [],
+            "requires_followup": False,
+            "execution_stats": stats,
+        }
+
+    # Phase 14.4: Final Evidence Gate Check before LLM Generation
+    gate_decision = evaluate_evidence_gate(
+        user_message=user_message,
+        intent=state.get("detected_intent", "general_conversation"),
+        property_id=state.get("active_property_id"),
+        active_property=properties[0] if len(properties) == 1 else None,
+        retrieved_chunks=documents,
+    )
+    if gate_decision.status != EvidenceStatus.SUPPORTED and gate_decision.abstention_response:
+        elapsed = time.perf_counter() - start_time
+        stats = dict(state.get("execution_stats") or {})
+        stats["llm_generation_seconds"] = round(elapsed, 3)
+        return {
+            "assistant_response": gate_decision.abstention_response,
+            "sources": sources,
+            "requires_followup": False,
+            "execution_stats": stats,
+        }
+
+    context_blocks: List[str] = []
 
     # 1. Format Property Context (Streamlined for fast, spoken conversation)
     total_matches = state.get("total_matches", len(properties))
@@ -601,6 +708,15 @@ def generate_response_node(state: AgentState) -> Dict[str, Any]:
     if state.get("partial_failure"):
         partial_note = f"\nNote to assistant: {state.get('failure_explanation')}\n"
 
+    legal_disclaimer_required = (
+        gate_decision.requires_legal_disclaimer
+        or state.get("requires_legal_disclaimer")
+        or is_legal_or_tenancy_query(user_message)
+    )
+    legal_rule = ""
+    if legal_disclaimer_required:
+        legal_rule = "- This inquiry involves tenancy or regulations. Explicitly state that EstateVoice provides real estate guidance and does not provide formal legal advice, recommending consultation with RERA or Dubai Land Department for legal disputes.\n"
+
     user_prompt = (
         f"{history_str}"
         f"{memory_note}"
@@ -611,6 +727,10 @@ def generate_response_node(state: AgentState) -> Dict[str, Any]:
         f"{partial_note}\n"
         f"User Question: {user_message}\n\n"
         f"Please provide a grounded, professional response based strictly on the above information.\n"
+        f"STRICT EVIDENCE GROUNDING RULES:\n"
+        f"- Answer ONLY from the retrieved context. Do not invent unlisted amenities, speculative prices, or fake policies.\n"
+        f"- If a detail is missing from the context, state honestly that it cannot be verified in our records.\n"
+        f"{legal_rule}"
         f"Instructions for Spoken Conversation:\n"
         f"- Speak naturally like an experienced, warm human real-estate advisor on a phone call.\n"
         f"- Never recite internal property IDs (e.g. EV-025) or raw database fields (e.g. 'status available').\n"
@@ -639,6 +759,8 @@ def generate_response_node(state: AgentState) -> Dict[str, Any]:
         # Ensure proactive follow-up is present when recommending properties
         if properties and not any(q in answer.lower() for q in ["?", "viewing", "details", "arrange", "schedule", "prefer", "like to"]):
             answer += "\n\nWhich property do you prefer, or would you like to schedule a viewing to see one in person?"
+        if legal_disclaimer_required and not any(w in answer.lower() for w in ["legal advice", "rera", "dubai land department", "lawyer", "solicitor", "attorney"]):
+            answer += " Please note that EstateVoice provides guidance on standard procedures and does not offer formal legal advice."
     except LLMError as exc:
         logger.error(f"LLM generation failed in agent node: {exc}")
         if properties:
@@ -653,6 +775,9 @@ def generate_response_node(state: AgentState) -> Dict[str, Any]:
             )
         else:
             answer = "I could not find matching information in our database for your request. Would you like to adjust your budget or location?"
+
+        if legal_disclaimer_required and "legal advice" not in answer.lower():
+            answer += " Please note that EstateVoice provides guidance on standard procedures and does not offer formal legal advice."
 
     elapsed = time.perf_counter() - start_time
     stats = dict(state.get("execution_stats") or {})
@@ -1021,6 +1146,7 @@ def appointment_booking_node(state: AgentState) -> Dict[str, Any]:
     pending_appt: Dict[str, Any] = dict(state.get("pending_appointment") or {})
     appt_id = state.get("appointment_id")
     tools_used = list(state.get("tools_used") or [])
+    cust_prof = state.get("customer_profile")
 
     def _finish(reply: str, **extra) -> Dict[str, Any]:
         elapsed = time.perf_counter() - start_time

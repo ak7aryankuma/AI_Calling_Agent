@@ -32,6 +32,51 @@ PROPERTY_ID_PATTERN = re.compile(r"\b(EV-\d{3})\b", re.IGNORECASE)
 
 
 # ---------------------------------------------------------------------------
+# Preprocessing for Messy Speech & STT Artifacts (Phase 14.4)
+# ---------------------------------------------------------------------------
+
+def preprocess_messy_speech(text: str) -> str:
+    """
+    Normalizes common speech disfluencies, spoken numbers, and property codes
+    prior to intent and entity extraction without aggressive semantic alteration.
+    """
+    if not text:
+        return text
+
+    cleaned = text.strip()
+
+    # 1. Spacing around property codes: 'e v 0 0 1' -> 'EV-001', 'e v 002' -> 'EV-002', 'EV 001' -> 'EV-001'
+    cleaned = re.sub(r"\b[eE]\s*[vV]\s*(\d)\s*(\d)\s*(\d)\b", r"EV-\1\2\3", cleaned)
+    cleaned = re.sub(r"\b[eE]\s*[vV]\s*(\d)\s*(\d)\b", r"EV-0\1\2", cleaned)
+    cleaned = re.sub(r"\b[eE]\s*[vV]\s*(\d)\b", r"EV-00\1", cleaned)
+    cleaned = re.sub(r"\b[eE][vV][\s\-]*0*(\d{1,3})\b", lambda m: f"EV-{int(m.group(1)):03d}", cleaned)
+
+    # 2. Filler words and hesitations: 'um', 'uh', 'you know', 'ah', 'er', 'hmm'
+    cleaned = re.sub(r"\b(?:um+|uh+|ah+|er+|hmm+|you know)\b", " ", cleaned, flags=re.IGNORECASE)
+
+    # 3. Repeated word stutter: 'i want i want' -> 'i want', 'show me show me' -> 'show me'
+    cleaned = re.sub(r"\b([a-zA-Z]+(?:\s+[a-zA-Z]+)?)\s+\1\b", r"\1", cleaned, flags=re.IGNORECASE)
+
+    # 4. Spoken numbers in common real estate patterns
+    cleaned = re.sub(r"\bone\s+fifty\s+thousand\b", "150000", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\bone\s+hundred\s+(?:and\s+)?twenty\s+thousand\b", "120000", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\bone\s+hundred\s+thousand\b", "100000", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\btwo\s+hundred\s+thousand\b", "200000", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\btwo\s+point\s+five\s+million\b", "2500000", cleaned, flags=re.IGNORECASE)
+
+    spoken_beds = {
+        "one": "1", "two": "2", "three": "3", "four": "4", "five": "5",
+        "six": "6", "seven": "7"
+    }
+    for word, digit in spoken_beds.items():
+        cleaned = re.sub(rf"\b{word}\s+(?:bed|bedroom|bedrooms|br)\b", f"{digit} bedroom", cleaned, flags=re.IGNORECASE)
+
+    # 5. Clean excessive spaces
+    cleaned = re.sub(r"\s+", " ", cleaned).strip()
+    return cleaned
+
+
+# ---------------------------------------------------------------------------
 # Fast deterministic extraction
 # ---------------------------------------------------------------------------
 
@@ -469,7 +514,8 @@ def classify_intent_with_llm(
     llm_service: Optional[LLMService] = None,
 ) -> Dict[str, Any]:
     """
-    Fallback classifier using local LLM when rule-based pattern matching is inconclusive.
+    Structured classifier using local LLM with Pydantic schema validation.
+    Falls back gracefully to deterministic rule extraction if LLM is unavailable or malformed.
     """
     llm = llm_service or get_llm_service()
 
@@ -497,16 +543,53 @@ def classify_intent_with_llm(
             content = re.sub(r"\s*```$", "", content)
 
         data = json.loads(content)
-        return {
+
+        # Phase 14.4: Pydantic Structured Validation
+        from app.models.agent import StructuredIntentResult
+        slots_data = data.get("slots") or data.get("search_params") or {}
+        if "max_price" in slots_data and "max_budget" not in slots_data:
+            slots_data["max_budget"] = slots_data["max_price"]
+        if "min_price" in slots_data and "min_budget" not in slots_data:
+            slots_data["min_budget"] = slots_data["min_price"]
+
+        validated = StructuredIntentResult.model_validate({
             "intent": data.get("intent", "property_search"),
+            "slots": slots_data,
             "confidence": float(data.get("confidence", 0.85)),
-            "property_id": data.get("property_id"),
-            "search_params": data.get("search_params", {}),
-            "knowledge_query": data.get("knowledge_query") or message,
+            "knowledge_query": data.get("knowledge_query"),
             "missing_information": data.get("missing_information", []),
+        })
+
+        search_params: Dict[str, Any] = {}
+        if validated.slots.location:
+            search_params["location"] = validated.slots.location
+        if validated.slots.property_type:
+            search_params["property_type"] = validated.slots.property_type
+        if validated.slots.transaction_type:
+            search_params["transaction_type"] = validated.slots.transaction_type
+        if validated.slots.bedrooms is not None:
+            search_params["bedrooms"] = validated.slots.bedrooms
+        if validated.slots.max_budget is not None:
+            search_params["max_price"] = validated.slots.max_budget
+        if validated.slots.min_budget is not None:
+            search_params["min_price"] = validated.slots.min_budget
+        if validated.slots.furnished is not None:
+            search_params["furnished"] = validated.slots.furnished
+
+        prop_id = validated.slots.property_id or data.get("property_id")
+        if prop_id:
+            prop_id = prop_id.upper()
+
+        return {
+            "intent": validated.intent,
+            "confidence": validated.confidence,
+            "property_id": prop_id,
+            "search_params": search_params,
+            "knowledge_query": validated.knowledge_query or message,
+            "missing_information": validated.missing_information,
         }
     except Exception as exc:
-        logger.warning(f"LLM intent classification fallback failed ({exc}); using heuristic search intent")
+        logger.warning(f"LLM intent classification fallback failed ({exc}); using deterministic fallback")
         extracted = extract_search_parameters(message)
         return {
             "intent": "property_search" if extracted else "general_conversation",
@@ -530,17 +613,22 @@ def analyze_intent_and_update_state(
     llm_service: Optional[LLMService] = None,
 ) -> Dict[str, Any]:
     """
-    Master analyzer that determines intent, merges filters across multi-turn conversation,
-    resolves coreferences, and flags missing information.
+    Master analyzer that pre-processes messy speech, extracts parameters,
+    merges multi-turn filters, resolves coreferences, and flags missing information.
     """
-    # 1. Try deterministic fast-path
-    det = extract_deterministic_intent(user_message, active_property_id=active_property_id)
+    # 0. Preprocess messy speech / STT disfluencies
+    cleaned_message = preprocess_messy_speech(user_message)
+
+    # 1. Try deterministic fast-path on both raw and cleaned messages
+    det = extract_deterministic_intent(cleaned_message, active_property_id=active_property_id)
+    if not det and user_message != cleaned_message:
+        det = extract_deterministic_intent(user_message, active_property_id=active_property_id)
 
     if det:
         analysis = det
     else:
         # Check if user message adds filters to an ongoing property search
-        new_params = extract_search_parameters(user_message)
+        new_params = extract_search_parameters(cleaned_message)
         if new_params and (existing_search_params or any(k in new_params for k in ["location", "property_type", "bedrooms", "max_price", "min_price"])):
             analysis = {
                 "intent": "property_search",
@@ -551,15 +639,15 @@ def analyze_intent_and_update_state(
                 "missing_information": [],
             }
         else:
-            # Fall back to local LLM classification
+            # Fall back to local LLM structured classification
             analysis = classify_intent_with_llm(
-                user_message,
+                cleaned_message,
                 recent_messages=recent_messages or [],
                 llm_service=llm_service,
             )
 
     # 2. Extract and merge search parameters across multi-turn
-    new_extracted = extract_search_parameters(user_message)
+    new_extracted = extract_search_parameters(cleaned_message)
     llm_params = analysis.get("search_params") or {}
 
     merged_params = dict(existing_search_params or {})
@@ -574,7 +662,7 @@ def analyze_intent_and_update_state(
 
     # 3. Update active property ID
     target_property_id = analysis.get("property_id") or active_property_id
-    id_match = PROPERTY_ID_PATTERN.search(user_message)
+    id_match = PROPERTY_ID_PATTERN.search(cleaned_message)
     if id_match:
         target_property_id = id_match.group(1).upper()
 
@@ -583,7 +671,7 @@ def analyze_intent_and_update_state(
         "confidence": analysis.get("confidence", 0.9),
         "property_id": target_property_id,
         "search_params": merged_params,
-        "knowledge_query": analysis.get("knowledge_query") or user_message,
+        "knowledge_query": analysis.get("knowledge_query") or cleaned_message,
         "missing_information": analysis.get("missing_information", []),
     }
 
@@ -596,6 +684,10 @@ def route_after_intent_analysis(state: Dict[str, Any]) -> str:
     """
     Evaluates state and returns the name of the next node to execute.
     """
+    # Phase 14.4: Unsupported evidence routes directly to abstention
+    if state.get("unsupported_evidence"):
+        return "direct_response"
+
     intent = state.get("detected_intent", "general_conversation")
 
     # Phase 7: Human Escalation & Customer Profile / Consent

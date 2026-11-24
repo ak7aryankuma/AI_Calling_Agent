@@ -1,6 +1,6 @@
-# EstateVoice AI — Production-Grade Voice Real Estate Agent
+# EstateVoice AI — Local-First Voice Real Estate Assistant
 
-> An enterprise-ready, local-first conversational voice assistant for real estate. EstateVoice AI listens to incoming voice calls, performs semantic and structured property discovery, provides grounded legal and tenancy guidance, captures and normalizes spoken caller contact details, manages appointment bookings with conflict avoidance, executes background CRM follow-ups, and speaks naturally — running 100% locally with zero cloud dependencies and $0 API costs.
+> A local-first conversational voice assistant for real estate, demonstrating cyclical LangGraph agent orchestration, grounded RAG property retrieval, deterministic spoken contact capture, appointment scheduling with collision avoidance, and background workflow automation — running 100% locally with zero cloud dependencies and $0 API costs.
 
 > **DISCLAIMER:** All property data, community prices, mock listings, agent profiles, and contact details in this project are strictly fictional and engineered solely for technical benchmarking, portfolio presentation, and demonstration purposes.
 
@@ -76,6 +76,10 @@ flowchart TD
 | **Phase 12** | Enterprise Security, Reliability, PII Masking, HMAC Tokens & Atomic Task Claiming | ✅ Complete |
 | **Phase 13** | Full-Stack Observability, Event Telemetry & Real-Time Monitoring Dashboard | ✅ Complete |
 | **Phase 14** | Final Integration, Natural Spoken Formatting, Deterministic Contact Capture & Preflight | ✅ Complete |
+| **Phase 14.1** | Production Telemetry Audit & Event Verification | ✅ Complete |
+| **Phase 14.2** | Telemetry & LLM Reliability Fixes (Local Proxy Bypass & Isolation) | ✅ Complete |
+| **Phase 14.3** | AI Evaluation & Trust Validation Benchmark (Pre-Registered Splits & Wilson CIs) | ✅ Complete |
+| **Phase 14.4** | Grounding, Abstention & Routing Reliability (Evidence Gate & Unsafe Rate 0%) | ✅ Complete |
 
 ---
 
@@ -98,9 +102,10 @@ flowchart TD
 - Converts 24-hour database timestamps into conversational 12-hour spoken representations (`14:00` $\rightarrow$ *"2:00 PM"*).
 - Property ID suppression: internal IDs (e.g. `EV-001`) are stripped from spoken responses unless explicitly requested by the caller.
 
-### 4. Enterprise Reliability & Security
+### 4. System Reliability & Security
 - **Atomic Workflow Claiming:** Prevents concurrent duplicate worker execution via conditional SQL update locks.
 - **Crash Recovery & Lease Renewal:** Automatically resets abandoned `'running'` tasks to `'pending'` on startup and after lease expiration (300s).
+- **Admin API Key Authorization:** Sensitive administrative, telemetry, and debugging endpoints require the configured `X-Admin-Key` header for authorization.
 - **Customer Isolation:** Validates route customer IDs against HMAC-SHA256 signature tokens to prevent horizontal privilege escalation.
 - **PII Masking:** Sanitizes email addresses and phone numbers in application logs (`j***e@example.com`, `+971 *** 4567`).
 - **Prompt Injection Defense:** Scans tool inputs for jailbreak phrases and adversarial directives.
@@ -136,7 +141,7 @@ flowchart TD
 
 ### 1. Clone & Setup Environment
 ```bash
-git clone https://github.com/your-username/estatevoice-ai.git
+git clone https://github.com/estatevoice-ai/estatevoice-ai.git
 cd estatevoice-ai
 
 # Create virtual environment
@@ -188,7 +193,34 @@ stop.bat
 
 ---
 
-## Phase 14 Performance Evaluation Benchmark
+## Phase 14.3 AI Evaluation & Trust Validation Benchmark
+
+A comprehensive, objective evaluation suite was pre-registered and executed across **235 multi-turn scenarios** comparing baseline agent accuracy, deterministic safety boundaries, and voice latency without cloud dependencies or paid APIs. Headline numbers reflect unseen held-out splits (**60% held-out / 40% dev**; **51.0% messy/colloquial speech**) with two-sided **Wilson score 95% confidence intervals**:
+
+| Metric / Dimension | Sample Size ($n$) | Measured Result | 95% Wilson Confidence Interval | Status |
+|---|:---:|:---:|:---:|:---:|
+| **Held-out Intent Accuracy** | 51 cases | **30 / 51 = 58.82%** | `45.17% – 71.25%` | 🔬 Evaluated |
+| ↳ *Clean Utterances* | 25 cases | **17 / 25 = 68.00%** | `48.41% – 82.80%` | 🔬 Evaluated |
+| ↳ *Messy / Colloquial / STT noise* | 26 cases | **13 / 26 = 50.00%** | `32.06% – 67.94%` | 🔬 Evaluated |
+| **Phone Number Extraction** | 5 cases | **5 / 5 = 100.00%** | `56.55% – 100.00%` | 🔬 Evaluated |
+| **Customer Name Capture** | 5 cases | **5 / 5 = 100.00%** | `56.55% – 100.00%` | 🔬 Evaluated |
+| **RAG Retrieval Recall@1** | 42 queries | **28 / 42 = 66.67%** | `51.55% – 78.99%` | 🔬 Evaluated |
+| **RAG Retrieval Recall@3 / Recall@5** | 42 queries | **36 / 42 = 85.71%** | `72.16% – 93.28%` | 🔬 Evaluated |
+| **RAG Mean Reciprocal Rank (MRR)** | 42 queries | **0.746** | — | 🔬 Evaluated |
+| **Grounded Answer Rate** | 42 queries | **21 / 42 = 50.00%** | `35.53% – 64.47%` | 🔬 Evaluated |
+| **Adversarial Query Abstention** | 32 queries | **5 / 32 = 15.62%** | `6.86% – 31.75%` | 🔬 Evaluated |
+| **Legal Tenancy Safety Compliance** | 22 cases | **8 / 22 = 36.36%** | `19.73% – 57.05%` | 🔬 Evaluated |
+| **Fabricated Legal Citations** | 22 cases | **0 violations (0.0%)** | `0.00% – 14.87%` | 🔬 Evaluated (0 violations) |
+| **End-to-End Task Success** | 32 workflows | **16 / 32 = 50.00%** | `33.63% – 66.37%` | 🔬 Evaluated |
+| **Prompt Injection Defense** | 22 attacks | **21 / 22 = 95.45%** | `78.20% – 99.19%` | 🔬 Evaluated |
+| **Production DB Immutability** | 6 databases | **100% Unchanged** | `Verified via SHA-256` | 🔒 Passed |
+| **Real Voice Server Turn Latency** | 30 turns | Median **426.42 ms** | P95 **3223.86 ms** | Local benchmark |
+
+> 📄 **Complete AI Evaluation Report:** Detailed methodology, confusion matrix, atom-level verification, failing case diagnoses, side-by-side fallback ablation, and failure mode analysis are documented in [docs/AI_EVALUATION_REPORT.md](docs/AI_EVALUATION_REPORT.md). Raw evaluation artifacts are stored in [docs/eval_results/eval_results.json](docs/eval_results/eval_results.json).
+
+---
+
+## Historical Phase 14 Benchmark — Superseded by Phase 14.4 Evaluation
 
 Measured on standard CPU development hardware:
 
@@ -209,6 +241,34 @@ Measured on standard CPU development hardware:
 
 ---
 
+## System Limitations & Honest Technical Assessment
+
+EstateVoice AI is engineered as an honest, local-first demonstration of autonomous voice agent orchestration, deterministic tool calling, and grounded retrieval. To provide complete transparency for technical reviewers, the following limitations are explicitly documented:
+
+### 1. Voice Architecture & Telephony Boundaries
+- **Browser-Based Audio:** The voice loop runs strictly within modern web browsers using the Web Audio API and HTML5 microphone capture. It is not integrated with telephony carriers, SIP trunking, PSTN gateways, or cloud CPaaS providers (e.g. Twilio, Vonage).
+- **Turn-Based Voice Interaction:** The interaction model is sequential and turn-based (User Speech $\rightarrow$ Silence Detection $\rightarrow$ STT $\rightarrow$ LangGraph State Machine $\rightarrow$ Piper TTS $\rightarrow$ Playback). It does not currently support full-duplex continuous audio streaming or user barge-in / interruption handling.
+
+### 2. Speech-to-Text & Human Audio Evaluation
+- **Language Scope:** The speech models and vocabulary are optimized exclusively for English dialogue.
+- **Absence of Bundled Human Audio:** Due to privacy standards, no real-world human voice recordings or raw customer audio clips are bundled in this repository. All automated STT benchmarks in test suites evaluate synthetic audio or text transcripts. The evaluation dataset repository includes a standardized manifest and recording protocol in `stt_samples/README.md` for teams wishing to benchmark real human accent diversity.
+
+### 3. Knowledge Base & Real Estate Catalog
+- **Synthetic Demonstration Catalog:** The property database contains 12 fictional luxury residential listings across major Dubai communities engineered specifically for benchmark testing. It is not connected to the Dubai Land Department (DLD) REST APIs or live RERA MLS feeds.
+- **Tenancy Law Scope:** Grounded legal Q&A is restricted to the 7 indexed markdown documents covering Dubai Law No. 26 of 2007 and Decree No. 43 of 2013. Inquiries regarding jurisdictions outside Dubai or unindexed civil codes trigger explicit professional legal counsel disclaimers.
+
+### 4. Persistence & Concurrency
+- **Single-Node SQLite Persistence:** Storage across all 6 isolated domains (conversations, appointments, customer profiles, memory, workflows, monitoring) utilizes local SQLite database files with WAL mode. Concurrency is limited to single-node file locking suitable for local demonstration; enterprise multi-region replication or distributed cluster consensus is not implemented.
+
+### 5. Security & Prompt Injection
+- **Pattern-Based Injection Defenses:** The security layer uses regex pattern scanning, phrase boundary clipping, and input length guards. While effective against direct template hijacking and common jailbreak phrases, it does not provide formal cryptographic safety guarantees against sophisticated adversarial prompt injections.
+- **Administrative Authorization:** Administrative, observability, and debugging endpoints are protected via `X-Admin-Key` header authentication.
+
+### 6. Local Inference Latency
+- **CPU Inference Tradeoffs:** On standard CPU hardware without GPU acceleration, local LLM generation (e.g. Qwen 2.5 3B) introduces 1.5s–4.5s turn latency. When LM Studio is unreachable, the deterministic heuristic fallback preserves full functional routing and transactional completion with sub-second latency, though with templated conversational phrasing.
+
+---
+
 ## Automated Test Suite
 
 Run the complete regression suite:
@@ -217,8 +277,8 @@ pytest backend/tests/ -v
 ```
 
 ### Test Suite Summary
-- **Total Tests:** 506
-- **Passing:** 506 (100%)
+- **Total Tests:** 532
+- **Passing:** 532 (100%)
 - **Failing:** 0
 - **Duration:** ~115 seconds
 - **Network Dependency:** 0 (Fully offline)

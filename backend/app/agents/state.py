@@ -81,3 +81,8 @@ class AgentState(TypedDict, total=False):
     conversation_summary: Optional[str]
     workflow_id: Optional[str]
     workflow_action: Optional[str]
+
+    # Phase 14.4: Grounding & Evidence Gate
+    unsupported_evidence: Optional[bool]
+    abstention_response: Optional[str]
+    requires_legal_disclaimer: Optional[bool]

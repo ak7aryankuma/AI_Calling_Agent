@@ -165,3 +165,29 @@ class AgentHealthResponse(BaseModel):
     llm_model: str
     vector_store_status: str
     vector_points_count: int
+
+
+# ---------------------------------------------------------------------------
+# Structured Intent & Slot Validation (Phase 14.4)
+# ---------------------------------------------------------------------------
+
+class IntentSlots(BaseModel):
+    """Validated slots extracted from user conversation."""
+    location: Optional[str] = None
+    property_type: Optional[str] = None
+    transaction_type: Optional[str] = None
+    bedrooms: Optional[int] = Field(default=None, ge=0, le=15)
+    min_budget: Optional[float] = Field(default=None, ge=0)
+    max_budget: Optional[float] = Field(default=None, ge=0)
+    furnished: Optional[bool] = None
+    property_id: Optional[str] = None
+
+
+class StructuredIntentResult(BaseModel):
+    """Pydantic validated structured intent extraction from LLM or deterministic rules."""
+    intent: str
+    slots: IntentSlots = Field(default_factory=IntentSlots)
+    confidence: float = Field(default=0.85, ge=0.0, le=1.0)
+    knowledge_query: Optional[str] = None
+    missing_information: List[str] = Field(default_factory=list)
+

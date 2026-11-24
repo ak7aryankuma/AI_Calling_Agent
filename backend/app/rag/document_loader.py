@@ -151,7 +151,10 @@ def load_company_documents() -> List[Document]:
 
     docs: List[Document] = []
     for md_file in sorted(docs_dir.glob("*.md")):
-        if md_file.stem == ".gitkeep":
+        if md_file.stem in (".gitkeep", "AI_EVALUATION_REPORT"):
+            continue
+        # Also ensure only company knowledge docs or files in DOCTYPE_MAP are processed
+        if md_file.stem not in _DOCTYPE_MAP:
             continue
         raw_text = md_file.read_text(encoding="utf-8")
         cleaned = _clean_markdown(raw_text)

@@ -1,0 +1,464 @@
+[
+  {
+    "case_id": "rag-001",
+    "source_doc": "rental_process.md",
+    "question": "What is the standard security deposit for unfurnished rental properties in Dubai?",
+    "gold_atoms": [
+      "5%",
+      "5 percent",
+      "unfurnished"
+    ],
+    "answer_key": "The security deposit for an unfurnished rental property is typically 5% of the annual rent."
+  },
+  {
+    "case_id": "rag-002",
+    "source_doc": "rental_process.md",
+    "question": "What is the security deposit for furnished rental properties?",
+    "gold_atoms": [
+      "10%",
+      "10 percent",
+      "furnished"
+    ],
+    "answer_key": "For furnished properties, the standard security deposit is 10% of the annual rent."
+  },
+  {
+    "case_id": "rag-003",
+    "source_doc": "rental_process.md",
+    "question": "What official system must be used to register tenancy contracts in Dubai?",
+    "gold_atoms": [
+      "Ejari",
+      "DLD",
+      "Dubai Land Department"
+    ],
+    "answer_key": "Tenancy contracts in Dubai must be officially registered through Ejari with the Dubai Land Department (DLD)."
+  },
+  {
+    "case_id": "rag-004",
+    "source_doc": "rental_process.md",
+    "question": "How many cheques are commonly used to pay annual rent in Dubai?",
+    "gold_atoms": [
+      "post-dated cheques",
+      "1",
+      "2",
+      "4",
+      "cheques"
+    ],
+    "answer_key": "Rent is commonly paid via post-dated cheques in 1, 2, or 4 instalments per year."
+  },
+  {
+    "case_id": "rag-005",
+    "source_doc": "rental_process.md",
+    "question": "What is DEWA and what is required to activate it for a tenant?",
+    "gold_atoms": [
+      "DEWA",
+      "Dubai Electricity and Water Authority",
+      "security deposit"
+    ],
+    "answer_key": "DEWA is the Dubai Electricity and Water Authority. Activation requires Ejari registration and payment of a refundable deposit."
+  },
+  {
+    "case_id": "rag-006",
+    "source_doc": "buying_process.md",
+    "question": "What is the Dubai Land Department transfer fee for property purchase?",
+    "gold_atoms": [
+      "4%",
+      "4 percent",
+      "DLD fee",
+      "purchase price"
+    ],
+    "answer_key": "The DLD property transfer fee is 4% of the purchase price, plus administrative fees."
+  },
+  {
+    "case_id": "rag-007",
+    "source_doc": "buying_process.md",
+    "question": "What contract is signed between buyer and seller in a secondary market purchase?",
+    "gold_atoms": [
+      "Form F",
+      "MOU",
+      "Memorandum of Understanding"
+    ],
+    "answer_key": "The unified sales contract is Form F (also known as the Memorandum of Understanding or MOU)."
+  },
+  {
+    "case_id": "rag-008",
+    "source_doc": "buying_process.md",
+    "question": "What is an NOC in the Dubai property transfer process?",
+    "gold_atoms": [
+      "NOC",
+      "No Objection Certificate",
+      "developer"
+    ],
+    "answer_key": "An NOC is a No Objection Certificate issued by the master developer confirming all service charges are paid up to date."
+  },
+  {
+    "case_id": "rag-009",
+    "source_doc": "buying_process.md",
+    "question": "What is the standard agency commission fee for buying real estate in Dubai?",
+    "gold_atoms": [
+      "2%",
+      "2 percent",
+      "VAT"
+    ],
+    "answer_key": "The standard real estate agency commission is 2% of the purchase price (+ 5% VAT)."
+  },
+  {
+    "case_id": "rag-010",
+    "source_doc": "buying_process.md",
+    "question": "What minimum down payment is required for UAE expats securing a mortgage on properties under 5 million AED?",
+    "gold_atoms": [
+      "20%",
+      "20 percent",
+      "down payment"
+    ],
+    "answer_key": "UAE expatriates generally require a minimum 20% down payment for properties valued under 5M AED."
+  },
+  {
+    "case_id": "rag-011",
+    "source_doc": "company_profile.md",
+    "question": "Where is the head office of EstateVoice Realty located?",
+    "gold_atoms": [
+      "Downtown Dubai",
+      "Emaar Square",
+      "Building 4"
+    ],
+    "answer_key": "EstateVoice Realty's head office is located at Emaar Square, Building 4, Downtown Dubai."
+  },
+  {
+    "case_id": "rag-012",
+    "source_doc": "company_profile.md",
+    "question": "What are the standard business hours for EstateVoice Realty?",
+    "gold_atoms": [
+      "Monday to Saturday",
+      "9:00 AM",
+      "6:00 PM"
+    ],
+    "answer_key": "The office operates Monday to Saturday from 9:00 AM to 6:00 PM (closed on Sundays)."
+  },
+  {
+    "case_id": "rag-013",
+    "source_doc": "company_profile.md",
+    "question": "What is EstateVoice Realty's official RERA registration or license status?",
+    "gold_atoms": [
+      "RERA",
+      "licensed",
+      "Dubai Land Department"
+    ],
+    "answer_key": "EstateVoice Realty is a licensed real estate brokerage operating under Dubai RERA regulation."
+  },
+  {
+    "case_id": "rag-014",
+    "source_doc": "company_profile.md",
+    "question": "What languages does EstateVoice Realty support for property consultations?",
+    "gold_atoms": [
+      "English",
+      "Arabic"
+    ],
+    "answer_key": "Consultations are offered in English and Arabic."
+  },
+  {
+    "case_id": "rag-015",
+    "source_doc": "viewing_policy.md",
+    "question": "How much advance notice is required to schedule an in-person property viewing?",
+    "gold_atoms": [
+      "24 hours",
+      "advance notice"
+    ],
+    "answer_key": "In-person viewings typically require at least 24 hours advance notice."
+  },
+  {
+    "case_id": "rag-016",
+    "source_doc": "viewing_policy.md",
+    "question": "What identification must visitors present prior to entering a gated community for viewing?",
+    "gold_atoms": [
+      "Emirates ID",
+      "Passport",
+      "photo ID"
+    ],
+    "answer_key": "Visitors must present a valid Emirates ID or Passport for security check-in."
+  },
+  {
+    "case_id": "rag-017",
+    "source_doc": "viewing_policy.md",
+    "question": "What is EstateVoice Realty's policy on cancellation or rescheduling of viewings?",
+    "gold_atoms": [
+      "2 hours",
+      "advance",
+      "cancellation"
+    ],
+    "answer_key": "Clients are requested to provide at least 2 to 4 hours notice for rescheduling or cancellation."
+  },
+  {
+    "case_id": "rag-018",
+    "source_doc": "viewing_policy.md",
+    "question": "Are virtual video viewings available for international buyers?",
+    "gold_atoms": [
+      "virtual viewing",
+      "video tour",
+      "WhatsApp",
+      "Zoom"
+    ],
+    "answer_key": "Yes, live video tours can be arranged over Zoom or WhatsApp for overseas clients."
+  },
+  {
+    "case_id": "rag-019",
+    "source_doc": "documentation_requirements.md",
+    "question": "What documents does an individual tenant need to provide to rent an apartment?",
+    "gold_atoms": [
+      "Passport",
+      "Residence Visa",
+      "Emirates ID",
+      "salary certificate"
+    ],
+    "answer_key": "Tenants must provide a passport copy, valid UAE residence visa, Emirates ID, and proof of income or cheques."
+  },
+  {
+    "case_id": "rag-020",
+    "source_doc": "documentation_requirements.md",
+    "question": "What documents are required from a corporate buyer purchasing property?",
+    "gold_atoms": [
+      "Trade License",
+      "Certificate of Incumbency",
+      "MOA",
+      "Passport"
+    ],
+    "answer_key": "Corporate buyers need a Trade License, MOA/Articles of Association, Board Resolution, and passport copies of shareholders."
+  },
+  {
+    "case_id": "rag-021",
+    "source_doc": "properties.json",
+    "question": "What is the annual rent for EV-001 in Dubai Marina?",
+    "gold_atoms": [
+      "110,000",
+      "AED 110,000",
+      "110000"
+    ],
+    "answer_key": "The annual rent for EV-001 is AED 110,000."
+  },
+  {
+    "case_id": "rag-022",
+    "source_doc": "properties.json",
+    "question": "How many bedrooms and bathrooms does EV-002 have?",
+    "gold_atoms": [
+      "2 bedrooms",
+      "2 bathrooms"
+    ],
+    "answer_key": "EV-002 has 2 bedrooms and 2 bathrooms."
+  },
+  {
+    "case_id": "rag-023",
+    "source_doc": "properties.json",
+    "question": "What is the asking purchase price for EV-003 in Palm Jumeirah?",
+    "gold_atoms": [
+      "18,500,000",
+      "18.5 million",
+      "AED 18,500,000"
+    ],
+    "answer_key": "The price for the Palm Jumeirah villa EV-003 is AED 18,500,000."
+  },
+  {
+    "case_id": "rag-024",
+    "source_doc": "properties.json",
+    "question": "What is the size in square feet of EV-004 in Downtown Dubai?",
+    "gold_atoms": [
+      "1,450",
+      "1450 sq ft",
+      "1450"
+    ],
+    "answer_key": "EV-004 has a built-up area of 1,450 sq ft."
+  },
+  {
+    "case_id": "rag-025",
+    "source_doc": "properties.json",
+    "question": "Is EV-005 in Business Bay furnished or unfurnished?",
+    "gold_atoms": [
+      "Furnished",
+      "fully furnished"
+    ],
+    "answer_key": "EV-005 is fully furnished."
+  },
+  {
+    "case_id": "rag-026",
+    "source_doc": "properties.json",
+    "question": "What view does EV-006 offer?",
+    "gold_atoms": [
+      "Golf course",
+      "garden view"
+    ],
+    "answer_key": "EV-006 overlooks the golf course and landscaped gardens."
+  },
+  {
+    "case_id": "rag-027",
+    "source_doc": "properties.json",
+    "question": "What is the annual rent for EV-007?",
+    "gold_atoms": [
+      "85,000",
+      "AED 85,000"
+    ],
+    "answer_key": "The annual rent for EV-007 is AED 85,000."
+  },
+  {
+    "case_id": "rag-028",
+    "source_doc": "properties.json",
+    "question": "Which property in the catalog is located in Dubai Hills Estate?",
+    "gold_atoms": [
+      "EV-008",
+      "Dubai Hills Estate"
+    ],
+    "answer_key": "Property EV-008 is located in Dubai Hills Estate."
+  },
+  {
+    "case_id": "rag-029",
+    "source_doc": "properties.json",
+    "question": "How many parking spaces are allocated to EV-003 in Palm Jumeirah?",
+    "gold_atoms": [
+      "3",
+      "3 parking",
+      "private garage"
+    ],
+    "answer_key": "EV-003 includes 3 dedicated parking spaces in a private garage."
+  },
+  {
+    "case_id": "rag-030",
+    "source_doc": "properties.json",
+    "question": "What is the price of EV-009?",
+    "gold_atoms": [
+      "3,200,000",
+      "AED 3,200,000"
+    ],
+    "answer_key": "The price for EV-009 is AED 3,200,000."
+  },
+  {
+    "case_id": "rag-031",
+    "source_doc": "properties.json",
+    "question": "What amenities are featured in EV-010?",
+    "gold_atoms": [
+      "Infinity pool",
+      "Gym",
+      "Concierge"
+    ],
+    "answer_key": "EV-010 features an infinity pool, fully equipped gym, and 24/7 concierge service."
+  },
+  {
+    "case_id": "rag-032",
+    "source_doc": "properties.json",
+    "question": "Is EV-001 ready for immediate move-in?",
+    "gold_atoms": [
+      "Vacant",
+      "immediate",
+      "ready to move"
+    ],
+    "answer_key": "Yes, EV-001 is vacant and available for immediate occupancy."
+  },
+  {
+    "case_id": "rag-033",
+    "source_doc": "rental_process.md",
+    "question": "Who is responsible for minor vs major maintenance according to Dubai tenancy norms?",
+    "gold_atoms": [
+      "minor",
+      "tenant",
+      "major",
+      "landlord",
+      "500"
+    ],
+    "answer_key": "Typically, minor repairs under 500 AED are paid by the tenant, while major structural and MEP repairs are the landlord's responsibility."
+  },
+  {
+    "case_id": "rag-034",
+    "source_doc": "buying_process.md",
+    "question": "How long does a secondary market property transfer typically take from MOU to title deed?",
+    "gold_atoms": [
+      "2 to 4 weeks",
+      "30 days",
+      "weeks"
+    ],
+    "answer_key": "A secondary market cash transfer usually takes 2 to 4 weeks (or up to 6 weeks for mortgaged transactions)."
+  },
+  {
+    "case_id": "rag-035",
+    "source_doc": "company_profile.md",
+    "question": "Does EstateVoice Realty charge consultation fees for property viewings?",
+    "gold_atoms": [
+      "No fee",
+      "free",
+      "no charge"
+    ],
+    "answer_key": "No, viewing arrangements and buyer consultations are free of charge."
+  },
+  {
+    "case_id": "rag-036",
+    "source_doc": "viewing_policy.md",
+    "question": "Can viewings be scheduled on Sundays?",
+    "gold_atoms": [
+      "Sunday",
+      "closed",
+      "by appointment only",
+      "prior notice"
+    ],
+    "answer_key": "Offices are closed on Sundays, but select viewings may be scheduled by special advance arrangement with the listing agent."
+  },
+  {
+    "case_id": "rag-037",
+    "source_doc": "properties.json",
+    "question": "What is the property type of EV-011?",
+    "gold_atoms": [
+      "Duplex",
+      "duplex apartment"
+    ],
+    "answer_key": "EV-011 is a luxury duplex apartment."
+  },
+  {
+    "case_id": "rag-038",
+    "source_doc": "properties.json",
+    "question": "What is the annual rent for EV-012 in Jumeirah Lake Towers?",
+    "gold_atoms": [
+      "95,000",
+      "AED 95,000"
+    ],
+    "answer_key": "The annual rent for EV-012 in JLT is AED 95,000."
+  },
+  {
+    "case_id": "rag-039",
+    "source_doc": "documentation_requirements.md",
+    "question": "What is required to prove funds for a cash property purchase in Dubai?",
+    "gold_atoms": [
+      "Bank statement",
+      "proof of funds",
+      "manager's cheque"
+    ],
+    "answer_key": "Cash buyers provide a recent bank statement or proof of funds and pay the purchase balance via a Manager's Cheque at DLD."
+  },
+  {
+    "case_id": "rag-040",
+    "source_doc": "frequently_asked_questions.md",
+    "question": "Can foreigners own freehold real estate in Dubai?",
+    "gold_atoms": [
+      "Freehold",
+      "designated areas",
+      "foreigners",
+      "100%"
+    ],
+    "answer_key": "Yes, foreign nationals can purchase and own 100% freehold property in designated investment zones across Dubai."
+  },
+  {
+    "case_id": "rag-041",
+    "source_doc": "frequently_asked_questions.md",
+    "question": "What is the minimum property investment required for the UAE Golden Visa?",
+    "gold_atoms": [
+      "2 million",
+      "AED 2,000,000",
+      "2M AED"
+    ],
+    "answer_key": "The minimum real estate investment required to qualify for the 10-year UAE Golden Visa is AED 2,000,000."
+  },
+  {
+    "case_id": "rag-042",
+    "source_doc": "frequently_asked_questions.md",
+    "question": "What is RERA's rental increase calculator?",
+    "gold_atoms": [
+      "RERA rental index",
+      "rental calculator",
+      "rental increase"
+    ],
+    "answer_key": "The RERA Rental Index calculator determines the legal permissible rent increase based on average market rents in each area."
+  }
+]
