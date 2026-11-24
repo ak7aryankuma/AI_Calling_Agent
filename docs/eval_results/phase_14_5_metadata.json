@@ -1,0 +1,30 @@
+{
+  "phase": "14.5",
+  "title": "Fresh Held-Out Re-Evaluation (Before/After, Regression & Evidence Audit)",
+  "frozen_commit_hash": "8dcc1036fb982ee8e19acac10051d007e2d19658",
+  "git_status_clean": true,
+  "date": "2026-11-24T21:58:30Z",
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python_version": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+    "hardware": "AMD64 x86_64, Standard Development Machine",
+    "temperature": 0.0,
+    "seed": 42
+  },
+  "models": {
+    "llm": "qwen2.5-vl-3b-instruct",
+    "llm_backend": "LM Studio local API (http://127.0.0.1:1234/v1)",
+    "llm_quantization": "INT4/GGUF (standard local quant)",
+    "stt": "faster-whisper (tiny.en, INT8 quantized)",
+    "tts": "piper (en_US-lessac-low.onnx)"
+  },
+  "production_db_hashes_before": {
+    "agent_conversations.db": "00fdaace19c66140001a33b1277913da1d4e2271e67cbf902433c6e5815f3dcb",
+    "appointments.db": "6049e728c3b370792c94ae4acec4b2039b99a8bb5ca61e06d8014da23659d0ef",
+    "customer_profiles.db": "0548d27e061a1481720c208795fac522a2cbb2663d6dea0cd4e84b770f480fb0",
+    "memory.db": "bbefb2d01dbb9f71898905c234b76a3c499481140bccb2def6d2bb7700b6b059",
+    "monitoring.db": "d6e185b81d418485a51a5084628470d91a5609657ac8931b397655abacd51daf",
+    "workflows.db": "5aca3730d896344561822506bd0db3396b2d93d9e9dda1258ed66f35ac5d6b6e"
+  },
+  "dataset_sha256": "2685be2dd9ef93dc7f594bceb24a9707bc08d8fccf3181c8aba9d825626212b8"
+}
