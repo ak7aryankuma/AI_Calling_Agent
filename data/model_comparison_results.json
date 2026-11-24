@@ -1,0 +1,100 @@
+{
+  "qwen2.5-vl-3b-instruct": {
+    "model_id": "qwen2.5-vl-3b-instruct",
+    "evaluation_timestamp": "2026-11-19 20:33:43",
+    "total_questions": 5,
+    "average_latency_seconds": 17.89,
+    "average_fact_coverage": 0.7,
+    "items": [
+      {
+        "question_id": "q1_availability",
+        "category": "Property Availability",
+        "question": "Is there a 2-bedroom furnished apartment available for rent in Dubai Marina? What is its ID, price, and current availability status?",
+        "latency_seconds": 26.953,
+        "error": null,
+        "answer": "Yes, there is a 2-bedroom furnished apartment available for rent in Dubai Marina. Its ID is EV-001, the price is AED 110,000, and it has been confirmed as \"available\" according to the information provided. The property details include:\n- Location: Dubai Marina\n- Type: Apartment\n- Transaction: Rent\n- Price: AED 110,000\n- Bedrooms: 2\n- Bathrooms: 2\n- Size: 1,250 sqft\n- Furnished: Yes\n- Parking: 1 space(s)\n- Status: available\nViewing hours are from Sunday to Thursday, between 10:00 AM and 6:00 PM.",
+        "fact_coverage": 1.0,
+        "facts_found": [
+          "EV-001",
+          "110,000",
+          "Dubai Marina",
+          "available"
+        ],
+        "facts_missing": [],
+        "retrieved_chunk_count": 3
+      },
+      {
+        "question_id": "q2_pricing",
+        "category": "Property Pricing",
+        "question": "What is the asking price and key features of the luxury 4-bedroom villa in Palm Jumeirah?",
+        "latency_seconds": 10.254,
+        "error": null,
+        "answer": "The luxury 4-bedroom villa located in Palm Jumeirah has an asking price of AED 18,500,000. Key features include a private infinity pool, landscaped garden, direct beach access, fully equipped chef's kitchen, and home automation systems. The property is currently available for purchase with viewing hours by appointment only on Saturday to Thursday.",
+        "fact_coverage": 0.75,
+        "facts_found": [
+          "18,500,000",
+          "Palm Jumeirah",
+          "pool"
+        ],
+        "facts_missing": [
+          "EV-002"
+        ],
+        "retrieved_chunk_count": 3
+      },
+      {
+        "question_id": "q3_location",
+        "category": "Location Recommendations",
+        "question": "I am looking for a family-friendly townhouse community with parks and sports or cycling amenities. What options are in your database?",
+        "latency_seconds": 15.726,
+        "error": null,
+        "answer": "In your search for a family-friendly townhouse community that offers parks, sports, or cycling amenities, you might consider the following properties:\n\n1. **Property ID: EV-004** - This property boasts a private garden, rooftop terrace, and a double garage, making it perfect for families. It also includes amenities such as a community park, swimming pool, cycling track, kids zone, and retail shops.\n\n2. **Property ID: EV-014** - This option offers open-plan living with access to community amenities including a lazy river and sports courts. It features a private garden, maid's room, modern kitchen, gated community, and includes amenities like a community gym, retail shops, and kids zone.\n\nBoth properties offer the amenities you are looking for, making them suitable choices in your search for a family-friendly townhouse community with parks, sports or cycling facilities.",
+        "fact_coverage": 0.25,
+        "facts_found": [
+          "townhouse"
+        ],
+        "facts_missing": [
+          "DAMAC Hills",
+          "Town Square",
+          "Villanova"
+        ],
+        "retrieved_chunk_count": 3
+      },
+      {
+        "question_id": "q4_procedure",
+        "category": "Rental / Buying Procedures",
+        "question": "What is the step-by-step process to rent an apartment in Dubai, and what is the role of Ejari?",
+        "latency_seconds": 23.541,
+        "error": null,
+        "answer": "The step-by-step process to rent an apartment in Dubai involves several key steps:\n\n1. **Define Your Requirements**: Discuss with your EstateVoice consultant about your budget, preferred location(s), property type (apartment, villa, studio, townhouse), whether it's furnished or unfurnished, the number of bedrooms you need, a preferred move-in date, and how many post-dated cheques you can provide.\n\n2. **Ejari Registration**: EstateVoice registers the tenancy with Ejari, which is mandatory by law. The registration fee is AED 220, paid by the tenant. An Ejari certificate will be issued for utility applications at DEWA (Dubai Electricity and Water Authority).\n\n3. **DEWA Connection**: Apply to connect utilities through DEWA. For an apartment, a security deposit of AED 1,000 is required; for a villa, it's AED 2,000. Most connections are made the same day or next day.\n\n4. **Move In**: The process concludes with moving into your new apartment after all necessary steps have been completed and approved by DEWA.\n\nEjari plays a crucial role in this rental process as it is mandatory for registering tenancies legally in Dubai, ensuring that all tenants comply with legal requirements regarding property rentals.",
+        "fact_coverage": 0.75,
+        "facts_found": [
+          "Ejari",
+          "tenancy",
+          "cheque"
+        ],
+        "facts_missing": [
+          "contract"
+        ],
+        "retrieved_chunk_count": 3
+      },
+      {
+        "question_id": "q5_policy",
+        "category": "Company Policies",
+        "question": "What is EstateVoice Realty's cancellation policy for viewing appointments? How much advance notice is required?",
+        "latency_seconds": 13.0,
+        "error": null,
+        "answer": "EstateVoice Realty has a cancellation policy that varies based on how far in advance you cancel your appointment. Here are the details:\n\n- If you cancel more than 4 hours before the viewing, there will be no charge and you can reschedule for free.\n- If you cancel between 2 to 4 hours before the viewing, it is noted but a second cancellation may affect priority service.\n- For properties considered premium, if you cancel less than 2 hours or do not show up at all, an AED 200 rebooking fee may apply.\n\nThis policy applies to all residential sales and rental viewings conducted by EstateVoice Realty.",
+        "fact_coverage": 0.75,
+        "facts_found": [
+          "hours",
+          "cancellation",
+          "fee"
+        ],
+        "facts_missing": [
+          "notice"
+        ],
+        "retrieved_chunk_count": 3
+      }
+    ]
+  }
+}

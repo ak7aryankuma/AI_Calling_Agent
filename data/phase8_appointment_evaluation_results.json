@@ -1,0 +1,170 @@
+{
+  "timestamp": "2026-11-19T18:27:35.656626",
+  "phase": "Phase 8: Appointment & Email Automation",
+  "total_scenarios": 20,
+  "passed_scenarios": 20,
+  "failed_scenarios": 0,
+  "pass_rate_percentage": 100.0,
+  "scenarios": [
+    {
+      "scenario_id": 1,
+      "name": "Valid Slot Availability Check",
+      "category": "Availability",
+      "passed": true,
+      "latency_seconds": 0.0023,
+      "details": "Available: True, slot: 2026-11-21 11:30"
+    },
+    {
+      "scenario_id": 2,
+      "name": "Sunday Availability Rejection with Alternatives",
+      "category": "Availability",
+      "passed": true,
+      "latency_seconds": 0.0029,
+      "details": "Rejected: True, alts: 3"
+    },
+    {
+      "scenario_id": 3,
+      "name": "Outside Business Hours (Early) Rejection",
+      "category": "Availability",
+      "passed": true,
+      "latency_seconds": 0.0032,
+      "details": "Rejected: True, reason: Outside business hours (09:00\u201318:00)."
+    },
+    {
+      "scenario_id": 4,
+      "name": "Outside Business Hours (Evening) Rejection",
+      "category": "Availability",
+      "passed": true,
+      "latency_seconds": 0.0025,
+      "details": "Rejected: True, reason: Outside business hours (09:00\u201318:00)."
+    },
+    {
+      "scenario_id": 5,
+      "name": "Past Date Booking Rejection",
+      "category": "Availability",
+      "passed": true,
+      "latency_seconds": 0.0,
+      "details": "Rejected: True, reason: Cannot book appointments in the past."
+    },
+    {
+      "scenario_id": 6,
+      "name": "Double Booking Conflict Prevention",
+      "category": "Availability",
+      "passed": true,
+      "latency_seconds": 0.0175,
+      "details": "Conflict detected: True"
+    },
+    {
+      "scenario_id": 7,
+      "name": "15-Minute Buffer Between Appointments Respected",
+      "category": "Availability",
+      "passed": true,
+      "latency_seconds": 0.0027,
+      "details": "14:30 blocked: True, 14:45 free: True"
+    },
+    {
+      "scenario_id": 8,
+      "name": "Deterministic Alternative Slot Generation",
+      "category": "Availability",
+      "passed": true,
+      "latency_seconds": 0.0016,
+      "details": "Generated 3 alternative slots"
+    },
+    {
+      "scenario_id": 9,
+      "name": "Conversational Date and Time Parsing",
+      "category": "Parsing",
+      "passed": true,
+      "latency_seconds": 0.0005,
+      "details": "Tomorrow: {'date': '2026-11-20', 'time': '15:00'}, ISO: {'date': '2026-12-20', 'time': '11:30'}"
+    },
+    {
+      "scenario_id": 10,
+      "name": "Appointment Creation (Pending Confirmation)",
+      "category": "Booking Lifecycle",
+      "passed": true,
+      "latency_seconds": 0.0086,
+      "details": "ID: APPT-BB3A45B9, Status: pending_confirmation"
+    },
+    {
+      "scenario_id": 11,
+      "name": "Appointment Confirmation Update",
+      "category": "Booking Lifecycle",
+      "passed": true,
+      "latency_seconds": 0.0087,
+      "details": "Confirmed status: confirmed"
+    },
+    {
+      "scenario_id": 12,
+      "name": "Appointment Rescheduling to Available Slot",
+      "category": "Rescheduling",
+      "passed": true,
+      "latency_seconds": 0.009,
+      "details": "Rescheduled to: 2026-11-24 11:00"
+    },
+    {
+      "scenario_id": 13,
+      "name": "Appointment Rescheduling Conflict Rejection",
+      "category": "Rescheduling",
+      "passed": true,
+      "latency_seconds": 0.0025,
+      "details": "Conflict correctly rejected (None returned): True"
+    },
+    {
+      "scenario_id": 14,
+      "name": "Cancellation with Historical Record Preservation",
+      "category": "Cancellation",
+      "passed": true,
+      "latency_seconds": 0.0092,
+      "details": "Status: cancelled"
+    },
+    {
+      "scenario_id": 15,
+      "name": "Cancelled Slot Re-opening Verification",
+      "category": "Cancellation",
+      "passed": true,
+      "latency_seconds": 0.0005,
+      "details": "Slot now available: True"
+    },
+    {
+      "scenario_id": 16,
+      "name": "Simulated Local Confirmation Email Generation",
+      "category": "Email Outbox",
+      "passed": true,
+      "latency_seconds": 0.0219,
+      "details": "Email ID: EMAIL-4D3DB49A, Subject: Viewing Confirmation \u2014 EV-004 on 2026-11-23"
+    },
+    {
+      "scenario_id": 17,
+      "name": "Phase 8 Tools Registration in ToolRegistry",
+      "category": "Tool Registry",
+      "passed": true,
+      "latency_seconds": 0.0003,
+      "details": "All 5 tools present: True"
+    },
+    {
+      "scenario_id": 18,
+      "name": "REST API Endpoints Integration",
+      "category": "REST API",
+      "passed": true,
+      "latency_seconds": 0.0837,
+      "details": "Avail: 200, Create: 201, Del: 200"
+    },
+    {
+      "scenario_id": 19,
+      "name": "Conversational Multi-Turn Booking Flow",
+      "category": "Conversational Agent",
+      "passed": true,
+      "latency_seconds": 0.1689,
+      "details": "Appt ID: APPT-195A2238, Status: confirmed"
+    },
+    {
+      "scenario_id": 20,
+      "name": "Conversational Appointment Status Inquiry",
+      "category": "Conversational Agent",
+      "passed": true,
+      "latency_seconds": 0.0229,
+      "details": "Inquiry response contains booking record: True"
+    }
+  ]
+}

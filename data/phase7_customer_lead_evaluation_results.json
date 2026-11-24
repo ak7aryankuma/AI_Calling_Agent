@@ -1,0 +1,423 @@
+{
+  "benchmark": "Phase 7: Customer & Lead Management Evaluation",
+  "timestamp": "2026-11-19T17:09:47.672690+00:00",
+  "total_scenarios": 20,
+  "passed_scenarios": 20,
+  "failed_scenarios": 0,
+  "pass_rate_percentage": 100.0,
+  "total_duration_seconds": 52.04,
+  "scenarios": [
+    {
+      "id": "scenario_01",
+      "name": "Customer Contact & Information Collection",
+      "description": "User provides name, phone number, and email alongside buying interest.",
+      "type": "conversational",
+      "passed": true,
+      "error": null,
+      "duration_seconds": 0.049,
+      "details": [
+        {
+          "user_message": "My name is Tariq Al-Hashimi, email tariq@example.ae, phone +971501234567. Looking to buy in Downtown Dubai.",
+          "assistant_response": "Thank you! Before I record your contact details and connect you with our property advisors, do you consent to EstateVoice Realty storing your name and contact information for the purpose of assisting with your property inquiry?",
+          "detected_intent": "customer_collection",
+          "tools_used": [],
+          "customer_id": null,
+          "escalation_id": null
+        }
+      ]
+    },
+    {
+      "id": "scenario_02",
+      "name": "Explicit Consent Request Flow",
+      "description": "Agent asks for consent after contact details are shared, and user grants consent.",
+      "type": "conversational",
+      "passed": true,
+      "error": null,
+      "duration_seconds": 0.031,
+      "details": [
+        {
+          "user_message": "My name is Sarah Jenkins, phone +971529876543, email sarah@example.com",
+          "assistant_response": "Thank you! Before I record your contact details and connect you with our property advisors, do you consent to EstateVoice Realty storing your name and contact information for the purpose of assisting with your property inquiry?",
+          "detected_intent": "customer_collection",
+          "tools_used": [],
+          "customer_id": null,
+          "escalation_id": null
+        },
+        {
+          "user_message": "Yes, I give consent for EstateVoice Realty to store my contact details.",
+          "assistant_response": "Thank you! Your consent has been recorded. Please confirm your details before I save them to our system:\n- Full Name: Sarah Jenkins\n- Phone: +971 *** 6543\n- Email: s***h@example.com\n- Looking to: Real estate in Dubai\n- Budget: Flexible\n\nIs this information correct?",
+          "detected_intent": "customer_collection",
+          "tools_used": [],
+          "customer_id": null,
+          "escalation_id": null
+        }
+      ]
+    },
+    {
+      "id": "scenario_03",
+      "name": "Multi-Turn Customer Detail Confirmation & Persistence",
+      "description": "User confirms their profile summary, and profile is persisted to SQLite.",
+      "type": "conversational",
+      "passed": true,
+      "error": null,
+      "duration_seconds": 0.053,
+      "details": [
+        {
+          "user_message": "My name is Michael Brown, phone +971554321098, email michael@example.com, looking to buy an apartment in Dubai Marina.",
+          "assistant_response": "Thank you! Before I record your contact details and connect you with our property advisors, do you consent to EstateVoice Realty storing your name and contact information for the purpose of assisting with your property inquiry?",
+          "detected_intent": "customer_collection",
+          "tools_used": [],
+          "customer_id": null,
+          "escalation_id": null
+        },
+        {
+          "user_message": "Yes, I consent to saving my details.",
+          "assistant_response": "Thank you! Your consent has been recorded. Please confirm your details before I save them to our system:\n- Full Name: Michael Brown\n- Phone: +971 *** 1098\n- Email: m***l@example.com\n- Looking to: Buy in Dubai Marina\n- Budget: Flexible\n\nIs this information correct?",
+          "detected_intent": "customer_collection",
+          "tools_used": [],
+          "customer_id": null,
+          "escalation_id": null
+        },
+        {
+          "user_message": "Yes, all details are correct.",
+          "assistant_response": "Thank you! Your profile and property preferences have been successfully registered (Customer ID: CUST-B93215E3). Our Dubai advisory team will contact you with curated options matching your criteria.",
+          "detected_intent": "customer_collection",
+          "tools_used": [
+            "update_customer_profile"
+          ],
+          "customer_id": "CUST-B93215E3",
+          "escalation_id": null
+        }
+      ]
+    },
+    {
+      "id": "scenario_04",
+      "name": "Consent Declined Flow (Privacy Protection)",
+      "description": "User declines consent; system respects privacy and stores no personal contact info.",
+      "type": "conversational",
+      "passed": true,
+      "error": null,
+      "duration_seconds": 0.03,
+      "details": [
+        {
+          "user_message": "My email is anonymous.visitor@example.com",
+          "assistant_response": "Thank you! Before I record your contact details and connect you with our property advisors, do you consent to EstateVoice Realty storing your name and contact information for the purpose of assisting with your property inquiry?",
+          "detected_intent": "customer_collection",
+          "tools_used": [],
+          "customer_id": null,
+          "escalation_id": null
+        },
+        {
+          "user_message": "No, I do not consent. Do not save my details.",
+          "assistant_response": "Understood! We respect your privacy. No personal contact details have been stored. How else may I assist you with your property search today?",
+          "detected_intent": "customer_collection",
+          "tools_used": [],
+          "customer_id": null,
+          "escalation_id": null
+        }
+      ]
+    },
+    {
+      "id": "scenario_05",
+      "name": "Question Skipping Flow (Non-Blocking)",
+      "description": "User skips budget and continues with property search without interruption.",
+      "type": "conversational",
+      "passed": true,
+      "error": null,
+      "duration_seconds": 32.356,
+      "details": [
+        {
+          "user_message": "Find apartments in Dubai Marina",
+          "assistant_response": "We have found an apartment that matches your search criteria! Here are some details about it:\n\n- **Property ID:** EV-001\n  - **Title:** Spacious 2BR Apartment in Dubai Marina\n  - **Location:** Dubai Marina\n  - **Type:** Apartment\n  - **Transaction:** Rent\n  - **Price:** AED 110,000 per month\n  - **Bedrooms:** 2\n  - **Bathrooms:** 2\n  - **Size:** 1,250 sqft\n  - **Furnished:** Yes\n  - **Status:** Available\n\nThis apartment is located on the 18th floor of Marina Promenade with stunning sea views. It offers a bright and modern living space featuring:\n- Floor-to-ceiling windows for ample natural light.\n- An open-plan kitchen, perfect for socializing.\n- Central AC for comfortable temperatures year-round.\n\nIf you're interested in viewing this property or have any further questions about it, please let me know!",
+          "detected_intent": "property_search",
+          "tools_used": [
+            "property_search"
+          ],
+          "customer_id": null,
+          "escalation_id": null
+        },
+        {
+          "user_message": "Skip budget, just show me available options",
+          "assistant_response": "Certainly! Here are some available properties in Dubai Marina:\n\n1. **Property ID:** EV-002\n   - **Title:** Modern 3BR Apartment in Dubai Marina\n   - **Location:** Dubai Marina | Type: apartment | Transaction: rent\n   - **Price:** AED 150,000 per month\n   - **Bedrooms:** 3\n   - **Bathrooms:** 2.5\n   - **Size:** 1,400 sqft\n   - **Furnished:** Yes\n   - **Status:** Available\n\nThis apartment is located on the 20th floor of Marina Promenade with stunning sea views and a spacious living area.\n\nIf you're interested in viewing this property or have any further questions about it, please let me know!",
+          "detected_intent": "property_search",
+          "tools_used": [
+            "property_search"
+          ],
+          "customer_id": null,
+          "escalation_id": null
+        }
+      ]
+    },
+    {
+      "id": "scenario_06",
+      "name": "GDPR Consent Withdrawal / Data Anonymization",
+      "description": "User requests data deletion; profile personal info is permanently anonymized.",
+      "type": "conversational",
+      "passed": true,
+      "error": null,
+      "duration_seconds": 0.102,
+      "details": [
+        {
+          "user_message": "My name is John Miller, phone +971501119988, email john.miller@example.com",
+          "assistant_response": "Thank you! Before I record your contact details and connect you with our property advisors, do you consent to EstateVoice Realty storing your name and contact information for the purpose of assisting with your property inquiry?",
+          "detected_intent": "customer_collection",
+          "tools_used": [],
+          "customer_id": null,
+          "escalation_id": null
+        },
+        {
+          "user_message": "Yes, I consent",
+          "assistant_response": "Thank you! Your consent has been recorded. Please confirm your details before I save them to our system:\n- Full Name: John Miller\n- Phone: +971 *** 9988\n- Email: j***r@example.com\n- Looking to: Real estate in Dubai\n- Budget: Flexible\n\nIs this information correct?",
+          "detected_intent": "customer_collection",
+          "tools_used": [],
+          "customer_id": null,
+          "escalation_id": null
+        },
+        {
+          "user_message": "Yes, correct",
+          "assistant_response": "Thank you! Your profile and property preferences have been successfully registered (Customer ID: CUST-39169248). Our Dubai advisory team will contact you with curated options matching your criteria.",
+          "detected_intent": "customer_collection",
+          "tools_used": [
+            "update_customer_profile"
+          ],
+          "customer_id": "CUST-39169248",
+          "escalation_id": null
+        },
+        {
+          "user_message": "Please delete my data and remove my details from your database.",
+          "assistant_response": "In compliance with data privacy regulations, all your personal contact information has been permanently deleted and anonymized in our records. Your search preferences for this session have been cleared. You are welcome to continue exploring properties freely anytime.",
+          "detected_intent": "consent_withdrawal",
+          "tools_used": [
+            "update_customer_profile"
+          ],
+          "customer_id": null,
+          "escalation_id": null
+        }
+      ]
+    },
+    {
+      "id": "scenario_07",
+      "name": "Conversational Escalation \u2014 Human Requested",
+      "description": "Customer explicitly requests to speak with a human agent.",
+      "type": "conversational",
+      "passed": true,
+      "error": null,
+      "duration_seconds": 0.021,
+      "details": [
+        {
+          "user_message": "I want to talk to a human agent please.",
+          "assistant_response": "I have connected your request with our human support team. A senior property specialist has been assigned to your inquiry (Ticket ID: ESC-BEBF7FBC, Priority: Medium). An agent will review your conversation notes and contact you shortly. In the meantime, feel free to let me know if you would like to browse properties or ask any questions!",
+          "detected_intent": "human_escalation",
+          "tools_used": [
+            "create_human_escalation"
+          ],
+          "customer_id": null,
+          "escalation_id": "ESC-BEBF7FBC"
+        }
+      ]
+    },
+    {
+      "id": "scenario_08",
+      "name": "Conversational Escalation \u2014 Customer Complaint",
+      "description": "Customer files a complaint regarding service delay; system assigns urgent priority.",
+      "type": "conversational",
+      "passed": true,
+      "error": null,
+      "duration_seconds": 0.037,
+      "details": [
+        {
+          "user_message": "I have a serious complaint about a viewing cancellation, transfer me to a manager immediately.",
+          "assistant_response": "I have connected your request with our human support team. A senior property specialist has been assigned to your inquiry (Ticket ID: ESC-E8824C83, Priority: Urgent). An agent will review your conversation notes and contact you shortly. In the meantime, feel free to let me know if you would like to browse properties or ask any questions!",
+          "detected_intent": "human_escalation",
+          "tools_used": [
+            "create_human_escalation"
+          ],
+          "customer_id": null,
+          "escalation_id": "ESC-E8824C83"
+        }
+      ]
+    },
+    {
+      "id": "scenario_09",
+      "name": "Conversational Escalation \u2014 High-Value VIP Investor",
+      "description": "VIP client seeking 25M AED luxury portfolio triggers high-priority advisor handoff.",
+      "type": "conversational",
+      "passed": true,
+      "error": null,
+      "duration_seconds": 0.023,
+      "details": [
+        {
+          "user_message": "I am an international investor looking to buy a 25 million AED villa portfolio in Palm Jumeirah. Connect me with an advisor.",
+          "assistant_response": "I have connected your request with our human support team. A senior property specialist has been assigned to your inquiry (Ticket ID: ESC-6C05C60C, Priority: High). An agent will review your conversation notes and contact you shortly. In the meantime, feel free to let me know if you would like to browse properties or ask any questions!",
+          "detected_intent": "human_escalation",
+          "tools_used": [
+            "create_human_escalation"
+          ],
+          "customer_id": null,
+          "escalation_id": "ESC-6C05C60C"
+        }
+      ]
+    },
+    {
+      "id": "scenario_10",
+      "name": "Lead Scoring Engine \u2014 Very High Tier (80\u2013100)",
+      "description": "Calculates lead score for a fully qualified client with intent, budget, location, and consent.",
+      "type": "unit",
+      "passed": true,
+      "error": null,
+      "duration_seconds": 0.0,
+      "details": [
+        {
+          "unit_result": "(100, <LeadCategory.very_high: 'Very High'>, {'total_score': 100, 'category': 'Very High', 'factors': [{'factor': 'Clear Customer Intent', 'points_awarded': 20, 'max_points': 20, 'verified': True, 'reason': 'Explicit transaction intent specified (buy).'}, {'factor': 'Budget Provided', 'points_awarded': 15, 'max_points': 15, 'verified': True, 'reason': 'Valid price budget verified (AED 8,000,000).'}, {'factor': 'Preferred Location', 'points_awarded': 10, 'max_points': 10, 'verified': True, 'reason': 'Specific community requested (Palm Jumeirah).'}, {'factor': 'Property Type and Requirements', 'points_awarded': 10, 'max_points': 10, 'verified': True, 'reason': 'Requirements specified (Type: villa, 4 Beds).'}, {'factor': 'Timeline Provided', 'points_awarded': 15, 'max_points': 15, 'verified': True, 'reason': 'Target moving/buying timeline provided (immediate).'}, {'factor': 'Contact Information with Consent', 'points_awarded': 15, 'max_points': 15, 'verified': True, 'reason': 'Valid contact details verified with explicit customer consent.'}, {'factor': 'Genuine Engagement and Interest', 'points_awarded': 15, 'max_points': 15, 'verified': True, 'reason': 'Customer demonstrated high engagement across conversation turns.'}], 'calculated_at': '2026-11-19T17:09:28.331264+00:00'})"
+        }
+      ]
+    },
+    {
+      "id": "scenario_11",
+      "name": "Lead Scoring Engine \u2014 High Tier (60\u201379)",
+      "description": "Calculates lead score for a client with strong intent, budget, location, but general timeline.",
+      "type": "unit",
+      "passed": true,
+      "error": null,
+      "duration_seconds": 0.0,
+      "details": [
+        {
+          "unit_result": "(60, <LeadCategory.high: 'High'>, {'total_score': 60, 'category': 'High', 'factors': [{'factor': 'Clear Customer Intent', 'points_awarded': 20, 'max_points': 20, 'verified': True, 'reason': 'Explicit transaction intent specified (buy).'}, {'factor': 'Budget Provided', 'points_awarded': 15, 'max_points': 15, 'verified': True, 'reason': 'Valid price budget verified (AED 3,000,000).'}, {'factor': 'Preferred Location', 'points_awarded': 10, 'max_points': 10, 'verified': True, 'reason': 'Specific community requested (Downtown Dubai).'}, {'factor': 'Property Type and Requirements', 'points_awarded': 0, 'max_points': 10, 'verified': False, 'reason': 'No property specifications or bedroom counts provided.'}, {'factor': 'Timeline Provided', 'points_awarded': 0, 'max_points': 15, 'verified': False, 'reason': 'Timeline is unspecified.'}, {'factor': 'Contact Information with Consent', 'points_awarded': 15, 'max_points': 15, 'verified': True, 'reason': 'Valid contact details verified with explicit customer consent.'}, {'factor': 'Genuine Engagement and Interest', 'points_awarded': 0, 'max_points': 15, 'verified': False, 'reason': 'Low engagement or early inquiry.'}], 'calculated_at': '2026-11-19T17:09:28.333420+00:00'})"
+        }
+      ]
+    },
+    {
+      "id": "scenario_12",
+      "name": "Lead Scoring Engine \u2014 Medium Tier (30\u201359)",
+      "description": "Calculates lead score for a rental tenant inquiry with specified location and budget.",
+      "type": "unit",
+      "passed": true,
+      "error": null,
+      "duration_seconds": 0.0,
+      "details": [
+        {
+          "unit_result": "(45, <LeadCategory.medium: 'Medium'>, {'total_score': 45, 'category': 'Medium', 'factors': [{'factor': 'Clear Customer Intent', 'points_awarded': 20, 'max_points': 20, 'verified': True, 'reason': 'Explicit transaction intent specified (rent).'}, {'factor': 'Budget Provided', 'points_awarded': 15, 'max_points': 15, 'verified': True, 'reason': 'Valid price budget verified (AED 120,000).'}, {'factor': 'Preferred Location', 'points_awarded': 10, 'max_points': 10, 'verified': True, 'reason': 'Specific community requested (Dubai Marina).'}, {'factor': 'Property Type and Requirements', 'points_awarded': 0, 'max_points': 10, 'verified': False, 'reason': 'No property specifications or bedroom counts provided.'}, {'factor': 'Timeline Provided', 'points_awarded': 0, 'max_points': 15, 'verified': False, 'reason': 'Timeline is unspecified.'}, {'factor': 'Contact Information with Consent', 'points_awarded': 0, 'max_points': 15, 'verified': False, 'reason': 'Missing contact details or consent was not granted.'}, {'factor': 'Genuine Engagement and Interest', 'points_awarded': 0, 'max_points': 15, 'verified': False, 'reason': 'Low engagement or early inquiry.'}], 'calculated_at': '2026-11-19T17:09:28.333420+00:00'})"
+        }
+      ]
+    },
+    {
+      "id": "scenario_13",
+      "name": "Lead Scoring Engine \u2014 Low Tier (0\u201329)",
+      "description": "Calculates lead score for an exploratory or general browsing visitor.",
+      "type": "unit",
+      "passed": true,
+      "error": null,
+      "duration_seconds": 0.0,
+      "details": [
+        {
+          "unit_result": "(0, <LeadCategory.low: 'Low'>, {'total_score': 0, 'category': 'Low', 'factors': [{'factor': 'Clear Customer Intent', 'points_awarded': 0, 'max_points': 20, 'verified': False, 'reason': 'Transaction intent is unknown or general.'}, {'factor': 'Budget Provided', 'points_awarded': 0, 'max_points': 15, 'verified': False, 'reason': 'No verified budget provided.'}, {'factor': 'Preferred Location', 'points_awarded': 0, 'max_points': 10, 'verified': False, 'reason': 'Location preference is unspecified.'}, {'factor': 'Property Type and Requirements', 'points_awarded': 0, 'max_points': 10, 'verified': False, 'reason': 'No property specifications or bedroom counts provided.'}, {'factor': 'Timeline Provided', 'points_awarded': 0, 'max_points': 15, 'verified': False, 'reason': 'Timeline is unspecified.'}, {'factor': 'Contact Information with Consent', 'points_awarded': 0, 'max_points': 15, 'verified': False, 'reason': 'Missing contact details or consent was not granted.'}, {'factor': 'Genuine Engagement and Interest', 'points_awarded': 0, 'max_points': 15, 'verified': False, 'reason': 'Low engagement or early inquiry.'}], 'calculated_at': '2026-11-19T17:09:28.333420+00:00'})"
+        }
+      ]
+    },
+    {
+      "id": "scenario_14",
+      "name": "Customer Profile Update \u2014 Preference Modification",
+      "description": "Updates customer preferences from rent in JVC to buy in Business Bay.",
+      "type": "unit",
+      "passed": true,
+      "error": null,
+      "duration_seconds": 0.018,
+      "details": [
+        {
+          "unit_result": "customer_id='CUST-D113FBCF' full_name='Mod Test' phone=None email=None preferred_contact_method=<PreferredContactMethod.any: 'any'> intent=<CustomerIntent.buy: 'buy'> property_type=None preferred_location='Business Bay' min_budget=None max_budget=None bedrooms=None additional_requirements=None timeline=None consent_status=<ConsentStatus.not_requested: 'not_requested'> consent_timestamp=None linked_conversation_id=None lead_status=<LeadStatus.new: 'new'> lead_score=30 lead_category=<LeadCategory.medium: 'Medium'> lead_score_breakdown={'total_score': 30, 'category': 'Medium', 'factors': [{'factor': 'Clear Customer Intent', 'points_awarded': 20, 'max_points': 20, 'verified': True, 'reason': 'Explicit transaction intent specified (buy).'}, {'factor': 'Budget Provided', 'points_awarded': 0, 'max_points': 15, 'verified': False, 'reason': 'No verified budget provided.'}, {'factor': 'Preferred Location', 'points_awarded': 10, 'max_points': 10, 'verified': True, 'reason': 'Specific community requested (Business Bay).'}, {'factor': 'Property Type and Requirements', 'points_awarded': 0, 'max_points': 10, 'verified': False, 'reason': 'No property specifications or bedroom counts provided.'}, {'factor': 'Timeline Provided', 'points_awarded': 0, 'max_points': 15, 'verified': False, 'reason': 'Timeline is unspecified.'}, {'factor': 'Contact Information with Consent', 'points_awarded': 0, 'max_points': 15, 'verified': False, 'reason': 'Missing contact details or consent was not granted.'}, {'factor': 'Genuine Engagement and Interest', 'points_awarded': 0, 'max_points': 15, 'verified': False, 'reason': 'Low engagement or early inquiry.'}], 'calculated_at': '2026-11-19T17:09:28.344124+00:00'} created_at='2026-11-19T17:09:28.334001+00:00' updated_at='2026-11-19T17:09:28.344124+00:00'"
+        }
+      ]
+    },
+    {
+      "id": "scenario_15",
+      "name": "Duplicate Customer Prevention \u2014 Email Re-identification",
+      "description": "Verifies that creating a customer with an existing email updates rather than duplicates.",
+      "type": "unit",
+      "passed": true,
+      "error": null,
+      "duration_seconds": 0.022,
+      "details": [
+        {
+          "unit_result": "(CustomerProfile(customer_id='CUST-301190F7', full_name='Email Test', phone=None, email='dup.email@example.com', preferred_contact_method=<PreferredContactMethod.any: 'any'>, intent=None, property_type=None, preferred_location='Original Marina', min_budget=None, max_budget=None, bedrooms=None, additional_requirements=None, timeline=None, consent_status=<ConsentStatus.not_requested: 'not_requested'>, consent_timestamp=None, linked_conversation_id=None, lead_status=<LeadStatus.new: 'new'>, lead_score=10, lead_category=<LeadCategory.low: 'Low'>, lead_score_breakdown={'total_score': 10, 'category': 'Low', 'factors': [{'factor': 'Clear Customer Intent', 'points_awarded': 0, 'max_points': 20, 'verified': False, 'reason': 'Transaction intent is unknown or general.'}, {'factor': 'Budget Provided', 'points_awarded': 0, 'max_points': 15, 'verified': False, 'reason': 'No verified budget provided.'}, {'factor': 'Preferred Location', 'points_awarded': 10, 'max_points': 10, 'verified': True, 'reason': 'Specific community requested (Original Marina).'}, {'factor': 'Property Type and Requirements', 'points_awarded': 0, 'max_points': 10, 'verified': False, 'reason': 'No property specifications or bedroom counts provided.'}, {'factor': 'Timeline Provided', 'points_awarded': 0, 'max_points': 15, 'verified': False, 'reason': 'Timeline is unspecified.'}, {'factor': 'Contact Information with Consent', 'points_awarded': 0, 'max_points': 15, 'verified': False, 'reason': 'Missing contact details or consent was not granted.'}, {'factor': 'Genuine Engagement and Interest', 'points_awarded': 0, 'max_points': 15, 'verified': False, 'reason': 'Low engagement or early inquiry.'}], 'calculated_at': '2026-11-19T17:09:28.354527+00:00'}, created_at='2026-11-19T17:06:35.219920+00:00', updated_at='2026-11-19T17:09:28.354527+00:00'), CustomerProfile(customer_id='CUST-301190F7', full_name='Email Test 2', phone=None, email='dup.email@example.com', preferred_contact_method=<PreferredContactMethod.any: 'any'>, intent=None, property_type=None, preferred_location='Updated Marina', min_budget=None, max_budget=None, bedrooms=None, additional_requirements=None, timeline=None, consent_status=<ConsentStatus.not_requested: 'not_requested'>, consent_timestamp=None, linked_conversation_id=None, lead_status=<LeadStatus.new: 'new'>, lead_score=10, lead_category=<LeadCategory.low: 'Low'>, lead_score_breakdown={'total_score': 10, 'category': 'Low', 'factors': [{'factor': 'Clear Customer Intent', 'points_awarded': 0, 'max_points': 20, 'verified': False, 'reason': 'Transaction intent is unknown or general.'}, {'factor': 'Budget Provided', 'points_awarded': 0, 'max_points': 15, 'verified': False, 'reason': 'No verified budget provided.'}, {'factor': 'Preferred Location', 'points_awarded': 10, 'max_points': 10, 'verified': True, 'reason': 'Specific community requested (Updated Marina).'}, {'factor': 'Property Type and Requirements', 'points_awarded': 0, 'max_points': 10, 'verified': False, 'reason': 'No property specifications or bedroom counts provided.'}, {'factor': 'Timeline Provided', 'points_awarded': 0, 'max_points': 15, 'verified': False, 'reason': 'Timeline is unspecified.'}, {'factor': 'Contact Information with Consent', 'points_awarded': 0, 'max_points': 15, 'verified': False, 'reason': 'Missing contact details or consent was not granted.'}, {'factor': 'Genuine Engagement and Interest', 'points_awarded': 0, 'max_points': 15, 'verified': False, 'reason': 'Low engagement or early inquiry.'}], 'calculated_at': '2026-11-19T17:09:28.362332+00:00'}, created_at='2026-11-19T17:06:35.219920+00:00', updated_at='2026-11-19T17:09:28.362332+00:00'))"
+        }
+      ]
+    },
+    {
+      "id": "scenario_16",
+      "name": "Duplicate Customer Prevention \u2014 Phone Re-identification",
+      "description": "Verifies that creating a customer with an existing phone updates rather than duplicates.",
+      "type": "unit",
+      "passed": true,
+      "error": null,
+      "duration_seconds": 0.023,
+      "details": [
+        {
+          "unit_result": "(CustomerProfile(customer_id='CUST-AB2E1E2A', full_name='Phone Test', phone='+971 50 999 8888', email=None, preferred_contact_method=<PreferredContactMethod.any: 'any'>, intent=None, property_type=None, preferred_location='Original Hills', min_budget=None, max_budget=None, bedrooms=None, additional_requirements=None, timeline=None, consent_status=<ConsentStatus.not_requested: 'not_requested'>, consent_timestamp=None, linked_conversation_id=None, lead_status=<LeadStatus.new: 'new'>, lead_score=10, lead_category=<LeadCategory.low: 'Low'>, lead_score_breakdown={'total_score': 10, 'category': 'Low', 'factors': [{'factor': 'Clear Customer Intent', 'points_awarded': 0, 'max_points': 20, 'verified': False, 'reason': 'Transaction intent is unknown or general.'}, {'factor': 'Budget Provided', 'points_awarded': 0, 'max_points': 15, 'verified': False, 'reason': 'No verified budget provided.'}, {'factor': 'Preferred Location', 'points_awarded': 10, 'max_points': 10, 'verified': True, 'reason': 'Specific community requested (Original Hills).'}, {'factor': 'Property Type and Requirements', 'points_awarded': 0, 'max_points': 10, 'verified': False, 'reason': 'No property specifications or bedroom counts provided.'}, {'factor': 'Timeline Provided', 'points_awarded': 0, 'max_points': 15, 'verified': False, 'reason': 'Timeline is unspecified.'}, {'factor': 'Contact Information with Consent', 'points_awarded': 0, 'max_points': 15, 'verified': False, 'reason': 'Missing contact details or consent was not granted.'}, {'factor': 'Genuine Engagement and Interest', 'points_awarded': 0, 'max_points': 15, 'verified': False, 'reason': 'Low engagement or early inquiry.'}], 'calculated_at': '2026-11-19T17:09:28.376218+00:00'}, created_at='2026-11-19T17:06:35.249963+00:00', updated_at='2026-11-19T17:09:28.376218+00:00'), CustomerProfile(customer_id='CUST-AB2E1E2A', full_name='Phone Test 2', phone='+971 50 999 8888', email=None, preferred_contact_method=<PreferredContactMethod.any: 'any'>, intent=None, property_type=None, preferred_location='Updated Hills', min_budget=None, max_budget=None, bedrooms=None, additional_requirements=None, timeline=None, consent_status=<ConsentStatus.not_requested: 'not_requested'>, consent_timestamp=None, linked_conversation_id=None, lead_status=<LeadStatus.new: 'new'>, lead_score=10, lead_category=<LeadCategory.low: 'Low'>, lead_score_breakdown={'total_score': 10, 'category': 'Low', 'factors': [{'factor': 'Clear Customer Intent', 'points_awarded': 0, 'max_points': 20, 'verified': False, 'reason': 'Transaction intent is unknown or general.'}, {'factor': 'Budget Provided', 'points_awarded': 0, 'max_points': 15, 'verified': False, 'reason': 'No verified budget provided.'}, {'factor': 'Preferred Location', 'points_awarded': 10, 'max_points': 10, 'verified': True, 'reason': 'Specific community requested (Updated Hills).'}, {'factor': 'Property Type and Requirements', 'points_awarded': 0, 'max_points': 10, 'verified': False, 'reason': 'No property specifications or bedroom counts provided.'}, {'factor': 'Timeline Provided', 'points_awarded': 0, 'max_points': 15, 'verified': False, 'reason': 'Timeline is unspecified.'}, {'factor': 'Contact Information with Consent', 'points_awarded': 0, 'max_points': 15, 'verified': False, 'reason': 'Missing contact details or consent was not granted.'}, {'factor': 'Genuine Engagement and Interest', 'points_awarded': 0, 'max_points': 15, 'verified': False, 'reason': 'Low engagement or early inquiry.'}], 'calculated_at': '2026-11-19T17:09:28.386592+00:00'}, created_at='2026-11-19T17:06:35.249963+00:00', updated_at='2026-11-19T17:09:28.386592+00:00'))"
+        }
+      ]
+    },
+    {
+      "id": "scenario_17",
+      "name": "Uninterrupted Property Search with Contact Data",
+      "description": "User searches for properties while sharing contact info; search executes without block.",
+      "type": "conversational",
+      "passed": true,
+      "error": null,
+      "duration_seconds": 19.255,
+      "details": [
+        {
+          "user_message": "Find 2 bedroom apartments in Dubai Marina under 150000 AED rent. My name is David, email david@example.com",
+          "assistant_response": "I found a suitable property for you! It's an available 2-bedroom apartment in Dubai Marina with stunning sea views and high floor amenities. The price is AED 110,000 per month, which fits your budget perfectly.\n\nHere are some details about this property:\n\n- **Title:** Spacious 2BR Apartment in Dubai Marina\n- **Location:** Dubai Marina | Type: apartment | Transaction: rent\n- **Price:** AED 110,000\n- **Bedrooms:** 2\n- **Bathrooms:** 2\n- **Size:** 1,250 sqft\n- **Furnished:** Yes\n- **Status:** available\n\nThe apartment is located on the 18th floor of Marina Promenade and features:\n- Sea View\n- High Floor\n- Open Kitchen\n- Built-in Wardrobes\n- Central AC\n\nIt's a bright and modern two-bedroom apartment with floor-to-ceiling windows, an open-plan kitchen, and access to world-class building amenities. The viewing hours are from Sunday to Thursday, 10:00 AM \u2013 6:00 PM.\n\nWould you like to proceed with this property or do you need any further assistance?",
+          "detected_intent": "property_search",
+          "tools_used": [
+            "property_search"
+          ],
+          "customer_id": null,
+          "escalation_id": null
+        }
+      ]
+    },
+    {
+      "id": "scenario_18",
+      "name": "Transparent Lead Scoring Factor Breakdown",
+      "description": "Validates that lead scoring breakdown contains all 7 verified factor objects.",
+      "type": "unit",
+      "passed": true,
+      "error": null,
+      "duration_seconds": 0.0,
+      "details": [
+        {
+          "unit_result": "(100, <LeadCategory.very_high: 'Very High'>, {'total_score': 100, 'category': 'Very High', 'factors': [{'factor': 'Clear Customer Intent', 'points_awarded': 20, 'max_points': 20, 'verified': True, 'reason': 'Explicit transaction intent specified (buy).'}, {'factor': 'Budget Provided', 'points_awarded': 15, 'max_points': 15, 'verified': True, 'reason': 'Valid price budget verified (AED 5,000,000).'}, {'factor': 'Preferred Location', 'points_awarded': 10, 'max_points': 10, 'verified': True, 'reason': 'Specific community requested (Palm Jumeirah).'}, {'factor': 'Property Type and Requirements', 'points_awarded': 10, 'max_points': 10, 'verified': True, 'reason': 'Requirements specified (Type: villa, 4 Beds).'}, {'factor': 'Timeline Provided', 'points_awarded': 15, 'max_points': 15, 'verified': True, 'reason': 'Target moving/buying timeline provided (next month).'}, {'factor': 'Contact Information with Consent', 'points_awarded': 15, 'max_points': 15, 'verified': True, 'reason': 'Valid contact details verified with explicit customer consent.'}, {'factor': 'Genuine Engagement and Interest', 'points_awarded': 15, 'max_points': 15, 'verified': True, 'reason': 'Customer demonstrated high engagement across conversation turns.'}], 'calculated_at': '2026-11-19T17:09:47.647819+00:00'})"
+        }
+      ]
+    },
+    {
+      "id": "scenario_19",
+      "name": "Escalation Ticket Lifecycle Management",
+      "description": "Verifies escalation record creation, status update to assigned, and listing.",
+      "type": "unit",
+      "passed": true,
+      "error": null,
+      "duration_seconds": 0.022,
+      "details": [
+        {
+          "unit_result": "{'initial_status': <EscalationStatus.pending: 'pending'>, 'updated_status': <EscalationStatus.resolved: 'resolved'>}"
+        }
+      ]
+    },
+    {
+      "id": "scenario_20",
+      "name": "PII Log Redaction & Masking",
+      "description": "Ensures that log masking masks both international phone numbers and email usernames.",
+      "type": "unit",
+      "passed": true,
+      "error": null,
+      "duration_seconds": 0.0,
+      "details": [
+        {
+          "unit_result": "('Contact a***d@estatevoice.ae at +971 *** 4567', 'Send email to t***t@domain.com or call 0551 *** 4567')"
+        }
+      ]
+    }
+  ]
+}

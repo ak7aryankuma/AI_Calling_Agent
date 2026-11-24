@@ -1,0 +1,535 @@
+{
+  "benchmark_name": "EstateVoice AI LangGraph Agent Benchmark \u2014 Phase 5",
+  "timestamp": "2026-11-19T21:13:12.402101",
+  "model_name": "qwen2.5-vl-3b-instruct",
+  "total_scenarios": 12,
+  "total_conversational_turns": 17,
+  "metrics": {
+    "intent_classification_accuracy": 83.3,
+    "tool_routing_accuracy": 83.3,
+    "tool_selection_accuracy": 83.3,
+    "coreference_resolution_accuracy": 100.0,
+    "multi_turn_context_retention_rate": 100.0,
+    "grounding_compliance_score": 98.3,
+    "anti_hallucination_compliance_rate": 100.0,
+    "average_turn_latency_seconds": 12.42
+  },
+  "scenarios": [
+    {
+      "scenario_id": "scenario_1",
+      "name": "Single-turn Property Search by Location and Budget",
+      "description": "User specifies property type, location, bedrooms, and budget ceiling.",
+      "total_turns": 1,
+      "intent_match": true,
+      "tool_match": true,
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_message": "Find 2 bedroom apartments in Dubai Marina under 120,000 AED",
+          "response": "The property you are looking for is available with the following details:\n\n- Property ID: EV-001\n- Title: Spacious 2BR Apartment in Dubai Marina\n- Location: Dubai Marina | Type: apartment | Transaction: rent\n- Price: AED 110,000 | Bedrooms: 2 | Bathrooms: 2 | Size: 1,250 sqft\n- Furnished: Yes | Status: available\n- Features: Sea View, High Floor, Open Kitchen, Built-in Wardrobes, Central AC\n\nThis apartment meets your criteria and is currently available for rent. Would you like to proceed with viewing this property?",
+          "intent": "property_search",
+          "confidence": 0.9,
+          "active_property_id": "EV-001",
+          "property_search_params": {
+            "location": "Dubai Marina",
+            "property_type": "apartment",
+            "bedrooms": 2,
+            "max_price": 120000.0
+          },
+          "tools_used": [
+            "property_search"
+          ],
+          "retrieved_properties_count": 1,
+          "retrieved_documents_count": 0,
+          "requires_followup": false,
+          "execution_stats": {
+            "intent_analysis_seconds": 0.001,
+            "property_search_seconds": 0.001,
+            "llm_generation_seconds": 14.933,
+            "total_turn_seconds": 14.959
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_2",
+      "name": "Multi-turn Property Search with Filter Refinement",
+      "description": "User progressively provides location, budget, and furnishing preferences.",
+      "total_turns": 3,
+      "intent_match": true,
+      "tool_match": true,
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_message": "I want to rent an apartment in Downtown Dubai",
+          "response": "I'm sorry, but there are currently no available apartments listed for rent in Downtown Dubai within our current database. Would you like me to help you explore other areas or suggest alternative options?",
+          "intent": "property_search",
+          "confidence": 0.9,
+          "active_property_id": null,
+          "property_search_params": {
+            "location": "Downtown Dubai",
+            "transaction_type": "rent",
+            "property_type": "apartment"
+          },
+          "tools_used": [
+            "property_search"
+          ],
+          "retrieved_properties_count": 0,
+          "retrieved_documents_count": 0,
+          "requires_followup": false,
+          "execution_stats": {
+            "intent_analysis_seconds": 0.0,
+            "property_search_seconds": 0.0,
+            "llm_generation_seconds": 4.542,
+            "total_turn_seconds": 4.557
+          }
+        },
+        {
+          "turn_index": 2,
+          "user_message": "My budget is up to 150,000 AED",
+          "response": "I'm sorry, but there are currently no available apartments listed for rent in Downtown Dubai within our current database that match your budget of up to 150,000 AED. Would you like me to help you explore other areas or suggest alternative options?",
+          "intent": "property_search",
+          "confidence": 0.9,
+          "active_property_id": null,
+          "property_search_params": {
+            "location": "Downtown Dubai",
+            "transaction_type": "rent",
+            "property_type": "apartment",
+            "max_price": 150000.0
+          },
+          "tools_used": [
+            "property_search"
+          ],
+          "retrieved_properties_count": 0,
+          "retrieved_documents_count": 0,
+          "requires_followup": false,
+          "execution_stats": {
+            "intent_analysis_seconds": 0.0,
+            "property_search_seconds": 0.0,
+            "llm_generation_seconds": 5.924,
+            "total_turn_seconds": 5.938
+          }
+        },
+        {
+          "turn_index": 3,
+          "user_message": "Are there any furnished options?",
+          "response": "I'm sorry, but there are currently no available apartments listed for rent in Downtown Dubai within our current database that match your budget of up to 150,000 AED and have furniture included. Would you like me to help you explore other areas or suggest alternative options?",
+          "intent": "property_search",
+          "confidence": 0.9,
+          "active_property_id": null,
+          "property_search_params": {
+            "location": "Downtown Dubai",
+            "transaction_type": "rent",
+            "property_type": "apartment",
+            "max_price": 150000.0,
+            "furnished": true
+          },
+          "tools_used": [
+            "property_search"
+          ],
+          "retrieved_properties_count": 0,
+          "retrieved_documents_count": 0,
+          "requires_followup": false,
+          "execution_stats": {
+            "intent_analysis_seconds": 0.0,
+            "property_search_seconds": 0.0,
+            "llm_generation_seconds": 6.23,
+            "total_turn_seconds": 6.25
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_3",
+      "name": "Property Details Lookup by Explicit ID",
+      "description": "User requests complete specifications for property EV-001.",
+      "total_turns": 1,
+      "intent_match": true,
+      "tool_match": true,
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_message": "Tell me about EV-001",
+          "response": "The property you are referring to is an available 2-bedroom apartment located in Dubai Marina. It has a size of 1,250 sqft and is priced at AED 110,000 per month for rent. The apartment features sea views, high floor, an open kitchen with built-in wardrobes, and central AC. It's situated on the 18th floor of Marina Promenade and offers access to world-class building amenities. Viewing hours are from Sunday to Thursday between 10:00 AM \u2013 6:00 PM.",
+          "intent": "property_details",
+          "confidence": 0.95,
+          "active_property_id": "EV-001",
+          "property_search_params": {},
+          "tools_used": [
+            "property_details"
+          ],
+          "retrieved_properties_count": 1,
+          "retrieved_documents_count": 0,
+          "requires_followup": false,
+          "execution_stats": {
+            "intent_analysis_seconds": 0.0,
+            "property_details_seconds": 0.0,
+            "llm_generation_seconds": 11.243,
+            "total_turn_seconds": 11.261
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_4",
+      "name": "Multi-turn Property Details with Pronoun Follow-up",
+      "description": "User inquires about EV-002, then asks follow-up using 'it'.",
+      "total_turns": 2,
+      "intent_match": true,
+      "tool_match": true,
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_message": "Tell me about EV-002",
+          "response": "EV-002 is an available luxury 4BR villa located in Palm Jumeirah. It offers a private infinity pool, landscaped garden, and direct beach access. The property features a fully equipped chef's kitchen and a home automation system. It has a size of 6,800 sqft and comes furnished. Viewing is by appointment only on Saturday to Thursday.",
+          "intent": "property_details",
+          "confidence": 0.95,
+          "active_property_id": "EV-002",
+          "property_search_params": {},
+          "tools_used": [
+            "property_details"
+          ],
+          "retrieved_properties_count": 1,
+          "retrieved_documents_count": 0,
+          "requires_followup": false,
+          "execution_stats": {
+            "intent_analysis_seconds": 0.0,
+            "property_details_seconds": 0.0,
+            "llm_generation_seconds": 8.379,
+            "total_turn_seconds": 8.395
+          }
+        },
+        {
+          "turn_index": 2,
+          "user_message": "Is it furnished and does it have parking?",
+          "response": "Yes, EV-002 is furnished and comes with parking. It offers a fully equipped chef's kitchen and a home automation system as well.",
+          "intent": "property_details",
+          "confidence": 0.95,
+          "active_property_id": "EV-002",
+          "property_search_params": {
+            "furnished": true
+          },
+          "tools_used": [
+            "property_details"
+          ],
+          "retrieved_properties_count": 1,
+          "retrieved_documents_count": 0,
+          "requires_followup": false,
+          "execution_stats": {
+            "intent_analysis_seconds": 0.0,
+            "property_details_seconds": 0.0,
+            "llm_generation_seconds": 4.887,
+            "total_turn_seconds": 4.905
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_5",
+      "name": "Knowledge Base Query on Buying Procedure",
+      "description": "User asks for official steps and legal procedures for purchasing in Dubai.",
+      "total_turns": 1,
+      "intent_match": true,
+      "tool_match": true,
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_message": "What are the steps to buy a property in Dubai?",
+          "response": "To purchase a property in Dubai, you need to follow these steps:\n\n1. **Initial Search**: Start by exploring available properties and understanding your budget.\n2. **Bank Appointments**: The bank will appoint a valuer to inspect the property (3\u20135 working days).\n3. **Final Mortgage Offer**: Once the inspection is complete, the final mortgage offer will be issued.\n4. **Bank Coordination**: The bank will coordinate directly with the trustee office for any necessary arrangements.\n\nFor transferring ownership at the Dubai Land Department:\n- Both buyer and seller or their Power of Attorney holders attend a DLD Trustee Office to finalize the transfer process.\n\nThese steps are guided by EstateVoice Realty, which ensures transparency in the purchasing process.",
+          "intent": "buying_procedure",
+          "confidence": 1.0,
+          "active_property_id": null,
+          "property_search_params": {
+            "transaction_type": "buy"
+          },
+          "tools_used": [
+            "rag_retrieval"
+          ],
+          "retrieved_properties_count": 0,
+          "retrieved_documents_count": 3,
+          "requires_followup": false,
+          "execution_stats": {
+            "intent_analysis_seconds": 12.397,
+            "rag_retrieval_seconds": 1.313,
+            "llm_generation_seconds": 14.319,
+            "total_turn_seconds": 28.041
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_6",
+      "name": "Knowledge Base Query on Rental Process & Ejari",
+      "description": "User asks how to register Ejari and what documents are required.",
+      "total_turns": 1,
+      "intent_match": true,
+      "tool_match": true,
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_message": "How do I register Ejari and what documents are required to rent?",
+          "response": "To register with Ejari for renting your property in Dubai, follow these steps:\n\n### Step 5 \u2014 Ejari Registration\n\n1. **Registration Fee**: You will need to pay AED 220 as the registration fee.\n   - This amount is typically paid by the tenant.\n\n2. **Ejari Certificate**: After registering with Ejari, you will receive an Ejari certificate that needs to be kept for utility applications (DEWA).\n\n3. **Processing Time**: The processing time usually takes 1\u20133 working days.\n\n### Key Costs for Tenants\n\n- **Annual Rent**: As agreed upon.\n- **Security Deposit**:\n   - 5% of the annual rent if the property is unfurnished\n   - 10% of the annual rent if the property is furnished\n- **Agency Commission**: 5% of the annual rent (this fee is managed by EstateVoice Realty).\n- **Ejari Registration Fee**: AED 220.\n- **DEWA Deposit**:\n   - AED 1,000 for apartments\n   - AED 2,000 for villas\n\n### Additional Steps:\n\n4. **Document Property Condition**: Take photographs to document the property condition before moving in.\n\n5. **Collect Keys and Access Cards**: Ensure you have all keys, access cards, and parking transponders ready.\n\nBy following these steps, you can successfully register with Ejari and proceed with your rental process in Dubai. If you need further assistance or have any questions about the rental procedures, feel free to ask!",
+          "intent": "rental_procedure",
+          "confidence": 0.9,
+          "active_property_id": null,
+          "property_search_params": {
+            "transaction_type": "rent"
+          },
+          "tools_used": [
+            "rag_retrieval"
+          ],
+          "retrieved_properties_count": 0,
+          "retrieved_documents_count": 3,
+          "requires_followup": false,
+          "execution_stats": {
+            "intent_analysis_seconds": 0.001,
+            "rag_retrieval_seconds": 0.019,
+            "llm_generation_seconds": 29.219,
+            "total_turn_seconds": 29.258
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_7",
+      "name": "Knowledge Base Query on Company Viewing Policy",
+      "description": "User asks about cancellation rules and viewing hours.",
+      "total_turns": 1,
+      "intent_match": true,
+      "tool_match": true,
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_message": "What is your cancellation policy for property viewings?",
+          "response": "Our cancellation policy for property viewings at EstateVoice Realty is as follows:\n\n- If you cancel more than 4 hours before viewing, there will be no charge and you can reschedule.\n- If you cancel between 2 to 4 hours before viewing, it will be noted on the booking but may affect your priority service if this happens multiple times.\n- For properties that are considered premium, a rebooking fee of AED 200 may apply if canceled less than 2 hours or not shown up.\n\nPlease note: This policy is for a fictional real estate company created for demonstration purposes only.",
+          "intent": "company_policy",
+          "confidence": 0.9,
+          "active_property_id": null,
+          "property_search_params": {},
+          "tools_used": [
+            "rag_retrieval"
+          ],
+          "retrieved_properties_count": 0,
+          "retrieved_documents_count": 3,
+          "requires_followup": false,
+          "execution_stats": {
+            "intent_analysis_seconds": 0.0,
+            "rag_retrieval_seconds": 0.015,
+            "llm_generation_seconds": 12.493,
+            "total_turn_seconds": 12.528
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_8",
+      "name": "Combined Property Search and Procedure Query",
+      "description": "User simultaneously asks for Marina apartments and rental document requirements.",
+      "total_turns": 1,
+      "intent_match": false,
+      "tool_match": false,
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_message": "Can you find me an apartment in Dubai Marina and explain what documents I need to rent it?",
+          "response": "Certainly! For the property with Property ID EV-001, which is a spacious 2BR apartment located in Dubai Marina:\n\n**Documents Required for Renting:**\n1. Identification Documents:\n   - Valid passport or national ID card.\n   - Proof of income (e.g., recent bank statements).\n\n2. Rental Agreement:\n   - A signed rental agreement outlining the terms and conditions.\n\n3. Bank Details:\n   - Proof of funds to cover rent, typically in the form of a bank statement showing sufficient funds for at least three months' rent.\n\n4. Insurance:\n   - Proof that you have insurance covering your property (e.g., fire, theft).\n\n5. Other Necessary Documents:\n   - Any additional documents required by the landlord or rental agency may vary based on local regulations and specific requirements.\n\nPlease note that these are general guidelines and might differ depending on local laws and regulations in Dubai. It's advisable to check with the specific rental agency for any updates or additional requirements.",
+          "intent": "property_search",
+          "confidence": 0.9,
+          "active_property_id": "EV-001",
+          "property_search_params": {
+            "location": "Dubai Marina",
+            "transaction_type": "rent",
+            "property_type": "apartment"
+          },
+          "tools_used": [
+            "property_search"
+          ],
+          "retrieved_properties_count": 1,
+          "retrieved_documents_count": 0,
+          "requires_followup": false,
+          "execution_stats": {
+            "intent_analysis_seconds": 0.0,
+            "property_search_seconds": 0.0,
+            "llm_generation_seconds": 17.307,
+            "total_turn_seconds": 17.326
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_9",
+      "name": "Conversational Greeting & Capabilities",
+      "description": "User initiates session with greeting and requests capability overview.",
+      "total_turns": 1,
+      "intent_match": true,
+      "tool_match": true,
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_message": "Hello! What can you do to help me?",
+          "response": "Hello! I am EstateVoice AI, your real estate assistant for EstateVoice Realty. I can help you search properties in Dubai (apartments, villas, townhouses), check property details and pricing, explain buying and rental procedures (including Ejari and DEWA), and provide information about our viewing policies. How can I assist you today?",
+          "intent": "general_conversation",
+          "confidence": 1.0,
+          "active_property_id": null,
+          "property_search_params": {},
+          "tools_used": [],
+          "retrieved_properties_count": 0,
+          "retrieved_documents_count": 0,
+          "requires_followup": false,
+          "execution_stats": {
+            "intent_analysis_seconds": 8.584,
+            "total_turn_seconds": 8.603
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_10",
+      "name": "Underspecified Query Requiring Clarification",
+      "description": "User provides overly broad request without location or budget.",
+      "total_turns": 1,
+      "intent_match": true,
+      "tool_match": true,
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_message": "I want to buy a property",
+          "response": "I would be glad to help you find the right property! To give you accurate options, could you please share your preferred location (e.g., Dubai Marina, Downtown Dubai, Palm Jumeirah), property type (apartment, villa, townhouse, or studio), budget or price range in AED?",
+          "intent": "clarification_required",
+          "confidence": 0.95,
+          "active_property_id": null,
+          "property_search_params": {
+            "transaction_type": "buy"
+          },
+          "tools_used": [
+            "clarification"
+          ],
+          "retrieved_properties_count": 0,
+          "retrieved_documents_count": 0,
+          "requires_followup": true,
+          "execution_stats": {
+            "intent_analysis_seconds": 0.0,
+            "total_turn_seconds": 0.023
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_11",
+      "name": "Out-of-Market Property Query",
+      "description": "User inquires about properties in London outside Dubai market.",
+      "total_turns": 1,
+      "intent_match": false,
+      "tool_match": false,
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_message": "Do you have properties in London?",
+          "response": "No, we do not currently have any properties listed for sale or rent in London. Our database focuses primarily on listings within Dubai and other areas of interest to our clients. If you're interested in exploring rental options in London, I can provide guidance on how to proceed with that process.\n\nWould you like to explore a property listing from Barsha Heights instead?",
+          "intent": "location_recommendation",
+          "confidence": 0.9,
+          "active_property_id": null,
+          "property_search_params": {
+            "location": "London"
+          },
+          "tools_used": [
+            "rag_retrieval"
+          ],
+          "retrieved_properties_count": 0,
+          "retrieved_documents_count": 3,
+          "requires_followup": false,
+          "execution_stats": {
+            "intent_analysis_seconds": 8.311,
+            "rag_retrieval_seconds": 0.014,
+            "llm_generation_seconds": 7.975,
+            "total_turn_seconds": 16.311
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_12",
+      "name": "3-Turn Coreference Resolution & Viewing Inquiries",
+      "description": "User searches Palm Jumeirah, focuses on EV-004, and asks viewing question using 'it'.",
+      "total_turns": 3,
+      "intent_match": true,
+      "tool_match": true,
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_message": "Show me villas in Palm Jumeirah",
+          "response": "Here is a villa listing for you:\n\n**Property ID:** EV-002  \n**Title:** Luxury 4BR Villa with Private Pool \u2014 Palm Jumeirah  \n**Location:** Palm Jumeirah  \n**Type:** Villa  \n**Transaction:** Buy  \n**Price:** AED 18,500,000  \n**Bedrooms:** 4  \n**Bathrooms:** 5  \n**Size:** 6,800 sqft  \n**Furnished:** Yes  \n**Status:** Available  \n**Viewing Hours:** By appointment only, Saturday to Thursday  \n**Features:** Beachfront, Private Pool, Smart Home, Landscaped Garden, Panoramic Sea View\n\nThis villa offers a private infinity pool, landscaped garden, and direct beach access. It is fully equipped with a chef's kitchen and a home automation system.\n\nWould you like more information or assistance in exploring this property?",
+          "intent": "property_search",
+          "confidence": 0.9,
+          "active_property_id": "EV-002",
+          "property_search_params": {
+            "location": "Palm Jumeirah",
+            "property_type": "villa"
+          },
+          "tools_used": [
+            "property_search"
+          ],
+          "retrieved_properties_count": 1,
+          "retrieved_documents_count": 0,
+          "requires_followup": false,
+          "execution_stats": {
+            "intent_analysis_seconds": 0.0,
+            "property_search_seconds": 0.0,
+            "llm_generation_seconds": 16.241,
+            "total_turn_seconds": 16.26
+          }
+        },
+        {
+          "turn_index": 2,
+          "user_message": "Tell me more about EV-004",
+          "response": "Here is additional information about the townhouse listing:\n\n**Property ID:** EV-004  \n**Title:** Modern 3BR Townhouse in DAMAC Hills 2  \n**Location:** DAMAC Hills 2 | Type: Townhouse | Transaction: Buy  \n**Price:** AED 1,650,000 | Bedrooms: 3 | Bathrooms: 3 | Size: 2,100 sqft  \n**Furnished:** No | Status: Available  \n**Viewing Hours:** Sunday to Thursday, 10:00 AM \u2013 5:00 PM  \n**Features:** Private Garden, Rooftop Terrace, Double Garage, Maid's Room, Storage Room  \n**Description:** A contemporary three-bedroom townhouse in a vibrant community with lush parks and lakes. The property boasts a private garden, rooftop terrace, and a double garage. Perfect for families.\n\nWould you like to view this property or explore other listings?",
+          "intent": "property_details",
+          "confidence": 0.95,
+          "active_property_id": "EV-004",
+          "property_search_params": {
+            "location": "Palm Jumeirah",
+            "property_type": "villa"
+          },
+          "tools_used": [
+            "property_search",
+            "property_details"
+          ],
+          "retrieved_properties_count": 1,
+          "retrieved_documents_count": 0,
+          "requires_followup": false,
+          "execution_stats": {
+            "intent_analysis_seconds": 0.0,
+            "property_details_seconds": 0.0,
+            "llm_generation_seconds": 18.522,
+            "total_turn_seconds": 18.542
+          }
+        },
+        {
+          "turn_index": 3,
+          "user_message": "Can I view it tomorrow?",
+          "response": "Yes, you can view this property tomorrow from 10:00 AM to 5:00 PM. Would you like to schedule an appointment or proceed with viewing?",
+          "intent": "property_details",
+          "confidence": 0.95,
+          "active_property_id": "EV-004",
+          "property_search_params": {
+            "location": "Palm Jumeirah",
+            "property_type": "villa"
+          },
+          "tools_used": [
+            "property_search",
+            "property_details"
+          ],
+          "retrieved_properties_count": 1,
+          "retrieved_documents_count": 0,
+          "requires_followup": false,
+          "execution_stats": {
+            "intent_analysis_seconds": 0.0,
+            "property_details_seconds": 0.0,
+            "llm_generation_seconds": 8.031,
+            "total_turn_seconds": 8.053
+          }
+        }
+      ]
+    }
+  ]
+}

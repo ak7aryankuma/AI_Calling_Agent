@@ -1,0 +1,136 @@
+{
+  "timestamp": "2026-11-19T18:57:32.509244+00:00",
+  "phase": "Phase 9: Local Voice Engine (STT & TTS)",
+  "stt_engine": "faster-whisper",
+  "stt_model": "tiny.en",
+  "stt_device": "cpu",
+  "stt_compute_type": "int8",
+  "tts_engine": "piper",
+  "tts_model_path": "data/models/piper/en/en_US/lessac/low/en_US-lessac-low.onnx",
+  "total_scenarios": 15,
+  "passed_scenarios": 15,
+  "failed_scenarios": 0,
+  "pass_rate_percentage": 100.0,
+  "scenarios": [
+    {
+      "scenario_id": 1,
+      "name": "Local STT (faster-whisper) Availability",
+      "category": "STT",
+      "passed": true,
+      "latency_seconds": 0.671,
+      "details": "Model: tiny.en, Device: cpu, Available: True"
+    },
+    {
+      "scenario_id": 2,
+      "name": "Local TTS (Piper ONNX) Availability",
+      "category": "TTS",
+      "passed": true,
+      "latency_seconds": 1.1317,
+      "details": "Engine: piper, Model Path: data/models/piper/en/en_US/lessac/low/en_US-lessac-low.onnx, Available: True"
+    },
+    {
+      "scenario_id": 3,
+      "name": "Text to Speech Synthesis to WAV",
+      "category": "TTS",
+      "passed": true,
+      "latency_seconds": 0.2728,
+      "details": "Bytes: 98860, Duration: 3.09s"
+    },
+    {
+      "scenario_id": 4,
+      "name": "Synthesized WAV Format Verification (16kHz, 16-bit, Mono)",
+      "category": "TTS",
+      "passed": true,
+      "latency_seconds": 0.0101,
+      "details": "Channels: 1, Rate: 16000Hz, Width: 16-bit, Frames: 49408"
+    },
+    {
+      "scenario_id": 5,
+      "name": "Multi-Sentence Speech Synthesis",
+      "category": "TTS",
+      "passed": true,
+      "latency_seconds": 0.1932,
+      "details": "Duration: 4.98s, Engine: piper"
+    },
+    {
+      "scenario_id": 6,
+      "name": "Base64 Audio Output Serialization",
+      "category": "TTS",
+      "passed": true,
+      "latency_seconds": 0.073,
+      "details": "Base64 Length: 83344 chars"
+    },
+    {
+      "scenario_id": 7,
+      "name": "Empty Text Input Error Handling",
+      "category": "Error Handling",
+      "passed": true,
+      "latency_seconds": 0.0,
+      "details": "Correctly rejected: Input text cannot be empty."
+    },
+    {
+      "scenario_id": 8,
+      "name": "End-to-End Voice Round-Trip (TTS -> STT)",
+      "category": "Round-Trip",
+      "passed": true,
+      "latency_seconds": 1.0436,
+      "details": "Original: 'I want to rent a two bedroom apartment in Dubai Marina.' -> Transcribed: 'I want to rent a two bedroom apartment in Dubai Marina.'"
+    },
+    {
+      "scenario_id": 9,
+      "name": "Synthetic Tone Audio Transcription Robustness",
+      "category": "STT",
+      "passed": true,
+      "latency_seconds": 5.3766,
+      "details": "Duration: 1.0s, Status: ok"
+    },
+    {
+      "scenario_id": 10,
+      "name": "Missing Audio File Error Handling",
+      "category": "Error Handling",
+      "passed": true,
+      "latency_seconds": 0.0002,
+      "details": "Correctly handled: Audio file 'non_existent_audio_path.wav' does not exist."
+    },
+    {
+      "scenario_id": 11,
+      "name": "Empty Audio File Error Handling",
+      "category": "Error Handling",
+      "passed": true,
+      "latency_seconds": 0.0013,
+      "details": "Correctly handled: Audio file 'C:\\Users\\ak7ar\\AppData\\Local\\Temp\\tmp2vpi81ou.wav' is empty (0 bytes)."
+    },
+    {
+      "scenario_id": 12,
+      "name": "REST API Voice Health Diagnostic (/voice/health)",
+      "category": "REST API",
+      "passed": true,
+      "latency_seconds": 0.3526,
+      "details": "STT: ready, TTS: ready"
+    },
+    {
+      "scenario_id": 13,
+      "name": "REST API Speech Synthesis Endpoint (/voice/synthesize)",
+      "category": "REST API",
+      "passed": true,
+      "latency_seconds": 0.147,
+      "details": "Status: 200, Duration: 2.72s"
+    },
+    {
+      "scenario_id": 14,
+      "name": "REST API Audio Stream Endpoint (/voice/synthesize/audio)",
+      "category": "REST API",
+      "passed": true,
+      "latency_seconds": 0.0631,
+      "details": "Status: 200, Bytes: 34348"
+    },
+    {
+      "scenario_id": 15,
+      "name": "REST API Audio Upload & Transcription (/voice/transcribe)",
+      "category": "REST API",
+      "passed": true,
+      "latency_seconds": 0.8405,
+      "details": "Status: 200, Model: tiny.en"
+    }
+  ]
+}

@@ -1,0 +1,189 @@
+{
+  "phase": 13,
+  "title": "Phase 13: Observability, Metrics & Monitoring Evaluation",
+  "timestamp": "2026-11-20T13:15:08.095068+00:00",
+  "total_scenarios": 15,
+  "passed_scenarios": 15,
+  "pass_rate": 1.0,
+  "all_passed": true,
+  "scenarios": [
+    {
+      "scenario": 1,
+      "name": "Centralized Structured Event Logging into SQLite",
+      "passed": true,
+      "details": {
+        "event_id": "evt_8b06c5c2fe24",
+        "retrieved_count": 1,
+        "duration_ms": 520.5
+      }
+    },
+    {
+      "scenario": 2,
+      "name": "Customer PII Masking in Telemetry Payloads & Logs",
+      "passed": true,
+      "details": {
+        "raw": "Contact: john.wick@domain.ae, mobile: +971 50 123 4567",
+        "masked": "Contact: j***k@domain.ae, mobile: +971 *** 4567",
+        "sanitized_payload": {
+          "info": "Contact: j***k@domain.ae, mobile: +971 *** 4567"
+        }
+      }
+    },
+    {
+      "scenario": 3,
+      "name": "Secret, Credential & Audio Sanitization in Payloads",
+      "passed": true,
+      "details": {
+        "cleaned_payload": {
+          "admin_api_key": "[REDACTED]",
+          "audio_bytes": "[REDACTED]",
+          "raw_audio": "[REDACTED]",
+          "user_query": "Find apartment"
+        }
+      }
+    },
+    {
+      "scenario": 4,
+      "name": "Real Operational Metrics & Percentiles (Median / P95)",
+      "passed": true,
+      "details": {
+        "total_calls": 7,
+        "median_latency_ms": 400.0,
+        "p95_latency_ms": 856.15
+      }
+    },
+    {
+      "scenario": 5,
+      "name": "Live Telemetry Alert Evaluator",
+      "passed": true,
+      "details": {
+        "active_alerts_count": 0,
+        "alerts": []
+      }
+    },
+    {
+      "scenario": 6,
+      "name": "Subsystem Health Diagnostics & SQLite PRAGMA Integrity Checks",
+      "passed": true,
+      "details": {
+        "overall_status": "ok",
+        "databases_checked": [
+          "agent_conversations",
+          "customer_profiles",
+          "appointments",
+          "memory",
+          "workflows",
+          "monitoring"
+        ]
+      }
+    },
+    {
+      "scenario": 7,
+      "name": "Monitoring Overview API (GET /monitoring/overview)",
+      "passed": true,
+      "details": {
+        "status_code": 200,
+        "status": "ok"
+      }
+    },
+    {
+      "scenario": 8,
+      "name": "Monitoring Health API (GET /monitoring/health)",
+      "passed": true,
+      "details": {
+        "status_code": 200,
+        "subsystems": [
+          "api",
+          "llm",
+          "rag",
+          "voice",
+          "scheduler",
+          "databases"
+        ]
+      }
+    },
+    {
+      "scenario": 9,
+      "name": "Monitoring Metrics API (GET /monitoring/metrics)",
+      "passed": true,
+      "details": {
+        "status_code": 200,
+        "metric_categories": [
+          "timestamp",
+          "total_events_recorded",
+          "llm",
+          "rag",
+          "agent",
+          "voice",
+          "business",
+          "workflows"
+        ]
+      }
+    },
+    {
+      "scenario": 10,
+      "name": "Events API Filtering & Pagination (GET /monitoring/events)",
+      "passed": true,
+      "details": {
+        "total_events": 19,
+        "filtered_llm_count": 7,
+        "items_returned": 5
+      }
+    },
+    {
+      "scenario": 11,
+      "name": "Historical Evaluation Discovery & Pass Rate Comparisons",
+      "passed": true,
+      "details": {
+        "evaluations_found": 9,
+        "benchmark_ids": [
+          "phase12_security_reliability",
+          "phase11_memory_workflow",
+          "phase10_voice_agent",
+          "phase9_voice",
+          "phase8_appointment",
+          "phase7_customer_lead",
+          "phase6_tool",
+          "agent_evaluation",
+          "model_comparison"
+        ]
+      }
+    },
+    {
+      "scenario": 12,
+      "name": "Single Evaluation Detail API (GET /monitoring/evaluations/{id})",
+      "passed": true,
+      "details": {
+        "status_code": 200,
+        "phase": 12
+      }
+    },
+    {
+      "scenario": 13,
+      "name": "Production Fail-Closed Admin Key Enforcement",
+      "passed": true,
+      "details": {
+        "fail_closed_outside_dev": true
+      }
+    },
+    {
+      "scenario": 14,
+      "name": "Customer Token Authentication (HMAC Prevents Spoofing)",
+      "passed": true,
+      "details": {
+        "token_valid": true,
+        "tampered_rejected": true
+      }
+    },
+    {
+      "scenario": 15,
+      "name": "Workflow Scheduler Lease Recovery (Protects Active Worker Tasks)",
+      "passed": true,
+      "details": {
+        "recovered_count": 1,
+        "stale_task_status": "pending",
+        "active_worker_task_status": "running"
+      }
+    }
+  ]
+}

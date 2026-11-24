@@ -1,0 +1,53 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment files
+.env
+!.env.example
+
+# pytest
+.pytest_cache/
+.cache/
+
+# Coverage
+.coverage
+htmlcov/
+coverage.xml
+
+# IDE / editors
+.idea/
+.vscode/
+*.swp
+*.swo
+*.DS_Store
+Thumbs.db
+
+# Data and model files
+data/raw/
+data/processed/
+data/embeddings/
+*.gguf
+*.bin
+
+# Qdrant local vector store
+data/qdrant/
+
+# Agent conversation SQLite storage
+data/agent_conversations.db*
+data/*.db
+
+# Logs
+*.log
+logs/

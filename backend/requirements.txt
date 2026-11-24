@@ -1,0 +1,29 @@
+# Phase 1 — core web framework
+fastapi==0.115.6
+uvicorn[standard]==0.32.1
+
+# Configuration via environment variables
+pydantic-settings==2.7.0
+
+# Testing
+pytest==8.3.4
+httpx==0.28.1          # required by FastAPI TestClient
+
+# Phase 2 — no new runtime dependencies required.
+# Property data is loaded from data/properties.json (stdlib json module).
+# Pydantic (bundled with fastapi) handles all validation.
+
+# Phase 3 — RAG pipeline
+sentence-transformers>=2.7.0  # local embeddings (all-MiniLM-L6-v2 ~90 MB download)
+qdrant-client>=1.9.0           # local vector store (no server needed)
+
+# Phase 5 — Agent orchestration
+langgraph>=0.2.0              # stateful agent workflow graph
+langchain-core>=0.3.0          # agent interfaces and messages
+langgraph-checkpoint-sqlite>=2.0.0  # local SQLite conversation persistence
+
+# Phase 9 — Local Voice Engine
+faster-whisper>=1.2.0         # local STT (fast CTranslate2 whisper backend)
+piper-tts>=1.8.0              # local TTS (lightweight onnx-based neural speech)
+sounddevice>=0.5.0            # microphone audio capture and playback
+av<19                         # compatible PyAV audio decoding backend

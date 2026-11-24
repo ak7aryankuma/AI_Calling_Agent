@@ -1,0 +1,166 @@
+{
+  "phase": 11,
+  "title": "Phase 11: Memory & Workflow Automation Evaluation",
+  "timestamp": "2026-11-20T12:41:07.109261+00:00",
+  "total_scenarios": 15,
+  "passed_scenarios": 15,
+  "pass_rate": 1.0,
+  "all_passed": true,
+  "scenarios": [
+    {
+      "scenario": 1,
+      "name": "Cross-Conversation Customer Memory Persistence",
+      "passed": true,
+      "details": {
+        "customer_id": "CUST-EVAL-1",
+        "retrieved_preferences": {
+          "buy_rent_intent": "buy",
+          "property_type": "apartment",
+          "preferred_locations": [
+            "Dubai Marina"
+          ],
+          "bedrooms": 2,
+          "budget_max": 1200000
+        }
+      }
+    },
+    {
+      "scenario": 2,
+      "name": "Preference Retention & Merge Operations",
+      "passed": true,
+      "details": {
+        "merged_keys": [
+          "buy_rent_intent",
+          "property_type",
+          "preferred_locations",
+          "bedrooms",
+          "budget_max",
+          "requirements",
+          "budget_min"
+        ]
+      }
+    },
+    {
+      "scenario": 3,
+      "name": "Memory Retrieval Accuracy & Natural Context Generation",
+      "passed": true,
+      "details": {
+        "context_string": "Customer wants to buy, looking for a apartment, in Dubai Marina, with 2 bedroom(s), budget between AED 900,000 and AED 1,200,000, requirements include furnished, balcony."
+      }
+    },
+    {
+      "scenario": 4,
+      "name": "Memory Update Auditing",
+      "passed": true,
+      "details": {
+        "audit_entries_count": 2,
+        "actions": [
+          "create",
+          "update"
+        ]
+      }
+    },
+    {
+      "scenario": 5,
+      "name": "Conversation Summarization Over Thresholds",
+      "passed": true,
+      "details": {
+        "summary": "Customer intent appears to be 'rent'.",
+        "properties_extracted": []
+      }
+    },
+    {
+      "scenario": 6,
+      "name": "Workflow Creation & Validation",
+      "passed": true,
+      "details": {
+        "workflow_id": "6fdd0dbe-a7ed-404e-8aeb-7ccb1173cc93",
+        "status": "pending"
+      }
+    },
+    {
+      "scenario": 7,
+      "name": "Duplicate Workflow Prevention (Idempotency)",
+      "passed": true,
+      "details": {
+        "duplicate_rejected": true
+      }
+    },
+    {
+      "scenario": 8,
+      "name": "Workflow Execution & Status Transitions",
+      "passed": true,
+      "details": {
+        "final_status": "completed"
+      }
+    },
+    {
+      "scenario": 9,
+      "name": "Workflow Failure Handling & Retry Mechanism",
+      "passed": true,
+      "details": {
+        "failed_properly": true,
+        "reset_to_pending": true
+      }
+    },
+    {
+      "scenario": 10,
+      "name": "Appointment Follow-up Workflow & Cancellation Cascade",
+      "passed": true,
+      "details": {
+        "original_status": "pending",
+        "post_cancellation_status": "cancelled"
+      }
+    },
+    {
+      "scenario": 11,
+      "name": "Lead Qualification Follow-up Action",
+      "passed": true,
+      "details": {
+        "action_result": {
+          "status": "created",
+          "email_id": "EMAIL-BED4DCE1",
+          "customer_id": "CUST-EVAL-11"
+        }
+      }
+    },
+    {
+      "scenario": 12,
+      "name": "Human Escalation Follow-up Action",
+      "passed": true,
+      "details": {
+        "action_result": {
+          "status": "created",
+          "escalation_id": "ESC-99ABA3FB"
+        }
+      }
+    },
+    {
+      "scenario": 13,
+      "name": "Restart Persistence Verification",
+      "passed": true,
+      "details": {
+        "customer_memory_reloaded": true,
+        "workflow_reloaded": true
+      }
+    },
+    {
+      "scenario": 14,
+      "name": "Voice Memory Behavior & ID Sanitization",
+      "passed": true,
+      "details": {
+        "raw_text": "Welcome back! I remember you were looking for a two-bedroom apartment in Dubai Marina. (Workflow ID: WF-12345)",
+        "spoken_output": "Welcome back! I remember you were looking for a two-bedroom apartment in Dubai Marina."
+      }
+    },
+    {
+      "scenario": 15,
+      "name": "Local & Zero-Cost Compliance Verification ($0)",
+      "passed": true,
+      "details": {
+        "disallowed_imports_found": [],
+        "compliance": "100% Local SQLite & Python threading"
+      }
+    }
+  ]
+}

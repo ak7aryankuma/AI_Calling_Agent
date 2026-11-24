@@ -1,0 +1,2329 @@
+{
+  "benchmark_name": "EstateVoice AI Advanced Tool-Calling Benchmark \u2014 Phase 6",
+  "timestamp": "2026-11-19T21:51:57.754503",
+  "model_name": "qwen2.5-vl-3b-instruct",
+  "total_scenarios": 20,
+  "total_conversational_turns": 25,
+  "metrics": {
+    "intent_classification_accuracy": 90.0,
+    "tool_routing_accuracy": 90.0,
+    "tool_selection_accuracy": 90.0,
+    "parameter_validation_accuracy": 100.0,
+    "coreference_resolution_accuracy": 100.0,
+    "multi_turn_context_retention_rate": 100.0,
+    "grounding_compliance_score": 99.2,
+    "anti_hallucination_compliance_rate": 100.0,
+    "average_turn_latency_seconds": 10.6,
+    "average_tool_execution_latency_seconds": 0.056
+  },
+  "phase5_comparison": {
+    "intent_classification_accuracy": {
+      "phase5": 83.3,
+      "phase6": 90.0,
+      "delta": "+6.7%"
+    },
+    "tool_routing_accuracy": {
+      "phase5": 83.3,
+      "phase6": 90.0,
+      "delta": "+6.7%"
+    },
+    "tool_selection_accuracy": {
+      "phase5": 83.3,
+      "phase6": 90.0,
+      "delta": "+6.7%"
+    },
+    "coreference_resolution_accuracy": {
+      "phase5": 100.0,
+      "phase6": 100.0,
+      "delta": "0.0%"
+    },
+    "multi_turn_context_retention_rate": {
+      "phase5": 100.0,
+      "phase6": 100.0,
+      "delta": "0.0%"
+    },
+    "grounding_compliance_score": {
+      "phase5": 98.3,
+      "phase6": 99.2,
+      "delta": "+0.9%"
+    },
+    "anti_hallucination_compliance_rate": {
+      "phase5": 100.0,
+      "phase6": 100.0,
+      "delta": "0.0%"
+    },
+    "average_turn_latency_seconds": {
+      "phase5": 12.42,
+      "phase6": 10.6
+    }
+  },
+  "scenarios": [
+    {
+      "scenario_id": "scenario_01",
+      "name": "Simple Property Search by Location and Bedrooms",
+      "description": "User specifies 2-bedroom apartments in Dubai Marina.",
+      "total_turns": 1,
+      "intent_match": true,
+      "tool_match": true,
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_message": "Find 2 bedroom apartments in Dubai Marina",
+          "response": "I found a suitable property for you! The Spacious 2BR Apartment in Dubai Marina is available for rent at AED 110,000 per month. It offers 2 bedrooms and 2 bathrooms, with an area of 1,250 sqft. This apartment is fully furnished and features sea views from the 18th floor, high-quality amenities like a built-in wardrobe and central air conditioning. The viewing hours are from Sunday to Thursday, between 10:00 AM \u2013 6:00 PM.\n\nWould you like to schedule a viewing or explore more properties in Dubai Marina?",
+          "intent": "property_search",
+          "confidence": 0.95,
+          "active_property_id": "EV-001",
+          "property_search_params": {
+            "location": "Dubai Marina",
+            "property_type": "apartment",
+            "bedrooms": 2
+          },
+          "tools_used": [
+            "property_search"
+          ],
+          "tool_execution_details": [
+            {
+              "tool_name": "property_search",
+              "parameters": {
+                "location": "Dubai Marina",
+                "property_type": "apartment",
+                "bedrooms": 2,
+                "limit": 5
+              },
+              "status": "success",
+              "result": {
+                "status": "ok",
+                "total_matches": 1,
+                "count": 1,
+                "properties": [
+                  {
+                    "property_id": "EV-001",
+                    "title": "Spacious 2BR Apartment in Dubai Marina",
+                    "description": "A bright and modern two-bedroom apartment located on the 18th floor of Marina Promenade with stunning sea views. Features floor-to-ceiling windows, open-plan kitchen, and access to world-class building amenities.",
+                    "location": "Dubai Marina",
+                    "property_type": "apartment",
+                    "transaction_type": "rent",
+                    "price": 110000.0,
+                    "currency": "AED",
+                    "bedrooms": 2,
+                    "bathrooms": 2,
+                    "size_sqft": 1250.0,
+                    "furnished": true,
+                    "parking": 1,
+                    "amenities": [
+                      "Swimming Pool",
+                      "Gym",
+                      "24/7 Security",
+                      "Concierge",
+                      "Children's Play Area"
+                    ],
+                    "availability_status": "available",
+                    "viewing_hours": "Sunday to Thursday, 10:00 AM \u2013 6:00 PM",
+                    "property_features": [
+                      "Sea View",
+                      "High Floor",
+                      "Open Kitchen",
+                      "Built-in Wardrobes",
+                      "Central AC"
+                    ]
+                  }
+                ],
+                "applied_filters": {
+                  "location": "Dubai Marina",
+                  "property_type": "PropertyType.apartment",
+                  "bedrooms": "2"
+                }
+              },
+              "error": null,
+              "duration_seconds": 0.002,
+              "retry_count": 0
+            }
+          ],
+          "retrieved_properties_count": 1,
+          "retrieved_documents_count": 0,
+          "requires_followup": false,
+          "execution_stats": {
+            "intent_analysis_seconds": 0.001,
+            "property_search_seconds": 0.002,
+            "llm_generation_seconds": 11.923,
+            "total_turn_seconds": 11.953
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_02",
+      "name": "Property Search with Multiple Detailed Filters",
+      "description": "User searches for a luxury 4-bedroom villa in Palm Jumeirah for sale with private pool.",
+      "total_turns": 1,
+      "intent_match": true,
+      "tool_match": true,
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_message": "Luxury 4 bedroom villa in Palm Jumeirah with private pool for sale",
+          "response": "The property you are interested in is available for sale at Property ID EV-002. It is located in Palm Jumeirah and is a luxury 4-bedroom villa with a private pool. The price is AED 18,500,000. This property has 6,800 sqft of space, is fully furnished, and features a landscaped garden, panoramic sea view, and direct beach access. It also includes a private infinity pool, a smart home system, and a chef's kitchen.\n\nThe viewing hours for this property are by appointment only, with Saturday to Thursday being the available days. If you would like more information or have any questions about the property, please let me know!",
+          "intent": "property_search",
+          "confidence": 0.95,
+          "active_property_id": "EV-002",
+          "property_search_params": {
+            "location": "Palm Jumeirah",
+            "transaction_type": "buy",
+            "property_type": "villa",
+            "bedrooms": 4
+          },
+          "tools_used": [
+            "property_search"
+          ],
+          "tool_execution_details": [
+            {
+              "tool_name": "property_search",
+              "parameters": {
+                "location": "Palm Jumeirah",
+                "transaction_type": "buy",
+                "property_type": "villa",
+                "bedrooms": 4,
+                "limit": 5
+              },
+              "status": "success",
+              "result": {
+                "status": "ok",
+                "total_matches": 1,
+                "count": 1,
+                "properties": [
+                  {
+                    "property_id": "EV-002",
+                    "title": "Luxury 4BR Villa with Private Pool \u2014 Palm Jumeirah",
+                    "description": "An exquisite four-bedroom villa on the Palm Jumeirah frond, featuring a private infinity pool, landscaped garden, and direct beach access. Fully equipped chef's kitchen and home automation system.",
+                    "location": "Palm Jumeirah",
+                    "property_type": "villa",
+                    "transaction_type": "buy",
+                    "price": 18500000.0,
+                    "currency": "AED",
+                    "bedrooms": 4,
+                    "bathrooms": 5,
+                    "size_sqft": 6800.0,
+                    "furnished": true,
+                    "parking": 3,
+                    "amenities": [
+                      "Private Pool",
+                      "Private Beach Access",
+                      "Home Automation",
+                      "BBQ Area",
+                      "Maid's Room"
+                    ],
+                    "availability_status": "available",
+                    "viewing_hours": "By appointment only, Saturday to Thursday",
+                    "property_features": [
+                      "Beachfront",
+                      "Private Pool",
+                      "Smart Home",
+                      "Landscaped Garden",
+                      "Panoramic Sea View"
+                    ]
+                  }
+                ],
+                "applied_filters": {
+                  "location": "Palm Jumeirah",
+                  "transaction_type": "TransactionType.buy",
+                  "property_type": "PropertyType.villa",
+                  "bedrooms": "4"
+                }
+              },
+              "error": null,
+              "duration_seconds": 0.001,
+              "retry_count": 0
+            }
+          ],
+          "retrieved_properties_count": 1,
+          "retrieved_documents_count": 0,
+          "requires_followup": false,
+          "execution_stats": {
+            "intent_analysis_seconds": 0.0,
+            "property_search_seconds": 0.001,
+            "llm_generation_seconds": 13.782,
+            "total_turn_seconds": 13.805
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_03",
+      "name": "Property Details Lookup by Exact ID",
+      "description": "User requests complete specifications for property EV-001.",
+      "total_turns": 1,
+      "intent_match": true,
+      "tool_match": true,
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_message": "Tell me about EV-001",
+          "response": "The property you're referring to is an available 2BR apartment in Dubai Marina, listed under Property ID EV-001. It's priced at AED 110,000 and offers 2 bedrooms and 2 bathrooms. The apartment has a size of 1,250 sqft and is furnished. It's located on the 18th floor of Marina Promenade, providing stunning sea views from its floor-to-ceiling windows. Other notable features include an open-plan kitchen, built-in wardrobes, and central air conditioning.\n\nThe apartment is available for viewing during the hours of Sunday to Thursday, specifically from 10:00 AM to 6:00 PM. If you're interested in this property or need more details about it, please let me know!",
+          "intent": "property_details",
+          "confidence": 0.95,
+          "active_property_id": "EV-001",
+          "property_search_params": {},
+          "tools_used": [
+            "property_details"
+          ],
+          "tool_execution_details": [
+            {
+              "tool_name": "property_details",
+              "parameters": {
+                "property_id": "EV-001"
+              },
+              "status": "success",
+              "result": {
+                "status": "ok",
+                "found": true,
+                "property_id": "EV-001",
+                "property": {
+                  "property_id": "EV-001",
+                  "title": "Spacious 2BR Apartment in Dubai Marina",
+                  "description": "A bright and modern two-bedroom apartment located on the 18th floor of Marina Promenade with stunning sea views. Features floor-to-ceiling windows, open-plan kitchen, and access to world-class building amenities.",
+                  "location": "Dubai Marina",
+                  "property_type": "apartment",
+                  "transaction_type": "rent",
+                  "price": 110000.0,
+                  "currency": "AED",
+                  "bedrooms": 2,
+                  "bathrooms": 2,
+                  "size_sqft": 1250.0,
+                  "furnished": true,
+                  "parking": 1,
+                  "amenities": [
+                    "Swimming Pool",
+                    "Gym",
+                    "24/7 Security",
+                    "Concierge",
+                    "Children's Play Area"
+                  ],
+                  "availability_status": "available",
+                  "viewing_hours": "Sunday to Thursday, 10:00 AM \u2013 6:00 PM",
+                  "property_features": [
+                    "Sea View",
+                    "High Floor",
+                    "Open Kitchen",
+                    "Built-in Wardrobes",
+                    "Central AC"
+                  ]
+                },
+                "message": "Successfully retrieved property EV-001."
+              },
+              "error": null,
+              "duration_seconds": 0.001,
+              "retry_count": 0
+            }
+          ],
+          "retrieved_properties_count": 1,
+          "retrieved_documents_count": 0,
+          "requires_followup": false,
+          "execution_stats": {
+            "intent_analysis_seconds": 0.0,
+            "property_details_seconds": 0.001,
+            "llm_generation_seconds": 15.066,
+            "total_turn_seconds": 15.08
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_04",
+      "name": "Property Availability Question",
+      "description": "User asks if a specific property ID is currently vacant.",
+      "total_turns": 1,
+      "intent_match": true,
+      "tool_match": true,
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_message": "Is EV-003 available right now?",
+          "response": "Yes, Property ID EV-003 is currently available for rent in Jumeirah Village Circle. The property offers 1 bathroom and a size of 420 sqft. It's furnished with a balcony, fitted kitchen, built-in wardrobe, and central air conditioning. Viewing hours are from Monday to Saturday between 9:00 AM \u2013 7:00 PM.",
+          "intent": "property_details",
+          "confidence": 0.95,
+          "active_property_id": "EV-003",
+          "property_search_params": {},
+          "tools_used": [
+            "property_details"
+          ],
+          "tool_execution_details": [
+            {
+              "tool_name": "property_details",
+              "parameters": {
+                "property_id": "EV-003"
+              },
+              "status": "success",
+              "result": {
+                "status": "ok",
+                "found": true,
+                "property_id": "EV-003",
+                "property": {
+                  "property_id": "EV-003",
+                  "title": "Cozy Studio in Jumeirah Village Circle",
+                  "description": "A well-maintained studio apartment ideal for single professionals. Features a modern fitted kitchen, built-in wardrobe, and a small balcony. Located close to the Circle Mall and major highways.",
+                  "location": "Jumeirah Village Circle",
+                  "property_type": "studio",
+                  "transaction_type": "rent",
+                  "price": 38000.0,
+                  "currency": "AED",
+                  "bedrooms": 0,
+                  "bathrooms": 1,
+                  "size_sqft": 420.0,
+                  "furnished": false,
+                  "parking": 1,
+                  "amenities": [
+                    "Swimming Pool",
+                    "Gym",
+                    "24/7 Security"
+                  ],
+                  "availability_status": "available",
+                  "viewing_hours": "Monday to Saturday, 9:00 AM \u2013 7:00 PM",
+                  "property_features": [
+                    "Balcony",
+                    "Fitted Kitchen",
+                    "Built-in Wardrobe",
+                    "Central AC"
+                  ]
+                },
+                "message": "Successfully retrieved property EV-003."
+              },
+              "error": null,
+              "duration_seconds": 0.001,
+              "retry_count": 0
+            }
+          ],
+          "retrieved_properties_count": 1,
+          "retrieved_documents_count": 0,
+          "requires_followup": false,
+          "execution_stats": {
+            "intent_analysis_seconds": 0.0,
+            "property_details_seconds": 0.001,
+            "llm_generation_seconds": 8.643,
+            "total_turn_seconds": 8.659
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_05",
+      "name": "Rental Procedure & Ejari Inquiries",
+      "description": "User asks how to rent an apartment and register Ejari in Dubai.",
+      "total_turns": 1,
+      "intent_match": false,
+      "tool_match": false,
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_message": "What are the steps to rent an apartment and register Ejari?",
+          "response": "To rent an apartment in Dubai and register with Ejari, follow these steps:\n\n1. **Viewing the Property**: Visit one of the available properties listed in our database for more details.\n   - For example, you can view the spacious 2BR Apartment in Dubai Marina by visiting it from Sunday to Thursday between 10:00 AM \u2013 6:00 PM.\n\n2. **Register with Ejari**:\n   - You will need to pay an registration fee of AED 220.\n   - An Ejari certificate is issued, which you should keep for DEWA (utility) applications.\n\n3. **Connection with DEWA**: Set up utilities such as water and electricity by visiting the DEWA office or using their online portal.\n   - This process can take approximately 1\u20133 working days.\n\n4. **Legal Tenancy Registration**: Ensure your rental contract is registered with Ejari, which is mandatory for legal enforceability of the tenancy agreement.\n\nIf you need further assistance or have any questions about these steps, feel free to ask!",
+          "intent": "combined_request",
+          "confidence": 0.95,
+          "active_property_id": null,
+          "property_search_params": {
+            "transaction_type": "rent",
+            "property_type": "apartment"
+          },
+          "tools_used": [
+            "combined_tool"
+          ],
+          "tool_execution_details": [
+            {
+              "tool_name": "combined_retrieval",
+              "parameters": {
+                "search_params": {
+                  "transaction_type": "rent",
+                  "property_type": "apartment",
+                  "limit": 5
+                },
+                "knowledge_query": "What are the steps to rent an apartment and register Ejari?",
+                "limit_properties": 3,
+                "rag_top_k": 2
+              },
+              "status": "success",
+              "result": {
+                "status": "ok",
+                "properties": [
+                  {
+                    "property_id": "EV-001",
+                    "title": "Spacious 2BR Apartment in Dubai Marina",
+                    "description": "A bright and modern two-bedroom apartment located on the 18th floor of Marina Promenade with stunning sea views. Features floor-to-ceiling windows, open-plan kitchen, and access to world-class building amenities.",
+                    "location": "Dubai Marina",
+                    "property_type": "apartment",
+                    "transaction_type": "rent",
+                    "price": 110000.0,
+                    "currency": "AED",
+                    "bedrooms": 2,
+                    "bathrooms": 2,
+                    "size_sqft": 1250.0,
+                    "furnished": true,
+                    "parking": 1,
+                    "amenities": [
+                      "Swimming Pool",
+                      "Gym",
+                      "24/7 Security",
+                      "Concierge",
+                      "Children's Play Area"
+                    ],
+                    "availability_status": "available",
+                    "viewing_hours": "Sunday to Thursday, 10:00 AM \u2013 6:00 PM",
+                    "property_features": [
+                      "Sea View",
+                      "High Floor",
+                      "Open Kitchen",
+                      "Built-in Wardrobes",
+                      "Central AC"
+                    ]
+                  },
+                  {
+                    "property_id": "EV-006",
+                    "title": "1BR Apartment for Rent \u2014 Business Bay",
+                    "description": "A sleek one-bedroom apartment in a prime Business Bay tower. Great for young professionals with views of the Dubai Canal. The building features a fully-equipped gym and rooftop pool.",
+                    "location": "Business Bay",
+                    "property_type": "apartment",
+                    "transaction_type": "rent",
+                    "price": 85000.0,
+                    "currency": "AED",
+                    "bedrooms": 1,
+                    "bathrooms": 1,
+                    "size_sqft": 780.0,
+                    "furnished": true,
+                    "parking": 1,
+                    "amenities": [
+                      "Rooftop Pool",
+                      "Gym",
+                      "24/7 Security",
+                      "Covered Parking"
+                    ],
+                    "availability_status": "available",
+                    "viewing_hours": "Monday to Friday, 10:00 AM \u2013 6:00 PM",
+                    "property_features": [
+                      "Canal View",
+                      "Modern Finishes",
+                      "High-Speed Internet Ready",
+                      "Central AC"
+                    ]
+                  },
+                  {
+                    "property_id": "EV-010",
+                    "title": "Sea-View 3BR Apartment \u2014 JBR Walk",
+                    "description": "A fully furnished three-bedroom apartment directly on Jumeirah Beach Residence walk. Enjoy direct access to the beach, vibrant dining and retail, and stunning Arabian Gulf views from your balcony.",
+                    "location": "Jumeirah Beach Residence",
+                    "property_type": "apartment",
+                    "transaction_type": "rent",
+                    "price": 185000.0,
+                    "currency": "AED",
+                    "bedrooms": 3,
+                    "bathrooms": 3,
+                    "size_sqft": 2050.0,
+                    "furnished": true,
+                    "parking": 2,
+                    "amenities": [
+                      "Beach Access",
+                      "Swimming Pool",
+                      "Gym",
+                      "Concierge",
+                      "24/7 Security"
+                    ],
+                    "availability_status": "available",
+                    "viewing_hours": "Sunday to Friday, 10:00 AM \u2013 7:00 PM",
+                    "property_features": [
+                      "Beachfront",
+                      "Sea View",
+                      "Fully Furnished",
+                      "Private Balcony",
+                      "High Floor"
+                    ]
+                  }
+                ],
+                "total_properties_found": 8,
+                "applied_property_filters": {
+                  "transaction_type": "TransactionType.rent",
+                  "property_type": "PropertyType.apartment"
+                },
+                "documents": [
+                  {
+                    "text": "- **Security deposit** (typically 5% of annual rent for unfurnished, 10% for furnished)\n   - Agency commission cheque\n\n---\n\n### Step 5 \u2014 Ejari Registration\n\n- EstateVoice registers the tenancy with **Ejari** (mandatory by law).\n- Registration fee: **AED 220** (paid by tenant).\n- An Ejari certificate is issued \u2014 keep this for DEWA (utility) applications.\n- Processing time: **1\u20133 working days**.\n\n---\n\n### Step 6 \u2014 DEWA Connection",
+                    "score": 0.7047279897686309,
+                    "metadata": {
+                      "source": "docs/rental_process.md",
+                      "doc_type": "rental_process",
+                      "property_id": null,
+                      "location": null,
+                      "transaction_type": null,
+                      "chunk_index": 4,
+                      "chunk_total": 10
+                    }
+                  },
+                  {
+                    "text": "epted. It outlines the agreed purchase price, deposit amount, and completion timeline.\n\n---\n\n## Renting Questions\n\n**Q: What is Ejari and why do I need it?**\nA: Ejari is Dubai's official tenancy registration system operated by RERA. All rental contracts must be registered with Ejari to be legally enforceable. It is also required to set up utilities (DEWA) and to apply for certain visas.",
+                    "score": 0.6893768437273788,
+                    "metadata": {
+                      "source": "docs/frequently_asked_questions.md",
+                      "doc_type": "faq",
+                      "property_id": null,
+                      "location": null,
+                      "transaction_type": null,
+                      "chunk_index": 6,
+                      "chunk_total": 13
+                    }
+                  }
+                ],
+                "chunks": [
+                  {
+                    "text": "- **Security deposit** (typically 5% of annual rent for unfurnished, 10% for furnished)\n   - Agency commission cheque\n\n---\n\n### Step 5 \u2014 Ejari Registration\n\n- EstateVoice registers the tenancy with **Ejari** (mandatory by law).\n- Registration fee: **AED 220** (paid by tenant).\n- An Ejari certificate is issued \u2014 keep this for DEWA (utility) applications.\n- Processing time: **1\u20133 working days**.\n\n---\n\n### Step 6 \u2014 DEWA Connection",
+                    "score": 0.7047279897686309,
+                    "metadata": {
+                      "source": "docs/rental_process.md",
+                      "doc_type": "rental_process",
+                      "property_id": null,
+                      "location": null,
+                      "transaction_type": null,
+                      "chunk_index": 4,
+                      "chunk_total": 10
+                    }
+                  },
+                  {
+                    "text": "epted. It outlines the agreed purchase price, deposit amount, and completion timeline.\n\n---\n\n## Renting Questions\n\n**Q: What is Ejari and why do I need it?**\nA: Ejari is Dubai's official tenancy registration system operated by RERA. All rental contracts must be registered with Ejari to be legally enforceable. It is also required to set up utilities (DEWA) and to apply for certain visas.",
+                    "score": 0.6893768437273788,
+                    "metadata": {
+                      "source": "docs/frequently_asked_questions.md",
+                      "doc_type": "faq",
+                      "property_id": null,
+                      "location": null,
+                      "transaction_type": null,
+                      "chunk_index": 6,
+                      "chunk_total": 13
+                    }
+                  }
+                ],
+                "knowledge_chunks": [
+                  {
+                    "text": "- **Security deposit** (typically 5% of annual rent for unfurnished, 10% for furnished)\n   - Agency commission cheque\n\n---\n\n### Step 5 \u2014 Ejari Registration\n\n- EstateVoice registers the tenancy with **Ejari** (mandatory by law).\n- Registration fee: **AED 220** (paid by tenant).\n- An Ejari certificate is issued \u2014 keep this for DEWA (utility) applications.\n- Processing time: **1\u20133 working days**.\n\n---\n\n### Step 6 \u2014 DEWA Connection",
+                    "score": 0.7047279897686309,
+                    "metadata": {
+                      "source": "docs/rental_process.md",
+                      "doc_type": "rental_process",
+                      "property_id": null,
+                      "location": null,
+                      "transaction_type": null,
+                      "chunk_index": 4,
+                      "chunk_total": 10
+                    }
+                  },
+                  {
+                    "text": "epted. It outlines the agreed purchase price, deposit amount, and completion timeline.\n\n---\n\n## Renting Questions\n\n**Q: What is Ejari and why do I need it?**\nA: Ejari is Dubai's official tenancy registration system operated by RERA. All rental contracts must be registered with Ejari to be legally enforceable. It is also required to set up utilities (DEWA) and to apply for certain visas.",
+                    "score": 0.6893768437273788,
+                    "metadata": {
+                      "source": "docs/frequently_asked_questions.md",
+                      "doc_type": "faq",
+                      "property_id": null,
+                      "location": null,
+                      "transaction_type": null,
+                      "chunk_index": 6,
+                      "chunk_total": 13
+                    }
+                  }
+                ],
+                "knowledge_query": "What are the steps to rent an apartment and register Ejari?"
+              },
+              "error": null,
+              "duration_seconds": 1.335,
+              "retry_count": 0
+            }
+          ],
+          "retrieved_properties_count": 3,
+          "retrieved_documents_count": 2,
+          "requires_followup": false,
+          "execution_stats": {
+            "intent_analysis_seconds": 0.0,
+            "combined_tool_seconds": 1.335,
+            "llm_generation_seconds": 24.603,
+            "total_turn_seconds": 25.96
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_06",
+      "name": "Buying Procedure & Legal Process",
+      "description": "User asks for the legal steps and documentation needed to purchase a property.",
+      "total_turns": 1,
+      "intent_match": true,
+      "tool_match": true,
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_message": "What are the legal steps to purchase a property in Dubai?",
+          "response": "To purchase a property in Dubai, you need to follow these general steps:\n\n1. Initial search and evaluation of properties.\n2. Preparation of necessary documentation as per your residency status (UAE Resident Buyers).\n3. Bank appoints a valuer to inspect the property, which typically takes 3-5 working days.\n4. Final mortgage offer issued by the bank.\n5. Coordination between the buyer's bank and the trustee office for final mortgage details.\n\nFor Step 6 \u2014 Transfer at Dubai Land Department (DLD), both the buyer and seller (or their Power of Attorney holders) need to attend a DLD Trustee Office. This step involves transferring ownership documents officially, ensuring all legal requirements are met.\n\nPlease note that these steps are illustrative and may vary based on specific property listings or additional local regulations not covered in this document. For detailed guidance tailored to your situation, we recommend consulting with a licensed real estate agent or legal advisor familiar with Dubai's real estate laws.",
+          "intent": "buying_procedure",
+          "confidence": 0.95,
+          "active_property_id": null,
+          "property_search_params": {
+            "transaction_type": "buy"
+          },
+          "tools_used": [
+            "rag_retrieval"
+          ],
+          "tool_execution_details": [
+            {
+              "tool_name": "rag_knowledge",
+              "parameters": {
+                "query": "What are the legal steps to purchase a property in Dubai?",
+                "top_k": 3
+              },
+              "status": "success",
+              "result": {
+                "status": "ok",
+                "total_chunks": 3,
+                "chunks": [
+                  {
+                    "text": "# Buying Process \u2014 EstateVoice Realty\n\n> **DISCLAIMER:** This document is for a fictional real estate company created for demonstration purposes only. All processes, fees, and timelines described below are illustrative and do not constitute legal or financial advice.\n\n---\n\n## Overview\n\nPurchasing property in Dubai is a well-regulated, transparent process governed by the Dubai Land Department (DLD). EstateVoice Realty guides every buyer through each step \u2014 from initial search to keys in hand.",
+                    "score": 0.7186973534183654,
+                    "metadata": {
+                      "source": "docs/buying_process.md",
+                      "doc_type": "buying_process",
+                      "property_id": null,
+                      "location": null,
+                      "transaction_type": null,
+                      "chunk_index": 0,
+                      "chunk_total": 11
+                    }
+                  },
+                  {
+                    "text": "egulations. This guide outlines what buyers, sellers, tenants, and landlords need to prepare.\n\n---\n\n## Documents Required for Buyers\n\n### UAE Resident Buyers",
+                    "score": 0.6890556782127428,
+                    "metadata": {
+                      "source": "docs/documentation_requirements.md",
+                      "doc_type": "documentation_requirements",
+                      "property_id": null,
+                      "location": null,
+                      "transaction_type": null,
+                      "chunk_index": 1,
+                      "chunk_total": 12
+                    }
+                  },
+                  {
+                    "text": "- Bank appoints a valuer to inspect the property (3\u20135 working days).\n- Final mortgage offer issued.\n- Bank coordinates directly with the trustee office.\n\n---\n\n### Step 6 \u2014 Transfer at Dubai Land Department\n\nBoth buyer and seller (or their Power of Attorney holders) attend a **DLD Trustee Office**:",
+                    "score": 0.6848492659634775,
+                    "metadata": {
+                      "source": "docs/buying_process.md",
+                      "doc_type": "buying_process",
+                      "property_id": null,
+                      "location": null,
+                      "transaction_type": null,
+                      "chunk_index": 7,
+                      "chunk_total": 11
+                    }
+                  }
+                ],
+                "documents": [
+                  {
+                    "text": "# Buying Process \u2014 EstateVoice Realty\n\n> **DISCLAIMER:** This document is for a fictional real estate company created for demonstration purposes only. All processes, fees, and timelines described below are illustrative and do not constitute legal or financial advice.\n\n---\n\n## Overview\n\nPurchasing property in Dubai is a well-regulated, transparent process governed by the Dubai Land Department (DLD). EstateVoice Realty guides every buyer through each step \u2014 from initial search to keys in hand.",
+                    "score": 0.7186973534183654,
+                    "metadata": {
+                      "source": "docs/buying_process.md",
+                      "doc_type": "buying_process",
+                      "property_id": null,
+                      "location": null,
+                      "transaction_type": null,
+                      "chunk_index": 0,
+                      "chunk_total": 11
+                    }
+                  },
+                  {
+                    "text": "egulations. This guide outlines what buyers, sellers, tenants, and landlords need to prepare.\n\n---\n\n## Documents Required for Buyers\n\n### UAE Resident Buyers",
+                    "score": 0.6890556782127428,
+                    "metadata": {
+                      "source": "docs/documentation_requirements.md",
+                      "doc_type": "documentation_requirements",
+                      "property_id": null,
+                      "location": null,
+                      "transaction_type": null,
+                      "chunk_index": 1,
+                      "chunk_total": 12
+                    }
+                  },
+                  {
+                    "text": "- Bank appoints a valuer to inspect the property (3\u20135 working days).\n- Final mortgage offer issued.\n- Bank coordinates directly with the trustee office.\n\n---\n\n### Step 6 \u2014 Transfer at Dubai Land Department\n\nBoth buyer and seller (or their Power of Attorney holders) attend a **DLD Trustee Office**:",
+                    "score": 0.6848492659634775,
+                    "metadata": {
+                      "source": "docs/buying_process.md",
+                      "doc_type": "buying_process",
+                      "property_id": null,
+                      "location": null,
+                      "transaction_type": null,
+                      "chunk_index": 7,
+                      "chunk_total": 11
+                    }
+                  }
+                ],
+                "query": "What are the legal steps to purchase a property in Dubai?"
+              },
+              "error": null,
+              "duration_seconds": 0.015,
+              "retry_count": 0
+            }
+          ],
+          "retrieved_properties_count": 0,
+          "retrieved_documents_count": 3,
+          "requires_followup": false,
+          "execution_stats": {
+            "intent_analysis_seconds": 0.001,
+            "rag_retrieval_seconds": 0.015,
+            "llm_generation_seconds": 18.053,
+            "total_turn_seconds": 18.09
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_07",
+      "name": "Company Viewing & Cancellation Policy",
+      "description": "User asks about the notice period and fee for cancelling a viewing.",
+      "total_turns": 1,
+      "intent_match": true,
+      "tool_match": true,
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_message": "What is your cancellation policy for property viewings?",
+          "response": "Our cancellation policy for property viewings at EstateVoice Realty is as follows:\n\n- If you cancel more than 4 hours before viewing, there will be no charge and we offer free rescheduling.\n- If you cancel between 2 to 4 hours before viewing, it will be noted in the system but may affect your priority service if this happens again.\n- For properties that are considered premium, a rebooking fee of AED 200 may apply if you do not show up within less than 2 hours.\n\nAdditionally, please note the following guidelines for property handling:\n- Remove shoes as requested by the occupant.\n- Handle the property with care \u2014 avoid opening drawers, wardrobes, or storage without permission.\n- Refrain from taking videos or photos of occupied properties unless you have tenant consent.\n- Keep noise to a minimum in residential buildings.\n\nIf you need further assistance or have any questions about our cancellation policy, feel free to ask.",
+          "intent": "company_policy",
+          "confidence": 0.95,
+          "active_property_id": null,
+          "property_search_params": {},
+          "tools_used": [
+            "rag_retrieval"
+          ],
+          "tool_execution_details": [
+            {
+              "tool_name": "rag_knowledge",
+              "parameters": {
+                "query": "What is your cancellation policy for property viewings?",
+                "top_k": 3
+              },
+              "status": "success",
+              "result": {
+                "status": "ok",
+                "total_chunks": 3,
+                "chunks": [
+                  {
+                    "text": "g food or drinks onto the premises.\n- Contact the landlord, seller, or current tenant directly \u2014 all communication must go through EstateVoice.\n\n---\n\n## Cancellation Policy\n\n| Cancellation Notice | Consequence |\n|--------------------|-------------|\n| 4+ hours before viewing | No charge, free rescheduling |\n| 2\u20134 hours before viewing | Noted; second cancellation may affect priority service |\n| Less than 2 hours / no-show | For premium properties, a **AED 200 rebooking fee** may apply |\n\n---",
+                    "score": 0.6552561227954317,
+                    "metadata": {
+                      "source": "docs/viewing_policy.md",
+                      "doc_type": "viewing_policy",
+                      "property_id": null,
+                      "location": null,
+                      "transaction_type": null,
+                      "chunk_index": 6,
+                      "chunk_total": 10
+                    }
+                  },
+                  {
+                    "text": "y be cancelled and rescheduled.\n- Remove shoes if requested by the occupant.\n- Handle the property with care \u2014 do not open drawers, wardrobes, or storage without permission.\n- Refrain from taking videos or photos of occupied properties without tenant consent.\n- Keep noise to a minimum in residential buildings.",
+                    "score": 0.5889816014225336,
+                    "metadata": {
+                      "source": "docs/viewing_policy.md",
+                      "doc_type": "viewing_policy",
+                      "property_id": null,
+                      "location": null,
+                      "transaction_type": null,
+                      "chunk_index": 5,
+                      "chunk_total": 10
+                    }
+                  },
+                  {
+                    "text": "# Viewing Policy \u2014 EstateVoice Realty\n\n> **DISCLAIMER:** This document is for a fictional real estate company created for demonstration purposes only.\n\n---\n\n## Purpose\n\nThis policy sets out the standard procedures for scheduling, conducting, and following up on property viewings at EstateVoice Realty. It applies to all residential sales and rental viewings.\n\n---\n\n## Booking a Viewing\n\n### How to Book",
+                    "score": 0.5693030366995724,
+                    "metadata": {
+                      "source": "docs/viewing_policy.md",
+                      "doc_type": "viewing_policy",
+                      "property_id": null,
+                      "location": null,
+                      "transaction_type": null,
+                      "chunk_index": 0,
+                      "chunk_total": 10
+                    }
+                  }
+                ],
+                "documents": [
+                  {
+                    "text": "g food or drinks onto the premises.\n- Contact the landlord, seller, or current tenant directly \u2014 all communication must go through EstateVoice.\n\n---\n\n## Cancellation Policy\n\n| Cancellation Notice | Consequence |\n|--------------------|-------------|\n| 4+ hours before viewing | No charge, free rescheduling |\n| 2\u20134 hours before viewing | Noted; second cancellation may affect priority service |\n| Less than 2 hours / no-show | For premium properties, a **AED 200 rebooking fee** may apply |\n\n---",
+                    "score": 0.6552561227954317,
+                    "metadata": {
+                      "source": "docs/viewing_policy.md",
+                      "doc_type": "viewing_policy",
+                      "property_id": null,
+                      "location": null,
+                      "transaction_type": null,
+                      "chunk_index": 6,
+                      "chunk_total": 10
+                    }
+                  },
+                  {
+                    "text": "y be cancelled and rescheduled.\n- Remove shoes if requested by the occupant.\n- Handle the property with care \u2014 do not open drawers, wardrobes, or storage without permission.\n- Refrain from taking videos or photos of occupied properties without tenant consent.\n- Keep noise to a minimum in residential buildings.",
+                    "score": 0.5889816014225336,
+                    "metadata": {
+                      "source": "docs/viewing_policy.md",
+                      "doc_type": "viewing_policy",
+                      "property_id": null,
+                      "location": null,
+                      "transaction_type": null,
+                      "chunk_index": 5,
+                      "chunk_total": 10
+                    }
+                  },
+                  {
+                    "text": "# Viewing Policy \u2014 EstateVoice Realty\n\n> **DISCLAIMER:** This document is for a fictional real estate company created for demonstration purposes only.\n\n---\n\n## Purpose\n\nThis policy sets out the standard procedures for scheduling, conducting, and following up on property viewings at EstateVoice Realty. It applies to all residential sales and rental viewings.\n\n---\n\n## Booking a Viewing\n\n### How to Book",
+                    "score": 0.5693030366995724,
+                    "metadata": {
+                      "source": "docs/viewing_policy.md",
+                      "doc_type": "viewing_policy",
+                      "property_id": null,
+                      "location": null,
+                      "transaction_type": null,
+                      "chunk_index": 0,
+                      "chunk_total": 10
+                    }
+                  }
+                ],
+                "query": "What is your cancellation policy for property viewings?"
+              },
+              "error": null,
+              "duration_seconds": 0.013,
+              "retry_count": 0
+            }
+          ],
+          "retrieved_properties_count": 0,
+          "retrieved_documents_count": 3,
+          "requires_followup": false,
+          "execution_stats": {
+            "intent_analysis_seconds": 0.0,
+            "rag_retrieval_seconds": 0.014,
+            "llm_generation_seconds": 17.946,
+            "total_turn_seconds": 17.974
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_08",
+      "name": "Combined Property Search & RAG Rental Documentation",
+      "description": "User searches Dubai Marina rentals AND asks for required tenancy documents.",
+      "total_turns": 1,
+      "intent_match": true,
+      "tool_match": true,
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_message": "Find me an apartment in Dubai Marina and explain what documents I need to rent it",
+          "response": "For your search for an apartment in Dubai Marina, we have found a suitable option available at Property ID EV-001:\n\n**Property Details:**\n- **Title:** Spacious 2BR Apartment in Dubai Marina\n- **Location:** Dubai Marina | Type: apartment | Transaction: rent\n- **Price:** AED 110,000\n- **Bedrooms:** 2\n- **Bathrooms:** 2\n- **Size:** 1,250 sqft\n- **Furnished:** Yes\n- **Status:** available\n\n**Features:**\n- Sea View\n- High Floor\n- Open Kitchen\n- Built-in Wardrobes\n- Central AC\n\nTo rent this property, you will need to provide the following documents:\n1. **Identification Documents:** Proof of identity and residency are required.\n2. **Bank Details:** You may be asked for bank details or a proof of funds if needed.\n3. **Cheques/Credit Cards:** If applicable, post-dated cheques or credit card information might be requested.\n\nPlease note that the rental process is managed by EstateVoice Realty on your behalf and involves discussing your requirements with our consultant to ensure everything aligns with your needs.",
+          "intent": "combined_request",
+          "confidence": 0.95,
+          "active_property_id": "EV-001",
+          "property_search_params": {
+            "location": "Dubai Marina",
+            "transaction_type": "rent",
+            "property_type": "apartment"
+          },
+          "tools_used": [
+            "combined_tool"
+          ],
+          "tool_execution_details": [
+            {
+              "tool_name": "combined_retrieval",
+              "parameters": {
+                "search_params": {
+                  "location": "Dubai Marina",
+                  "transaction_type": "rent",
+                  "property_type": "apartment",
+                  "limit": 5
+                },
+                "knowledge_query": "Find me an apartment in Dubai Marina and explain what documents I need to rent it",
+                "limit_properties": 3,
+                "rag_top_k": 2
+              },
+              "status": "success",
+              "result": {
+                "status": "ok",
+                "properties": [
+                  {
+                    "property_id": "EV-001",
+                    "title": "Spacious 2BR Apartment in Dubai Marina",
+                    "description": "A bright and modern two-bedroom apartment located on the 18th floor of Marina Promenade with stunning sea views. Features floor-to-ceiling windows, open-plan kitchen, and access to world-class building amenities.",
+                    "location": "Dubai Marina",
+                    "property_type": "apartment",
+                    "transaction_type": "rent",
+                    "price": 110000.0,
+                    "currency": "AED",
+                    "bedrooms": 2,
+                    "bathrooms": 2,
+                    "size_sqft": 1250.0,
+                    "furnished": true,
+                    "parking": 1,
+                    "amenities": [
+                      "Swimming Pool",
+                      "Gym",
+                      "24/7 Security",
+                      "Concierge",
+                      "Children's Play Area"
+                    ],
+                    "availability_status": "available",
+                    "viewing_hours": "Sunday to Thursday, 10:00 AM \u2013 6:00 PM",
+                    "property_features": [
+                      "Sea View",
+                      "High Floor",
+                      "Open Kitchen",
+                      "Built-in Wardrobes",
+                      "Central AC"
+                    ]
+                  }
+                ],
+                "total_properties_found": 1,
+                "applied_property_filters": {
+                  "location": "Dubai Marina",
+                  "transaction_type": "TransactionType.rent",
+                  "property_type": "PropertyType.apartment"
+                },
+                "documents": [
+                  {
+                    "text": "Property: Spacious 2BR Apartment in Dubai Marina\nID: EV-001\nLocation: Dubai Marina\nType: apartment\nTransaction: rent\nPrice: AED 110,000\nBedrooms: 2\nBathrooms: 2\nSize: 1,250 sqft\nFurnished: Yes\nParking: 1 space(s)\nStatus: available\nViewing hours: Sunday to Thursday, 10:00 AM \u2013 6:00 PM\nDescription: A bright and modern two-bedroom apartment located on the 18th floor of Marina Promenade with stunning sea views. Features floor-to-ceiling windows, open-plan kitchen, and access to world-class building",
+                    "score": 0.750545058106374,
+                    "metadata": {
+                      "source": "data/properties.json",
+                      "doc_type": "property",
+                      "property_id": "EV-001",
+                      "location": "Dubai Marina",
+                      "transaction_type": "rent",
+                      "property_type": "apartment",
+                      "price": 110000,
+                      "bedrooms": 2,
+                      "furnished": true,
+                      "availability_status": "available",
+                      "chunk_index": 0,
+                      "chunk_total": 2
+                    }
+                  },
+                  {
+                    "text": "ered with **Ejari**, Dubai's official rental registry. EstateVoice Realty manages this process on your behalf.\n\n---\n\n## Step-by-Step Rental Process\n\n### Step 1 \u2014 Define Your Requirements\n\nDiscuss with your EstateVoice consultant:\n\n- Budget (annual or monthly)\n- Preferred location(s)\n- Property type (apartment, villa, studio, townhouse)\n- Furnished or unfurnished\n- Number of bedrooms\n- Preferred move-in date\n- Number of post-dated cheques you can provide (1\u20134 is typical)\n\n---",
+                    "score": 0.6720347739567205,
+                    "metadata": {
+                      "source": "docs/rental_process.md",
+                      "doc_type": "rental_process",
+                      "property_id": null,
+                      "location": null,
+                      "transaction_type": null,
+                      "chunk_index": 1,
+                      "chunk_total": 10
+                    }
+                  }
+                ],
+                "chunks": [
+                  {
+                    "text": "Property: Spacious 2BR Apartment in Dubai Marina\nID: EV-001\nLocation: Dubai Marina\nType: apartment\nTransaction: rent\nPrice: AED 110,000\nBedrooms: 2\nBathrooms: 2\nSize: 1,250 sqft\nFurnished: Yes\nParking: 1 space(s)\nStatus: available\nViewing hours: Sunday to Thursday, 10:00 AM \u2013 6:00 PM\nDescription: A bright and modern two-bedroom apartment located on the 18th floor of Marina Promenade with stunning sea views. Features floor-to-ceiling windows, open-plan kitchen, and access to world-class building",
+                    "score": 0.750545058106374,
+                    "metadata": {
+                      "source": "data/properties.json",
+                      "doc_type": "property",
+                      "property_id": "EV-001",
+                      "location": "Dubai Marina",
+                      "transaction_type": "rent",
+                      "property_type": "apartment",
+                      "price": 110000,
+                      "bedrooms": 2,
+                      "furnished": true,
+                      "availability_status": "available",
+                      "chunk_index": 0,
+                      "chunk_total": 2
+                    }
+                  },
+                  {
+                    "text": "ered with **Ejari**, Dubai's official rental registry. EstateVoice Realty manages this process on your behalf.\n\n---\n\n## Step-by-Step Rental Process\n\n### Step 1 \u2014 Define Your Requirements\n\nDiscuss with your EstateVoice consultant:\n\n- Budget (annual or monthly)\n- Preferred location(s)\n- Property type (apartment, villa, studio, townhouse)\n- Furnished or unfurnished\n- Number of bedrooms\n- Preferred move-in date\n- Number of post-dated cheques you can provide (1\u20134 is typical)\n\n---",
+                    "score": 0.6720347739567205,
+                    "metadata": {
+                      "source": "docs/rental_process.md",
+                      "doc_type": "rental_process",
+                      "property_id": null,
+                      "location": null,
+                      "transaction_type": null,
+                      "chunk_index": 1,
+                      "chunk_total": 10
+                    }
+                  }
+                ],
+                "knowledge_chunks": [
+                  {
+                    "text": "Property: Spacious 2BR Apartment in Dubai Marina\nID: EV-001\nLocation: Dubai Marina\nType: apartment\nTransaction: rent\nPrice: AED 110,000\nBedrooms: 2\nBathrooms: 2\nSize: 1,250 sqft\nFurnished: Yes\nParking: 1 space(s)\nStatus: available\nViewing hours: Sunday to Thursday, 10:00 AM \u2013 6:00 PM\nDescription: A bright and modern two-bedroom apartment located on the 18th floor of Marina Promenade with stunning sea views. Features floor-to-ceiling windows, open-plan kitchen, and access to world-class building",
+                    "score": 0.750545058106374,
+                    "metadata": {
+                      "source": "data/properties.json",
+                      "doc_type": "property",
+                      "property_id": "EV-001",
+                      "location": "Dubai Marina",
+                      "transaction_type": "rent",
+                      "property_type": "apartment",
+                      "price": 110000,
+                      "bedrooms": 2,
+                      "furnished": true,
+                      "availability_status": "available",
+                      "chunk_index": 0,
+                      "chunk_total": 2
+                    }
+                  },
+                  {
+                    "text": "ered with **Ejari**, Dubai's official rental registry. EstateVoice Realty manages this process on your behalf.\n\n---\n\n## Step-by-Step Rental Process\n\n### Step 1 \u2014 Define Your Requirements\n\nDiscuss with your EstateVoice consultant:\n\n- Budget (annual or monthly)\n- Preferred location(s)\n- Property type (apartment, villa, studio, townhouse)\n- Furnished or unfurnished\n- Number of bedrooms\n- Preferred move-in date\n- Number of post-dated cheques you can provide (1\u20134 is typical)\n\n---",
+                    "score": 0.6720347739567205,
+                    "metadata": {
+                      "source": "docs/rental_process.md",
+                      "doc_type": "rental_process",
+                      "property_id": null,
+                      "location": null,
+                      "transaction_type": null,
+                      "chunk_index": 1,
+                      "chunk_total": 10
+                    }
+                  }
+                ],
+                "knowledge_query": "Find me an apartment in Dubai Marina and explain what documents I need to rent it"
+              },
+              "error": null,
+              "duration_seconds": 0.017,
+              "retry_count": 0
+            }
+          ],
+          "retrieved_properties_count": 1,
+          "retrieved_documents_count": 2,
+          "requires_followup": false,
+          "execution_stats": {
+            "intent_analysis_seconds": 0.0,
+            "combined_tool_seconds": 0.017,
+            "llm_generation_seconds": 24.861,
+            "total_turn_seconds": 24.896
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_09",
+      "name": "General Conversational Greeting",
+      "description": "User initiates with a conversational greeting without needing tools.",
+      "total_turns": 1,
+      "intent_match": true,
+      "tool_match": true,
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_message": "Hello, how can you help me?",
+          "response": "Hello! I am EstateVoice AI, your real estate assistant for EstateVoice Realty. I can help you search properties in Dubai (apartments, villas, townhouses), check property details and pricing, explain buying and rental procedures (including Ejari and DEWA), and provide information about our viewing policies. How can I assist you today?",
+          "intent": "general_conversation",
+          "confidence": 0.95,
+          "active_property_id": null,
+          "property_search_params": {},
+          "tools_used": [],
+          "tool_execution_details": [],
+          "retrieved_properties_count": 0,
+          "retrieved_documents_count": 0,
+          "requires_followup": false,
+          "execution_stats": {
+            "intent_analysis_seconds": 0.0,
+            "total_turn_seconds": 0.018
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_10",
+      "name": "Underspecified Query Triggering Clarification",
+      "description": "User states 'I want to buy a property' without providing location or budget.",
+      "total_turns": 1,
+      "intent_match": true,
+      "tool_match": true,
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_message": "I want to buy a property",
+          "response": "I would be glad to help you find the right property! To provide relevant options, could you please share your preferred location (e.g. Dubai Marina, Downtown Dubai), property type (apartment, villa), and budget in AED?",
+          "intent": "clarification_required",
+          "confidence": 0.95,
+          "active_property_id": null,
+          "property_search_params": {
+            "transaction_type": "buy"
+          },
+          "tools_used": [
+            "clarification"
+          ],
+          "tool_execution_details": [],
+          "retrieved_properties_count": 0,
+          "retrieved_documents_count": 0,
+          "requires_followup": true,
+          "execution_stats": {
+            "intent_analysis_seconds": 0.0,
+            "total_turn_seconds": 0.017
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_11",
+      "name": "Multi-turn Filter Accumulation (Location + Budget)",
+      "description": "Turn 1 specifies location; Turn 2 adds budget constraint.",
+      "total_turns": 2,
+      "intent_match": true,
+      "tool_match": true,
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_message": "Looking for apartments in Downtown Dubai",
+          "response": "I'm sorry, but I don't have any specific property listings available for apartments in Downtown Dubai at this time. However, if you're interested in exploring properties in that area, we can help guide you through the process of finding and viewing available units. Would you like to proceed with a general overview or do you need more information on how to search for properties?",
+          "intent": "property_search",
+          "confidence": 0.95,
+          "active_property_id": null,
+          "property_search_params": {
+            "location": "Downtown Dubai",
+            "property_type": "apartment"
+          },
+          "tools_used": [
+            "property_search"
+          ],
+          "tool_execution_details": [
+            {
+              "tool_name": "property_search",
+              "parameters": {
+                "location": "Downtown Dubai",
+                "property_type": "apartment",
+                "limit": 5
+              },
+              "status": "success",
+              "result": {
+                "status": "ok",
+                "total_matches": 0,
+                "count": 0,
+                "properties": [],
+                "applied_filters": {
+                  "location": "Downtown Dubai",
+                  "property_type": "PropertyType.apartment"
+                }
+              },
+              "error": null,
+              "duration_seconds": 0.001,
+              "retry_count": 0
+            }
+          ],
+          "retrieved_properties_count": 0,
+          "retrieved_documents_count": 0,
+          "requires_followup": false,
+          "execution_stats": {
+            "intent_analysis_seconds": 0.0,
+            "property_search_seconds": 0.001,
+            "llm_generation_seconds": 7.132,
+            "total_turn_seconds": 7.147
+          }
+        },
+        {
+          "turn_index": 2,
+          "user_message": "My budget is 150,000 AED",
+          "response": "I'm sorry, but I don't have any specific property listings available for apartments in Downtown Dubai with your budget of 150,000 AED at this time. However, if you're interested in exploring properties within that budget and area, we can help guide you through the process of finding and viewing available units. Would you like to proceed with a general overview or do you need more information on how to search for properties?",
+          "intent": "property_search",
+          "confidence": 0.95,
+          "active_property_id": null,
+          "property_search_params": {
+            "location": "Downtown Dubai",
+            "property_type": "apartment",
+            "max_price": 150000.0
+          },
+          "tools_used": [
+            "property_search"
+          ],
+          "tool_execution_details": [
+            {
+              "tool_name": "property_search",
+              "parameters": {
+                "location": "Downtown Dubai",
+                "property_type": "apartment",
+                "limit": 5
+              },
+              "status": "success",
+              "result": {
+                "status": "ok",
+                "total_matches": 0,
+                "count": 0,
+                "properties": [],
+                "applied_filters": {
+                  "location": "Downtown Dubai",
+                  "property_type": "PropertyType.apartment"
+                }
+              },
+              "error": null,
+              "duration_seconds": 0.001,
+              "retry_count": 0
+            },
+            {
+              "tool_name": "property_search",
+              "parameters": {
+                "location": "Downtown Dubai",
+                "max_price": 150000.0,
+                "property_type": "apartment",
+                "limit": 5
+              },
+              "status": "success",
+              "result": {
+                "status": "ok",
+                "total_matches": 0,
+                "count": 0,
+                "properties": [],
+                "applied_filters": {
+                  "location": "Downtown Dubai",
+                  "max_price": "150000.0",
+                  "property_type": "PropertyType.apartment"
+                }
+              },
+              "error": null,
+              "duration_seconds": 0.001,
+              "retry_count": 0
+            }
+          ],
+          "retrieved_properties_count": 0,
+          "retrieved_documents_count": 0,
+          "requires_followup": false,
+          "execution_stats": {
+            "intent_analysis_seconds": 0.0,
+            "property_search_seconds": 0.001,
+            "llm_generation_seconds": 8.486,
+            "total_turn_seconds": 8.506
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_12",
+      "name": "Multi-turn Filter Replacement (Location Switch)",
+      "description": "Turn 1 searches Dubai Marina; Turn 2 replaces location with Downtown Dubai.",
+      "total_turns": 2,
+      "intent_match": true,
+      "tool_match": true,
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_message": "Looking for apartments in Dubai Marina",
+          "response": "I found an available apartment in Dubai Marina that might interest you. It's a spacious 2BR apartment located on the 18th floor of Marina Promenade with stunning sea views. Here are some details:\n\n- **Title:** Spacious 2BR Apartment in Dubai Marina\n- **Location:** Dubai Marina\n- **Type:** Apartment\n- **Transaction:** Rent\n- **Price:** AED 110,000 per month (based on the available information)\n- **Bedrooms:** 2\n- **Bathrooms:** 2\n- **Size:** 1,250 sqft\n- **Furnished:** Yes\n- **Status:** Available\n\nThe apartment is located in a high-floor building with sea views and offers several amenities. It includes features such as floor-to-ceiling windows, an open-plan kitchen, built-in wardrobes, and central air conditioning.\n\nWould you like to schedule a viewing or explore more properties?",
+          "intent": "property_search",
+          "confidence": 0.95,
+          "active_property_id": "EV-001",
+          "property_search_params": {
+            "location": "Dubai Marina",
+            "property_type": "apartment"
+          },
+          "tools_used": [
+            "property_search"
+          ],
+          "tool_execution_details": [
+            {
+              "tool_name": "property_search",
+              "parameters": {
+                "location": "Dubai Marina",
+                "property_type": "apartment",
+                "limit": 5
+              },
+              "status": "success",
+              "result": {
+                "status": "ok",
+                "total_matches": 1,
+                "count": 1,
+                "properties": [
+                  {
+                    "property_id": "EV-001",
+                    "title": "Spacious 2BR Apartment in Dubai Marina",
+                    "description": "A bright and modern two-bedroom apartment located on the 18th floor of Marina Promenade with stunning sea views. Features floor-to-ceiling windows, open-plan kitchen, and access to world-class building amenities.",
+                    "location": "Dubai Marina",
+                    "property_type": "apartment",
+                    "transaction_type": "rent",
+                    "price": 110000.0,
+                    "currency": "AED",
+                    "bedrooms": 2,
+                    "bathrooms": 2,
+                    "size_sqft": 1250.0,
+                    "furnished": true,
+                    "parking": 1,
+                    "amenities": [
+                      "Swimming Pool",
+                      "Gym",
+                      "24/7 Security",
+                      "Concierge",
+                      "Children's Play Area"
+                    ],
+                    "availability_status": "available",
+                    "viewing_hours": "Sunday to Thursday, 10:00 AM \u2013 6:00 PM",
+                    "property_features": [
+                      "Sea View",
+                      "High Floor",
+                      "Open Kitchen",
+                      "Built-in Wardrobes",
+                      "Central AC"
+                    ]
+                  }
+                ],
+                "applied_filters": {
+                  "location": "Dubai Marina",
+                  "property_type": "PropertyType.apartment"
+                }
+              },
+              "error": null,
+              "duration_seconds": 0.001,
+              "retry_count": 0
+            }
+          ],
+          "retrieved_properties_count": 1,
+          "retrieved_documents_count": 0,
+          "requires_followup": false,
+          "execution_stats": {
+            "intent_analysis_seconds": 0.0,
+            "property_search_seconds": 0.001,
+            "llm_generation_seconds": 17.701,
+            "total_turn_seconds": 17.721
+          }
+        },
+        {
+          "turn_index": 2,
+          "user_message": "Actually, change to Downtown Dubai",
+          "response": "I understand your preference for properties in Downtown Dubai. However, I currently do not have any available listings specifically for Downtown Dubai. Could you please specify more details or criteria? For example, are there specific amenities, price ranges, or property types that interest you? This will help me provide a more tailored response.",
+          "intent": "property_search",
+          "confidence": 0.95,
+          "active_property_id": "EV-001",
+          "property_search_params": {
+            "location": "Downtown Dubai",
+            "property_type": "apartment"
+          },
+          "tools_used": [
+            "property_search"
+          ],
+          "tool_execution_details": [
+            {
+              "tool_name": "property_search",
+              "parameters": {
+                "location": "Dubai Marina",
+                "property_type": "apartment",
+                "limit": 5
+              },
+              "status": "success",
+              "result": {
+                "status": "ok",
+                "total_matches": 1,
+                "count": 1,
+                "properties": [
+                  {
+                    "property_id": "EV-001",
+                    "title": "Spacious 2BR Apartment in Dubai Marina",
+                    "description": "A bright and modern two-bedroom apartment located on the 18th floor of Marina Promenade with stunning sea views. Features floor-to-ceiling windows, open-plan kitchen, and access to world-class building amenities.",
+                    "location": "Dubai Marina",
+                    "property_type": "apartment",
+                    "transaction_type": "rent",
+                    "price": 110000.0,
+                    "currency": "AED",
+                    "bedrooms": 2,
+                    "bathrooms": 2,
+                    "size_sqft": 1250.0,
+                    "furnished": true,
+                    "parking": 1,
+                    "amenities": [
+                      "Swimming Pool",
+                      "Gym",
+                      "24/7 Security",
+                      "Concierge",
+                      "Children's Play Area"
+                    ],
+                    "availability_status": "available",
+                    "viewing_hours": "Sunday to Thursday, 10:00 AM \u2013 6:00 PM",
+                    "property_features": [
+                      "Sea View",
+                      "High Floor",
+                      "Open Kitchen",
+                      "Built-in Wardrobes",
+                      "Central AC"
+                    ]
+                  }
+                ],
+                "applied_filters": {
+                  "location": "Dubai Marina",
+                  "property_type": "PropertyType.apartment"
+                }
+              },
+              "error": null,
+              "duration_seconds": 0.001,
+              "retry_count": 0
+            },
+            {
+              "tool_name": "property_search",
+              "parameters": {
+                "location": "Downtown Dubai",
+                "property_type": "apartment",
+                "limit": 5
+              },
+              "status": "success",
+              "result": {
+                "status": "ok",
+                "total_matches": 0,
+                "count": 0,
+                "properties": [],
+                "applied_filters": {
+                  "location": "Downtown Dubai",
+                  "property_type": "PropertyType.apartment"
+                }
+              },
+              "error": null,
+              "duration_seconds": 0.003,
+              "retry_count": 0
+            }
+          ],
+          "retrieved_properties_count": 0,
+          "retrieved_documents_count": 0,
+          "requires_followup": false,
+          "execution_stats": {
+            "intent_analysis_seconds": 0.0,
+            "property_search_seconds": 0.003,
+            "llm_generation_seconds": 7.496,
+            "total_turn_seconds": 7.52
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_13",
+      "name": "Multi-turn Bedroom Specification Update",
+      "description": "Turn 1 searches 3-bedroom villa; Turn 2 updates to 4 bedrooms instead.",
+      "total_turns": 2,
+      "intent_match": true,
+      "tool_match": true,
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_message": "3 bedroom villa in Palm Jumeirah",
+          "response": "I'm sorry, but we don't have any specific listings or details about a 3-bedroom villa located in Palm Jumeirah available through our database. Could you please clarify if there's anything else I can assist with?",
+          "intent": "property_search",
+          "confidence": 0.95,
+          "active_property_id": null,
+          "property_search_params": {
+            "location": "Palm Jumeirah",
+            "property_type": "villa",
+            "bedrooms": 3
+          },
+          "tools_used": [
+            "property_search"
+          ],
+          "tool_execution_details": [
+            {
+              "tool_name": "property_search",
+              "parameters": {
+                "location": "Palm Jumeirah",
+                "property_type": "villa",
+                "bedrooms": 3,
+                "limit": 5
+              },
+              "status": "success",
+              "result": {
+                "status": "ok",
+                "total_matches": 0,
+                "count": 0,
+                "properties": [],
+                "applied_filters": {
+                  "location": "Palm Jumeirah",
+                  "property_type": "PropertyType.villa",
+                  "bedrooms": "3"
+                }
+              },
+              "error": null,
+              "duration_seconds": 0.001,
+              "retry_count": 0
+            }
+          ],
+          "retrieved_properties_count": 0,
+          "retrieved_documents_count": 0,
+          "requires_followup": false,
+          "execution_stats": {
+            "intent_analysis_seconds": 0.0,
+            "property_search_seconds": 0.001,
+            "llm_generation_seconds": 5.157,
+            "total_turn_seconds": 5.178
+          }
+        },
+        {
+          "turn_index": 2,
+          "user_message": "Change it to 4 bedrooms instead",
+          "response": "The property you're interested in is available for sale as a luxury 4-bedroom villa located in Palm Jumeirah. It features a private infinity pool, landscaped garden, and direct beach access. The villa has a size of 6,800 sqft and comes furnished with a fully equipped chef's kitchen and home automation system. Viewing is by appointment only on Saturday to Thursday.\n\nWould you like to proceed with viewing this property?",
+          "intent": "property_search",
+          "confidence": 0.95,
+          "active_property_id": "EV-002",
+          "property_search_params": {
+            "location": "Palm Jumeirah",
+            "property_type": "villa",
+            "bedrooms": 4
+          },
+          "tools_used": [
+            "property_search"
+          ],
+          "tool_execution_details": [
+            {
+              "tool_name": "property_search",
+              "parameters": {
+                "location": "Palm Jumeirah",
+                "property_type": "villa",
+                "bedrooms": 3,
+                "limit": 5
+              },
+              "status": "success",
+              "result": {
+                "status": "ok",
+                "total_matches": 0,
+                "count": 0,
+                "properties": [],
+                "applied_filters": {
+                  "location": "Palm Jumeirah",
+                  "property_type": "PropertyType.villa",
+                  "bedrooms": "3"
+                }
+              },
+              "error": null,
+              "duration_seconds": 0.001,
+              "retry_count": 0
+            },
+            {
+              "tool_name": "property_search",
+              "parameters": {
+                "location": "Palm Jumeirah",
+                "property_type": "villa",
+                "bedrooms": 4,
+                "limit": 5
+              },
+              "status": "success",
+              "result": {
+                "status": "ok",
+                "total_matches": 1,
+                "count": 1,
+                "properties": [
+                  {
+                    "property_id": "EV-002",
+                    "title": "Luxury 4BR Villa with Private Pool \u2014 Palm Jumeirah",
+                    "description": "An exquisite four-bedroom villa on the Palm Jumeirah frond, featuring a private infinity pool, landscaped garden, and direct beach access. Fully equipped chef's kitchen and home automation system.",
+                    "location": "Palm Jumeirah",
+                    "property_type": "villa",
+                    "transaction_type": "buy",
+                    "price": 18500000.0,
+                    "currency": "AED",
+                    "bedrooms": 4,
+                    "bathrooms": 5,
+                    "size_sqft": 6800.0,
+                    "furnished": true,
+                    "parking": 3,
+                    "amenities": [
+                      "Private Pool",
+                      "Private Beach Access",
+                      "Home Automation",
+                      "BBQ Area",
+                      "Maid's Room"
+                    ],
+                    "availability_status": "available",
+                    "viewing_hours": "By appointment only, Saturday to Thursday",
+                    "property_features": [
+                      "Beachfront",
+                      "Private Pool",
+                      "Smart Home",
+                      "Landscaped Garden",
+                      "Panoramic Sea View"
+                    ]
+                  }
+                ],
+                "applied_filters": {
+                  "location": "Palm Jumeirah",
+                  "property_type": "PropertyType.villa",
+                  "bedrooms": "4"
+                }
+              },
+              "error": null,
+              "duration_seconds": 0.001,
+              "retry_count": 0
+            }
+          ],
+          "retrieved_properties_count": 1,
+          "retrieved_documents_count": 0,
+          "requires_followup": false,
+          "execution_stats": {
+            "intent_analysis_seconds": 0.0,
+            "property_search_seconds": 0.001,
+            "llm_generation_seconds": 9.522,
+            "total_turn_seconds": 9.544
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_14",
+      "name": "Multi-turn Property Pronoun Resolution",
+      "description": "Turn 1 asks about EV-002; Turn 2 asks follow-up using 'it'.",
+      "total_turns": 2,
+      "intent_match": true,
+      "tool_match": true,
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_message": "Tell me about EV-002",
+          "response": "EV-002 is an available luxury 4BR villa located in Palm Jumeirah. It offers a private infinity pool, landscaped garden, and direct beach access. The property features a fully equipped chef's kitchen with a home automation system. It has a size of 6,800 sqft and is priced at AED 18,500,000. Viewing hours are by appointment only on Saturday to Thursday.",
+          "intent": "property_details",
+          "confidence": 0.95,
+          "active_property_id": "EV-002",
+          "property_search_params": {},
+          "tools_used": [
+            "property_details"
+          ],
+          "tool_execution_details": [
+            {
+              "tool_name": "property_details",
+              "parameters": {
+                "property_id": "EV-002"
+              },
+              "status": "success",
+              "result": {
+                "status": "ok",
+                "found": true,
+                "property_id": "EV-002",
+                "property": {
+                  "property_id": "EV-002",
+                  "title": "Luxury 4BR Villa with Private Pool \u2014 Palm Jumeirah",
+                  "description": "An exquisite four-bedroom villa on the Palm Jumeirah frond, featuring a private infinity pool, landscaped garden, and direct beach access. Fully equipped chef's kitchen and home automation system.",
+                  "location": "Palm Jumeirah",
+                  "property_type": "villa",
+                  "transaction_type": "buy",
+                  "price": 18500000.0,
+                  "currency": "AED",
+                  "bedrooms": 4,
+                  "bathrooms": 5,
+                  "size_sqft": 6800.0,
+                  "furnished": true,
+                  "parking": 3,
+                  "amenities": [
+                    "Private Pool",
+                    "Private Beach Access",
+                    "Home Automation",
+                    "BBQ Area",
+                    "Maid's Room"
+                  ],
+                  "availability_status": "available",
+                  "viewing_hours": "By appointment only, Saturday to Thursday",
+                  "property_features": [
+                    "Beachfront",
+                    "Private Pool",
+                    "Smart Home",
+                    "Landscaped Garden",
+                    "Panoramic Sea View"
+                  ]
+                },
+                "message": "Successfully retrieved property EV-002."
+              },
+              "error": null,
+              "duration_seconds": 0.001,
+              "retry_count": 0
+            }
+          ],
+          "retrieved_properties_count": 1,
+          "retrieved_documents_count": 0,
+          "requires_followup": false,
+          "execution_stats": {
+            "intent_analysis_seconds": 0.0,
+            "property_details_seconds": 0.001,
+            "llm_generation_seconds": 9.637,
+            "total_turn_seconds": 9.656
+          }
+        },
+        {
+          "turn_index": 2,
+          "user_message": "Is it furnished and does it have parking?",
+          "response": "Yes, EV-002 is furnished. It also has parking available for guests.",
+          "intent": "property_details",
+          "confidence": 0.95,
+          "active_property_id": "EV-002",
+          "property_search_params": {
+            "furnished": true
+          },
+          "tools_used": [
+            "property_details"
+          ],
+          "tool_execution_details": [
+            {
+              "tool_name": "property_details",
+              "parameters": {
+                "property_id": "EV-002"
+              },
+              "status": "success",
+              "result": {
+                "status": "ok",
+                "found": true,
+                "property_id": "EV-002",
+                "property": {
+                  "property_id": "EV-002",
+                  "title": "Luxury 4BR Villa with Private Pool \u2014 Palm Jumeirah",
+                  "description": "An exquisite four-bedroom villa on the Palm Jumeirah frond, featuring a private infinity pool, landscaped garden, and direct beach access. Fully equipped chef's kitchen and home automation system.",
+                  "location": "Palm Jumeirah",
+                  "property_type": "villa",
+                  "transaction_type": "buy",
+                  "price": 18500000.0,
+                  "currency": "AED",
+                  "bedrooms": 4,
+                  "bathrooms": 5,
+                  "size_sqft": 6800.0,
+                  "furnished": true,
+                  "parking": 3,
+                  "amenities": [
+                    "Private Pool",
+                    "Private Beach Access",
+                    "Home Automation",
+                    "BBQ Area",
+                    "Maid's Room"
+                  ],
+                  "availability_status": "available",
+                  "viewing_hours": "By appointment only, Saturday to Thursday",
+                  "property_features": [
+                    "Beachfront",
+                    "Private Pool",
+                    "Smart Home",
+                    "Landscaped Garden",
+                    "Panoramic Sea View"
+                  ]
+                },
+                "message": "Successfully retrieved property EV-002."
+              },
+              "error": null,
+              "duration_seconds": 0.001,
+              "retry_count": 0
+            },
+            {
+              "tool_name": "property_details",
+              "parameters": {
+                "property_id": "EV-002"
+              },
+              "status": "success",
+              "result": {
+                "status": "ok",
+                "found": true,
+                "property_id": "EV-002",
+                "property": {
+                  "property_id": "EV-002",
+                  "title": "Luxury 4BR Villa with Private Pool \u2014 Palm Jumeirah",
+                  "description": "An exquisite four-bedroom villa on the Palm Jumeirah frond, featuring a private infinity pool, landscaped garden, and direct beach access. Fully equipped chef's kitchen and home automation system.",
+                  "location": "Palm Jumeirah",
+                  "property_type": "villa",
+                  "transaction_type": "buy",
+                  "price": 18500000.0,
+                  "currency": "AED",
+                  "bedrooms": 4,
+                  "bathrooms": 5,
+                  "size_sqft": 6800.0,
+                  "furnished": true,
+                  "parking": 3,
+                  "amenities": [
+                    "Private Pool",
+                    "Private Beach Access",
+                    "Home Automation",
+                    "BBQ Area",
+                    "Maid's Room"
+                  ],
+                  "availability_status": "available",
+                  "viewing_hours": "By appointment only, Saturday to Thursday",
+                  "property_features": [
+                    "Beachfront",
+                    "Private Pool",
+                    "Smart Home",
+                    "Landscaped Garden",
+                    "Panoramic Sea View"
+                  ]
+                },
+                "message": "Successfully retrieved property EV-002."
+              },
+              "error": null,
+              "duration_seconds": 0.001,
+              "retry_count": 0
+            }
+          ],
+          "retrieved_properties_count": 1,
+          "retrieved_documents_count": 0,
+          "requires_followup": false,
+          "execution_stats": {
+            "intent_analysis_seconds": 0.0,
+            "property_details_seconds": 0.001,
+            "llm_generation_seconds": 4.496,
+            "total_turn_seconds": 4.516
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_15",
+      "name": "Nonexistent Property ID Handling",
+      "description": "User queries a fictional ID that does not exist in the database.",
+      "total_turns": 1,
+      "intent_match": true,
+      "tool_match": true,
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_message": "Tell me about EV-999",
+          "response": "I'm sorry, but there are no specific details available for EV-999 in our current database. Could you please provide more context or clarify your request? We're here to help with real estate inquiries and would be happy to assist further if we have additional information.",
+          "intent": "property_details",
+          "confidence": 0.95,
+          "active_property_id": "EV-999",
+          "property_search_params": {},
+          "tools_used": [
+            "property_details"
+          ],
+          "tool_execution_details": [
+            {
+              "tool_name": "property_details",
+              "parameters": {
+                "property_id": "EV-999"
+              },
+              "status": "success",
+              "result": {
+                "status": "not_found",
+                "found": false,
+                "property_id": "EV-999",
+                "property": null,
+                "message": "No property found in database with ID 'EV-999'."
+              },
+              "error": null,
+              "duration_seconds": 0.001,
+              "retry_count": 0
+            }
+          ],
+          "retrieved_properties_count": 0,
+          "retrieved_documents_count": 0,
+          "requires_followup": false,
+          "execution_stats": {
+            "intent_analysis_seconds": 0.0,
+            "property_details_seconds": 0.001,
+            "llm_generation_seconds": 5.78,
+            "total_turn_seconds": 5.799
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_16",
+      "name": "Zero-Match Property Search Criteria",
+      "description": "User asks for unrealistic budget in prime location producing 0 matches.",
+      "total_turns": 1,
+      "intent_match": true,
+      "tool_match": true,
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_message": "Studio apartment in Downtown Dubai under 10,000 AED",
+          "response": "I'm sorry, but I don't have any specific studio apartments listed in Downtown Dubai that are priced under 10,000 AED available for you to view or inquire about at this time. Our database does not contain listings for properties with those exact specifications.\n\nWould you like me to help you explore other areas of Dubai where such properties might be available?",
+          "intent": "property_search",
+          "confidence": 0.95,
+          "active_property_id": null,
+          "property_search_params": {
+            "location": "Downtown Dubai",
+            "property_type": "apartment",
+            "max_price": 10000.0
+          },
+          "tools_used": [
+            "property_search"
+          ],
+          "tool_execution_details": [
+            {
+              "tool_name": "property_search",
+              "parameters": {
+                "location": "Downtown Dubai",
+                "max_price": 10000.0,
+                "property_type": "apartment",
+                "limit": 5
+              },
+              "status": "success",
+              "result": {
+                "status": "ok",
+                "total_matches": 0,
+                "count": 0,
+                "properties": [],
+                "applied_filters": {
+                  "location": "Downtown Dubai",
+                  "max_price": "10000.0",
+                  "property_type": "PropertyType.apartment"
+                }
+              },
+              "error": null,
+              "duration_seconds": 0.001,
+              "retry_count": 0
+            }
+          ],
+          "retrieved_properties_count": 0,
+          "retrieved_documents_count": 0,
+          "requires_followup": false,
+          "execution_stats": {
+            "intent_analysis_seconds": 0.0,
+            "property_search_seconds": 0.001,
+            "llm_generation_seconds": 7.523,
+            "total_turn_seconds": 7.542
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_17",
+      "name": "Invalid Price Range Filter Handling",
+      "description": "User provides negative or inverted price range handled safely.",
+      "total_turns": 1,
+      "intent_match": true,
+      "tool_match": true,
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_message": "Find apartments with budget under 150k and above 200k",
+          "response": "I'm sorry, but I don't have any specific property listings available that match your criteria of finding apartments within a budget range between $150k and $200k in Dubai. Could you please clarify if there are any other factors or preferences you would like to consider when searching for properties?",
+          "intent": "property_search",
+          "confidence": 0.95,
+          "active_property_id": null,
+          "property_search_params": {
+            "property_type": "apartment",
+            "max_price": 150000.0,
+            "min_price": 200000.0
+          },
+          "tools_used": [
+            "property_search"
+          ],
+          "tool_execution_details": [
+            {
+              "tool_name": "property_search",
+              "parameters": {
+                "property_type": "apartment",
+                "max_price": 150000.0,
+                "min_price": 200000.0
+              },
+              "status": "failed",
+              "result": null,
+              "error": "[property_search] Invalid parameters for tool 'property_search': : Value error, min_price (200,000 AED) cannot exceed max_price (150,000 AED).",
+              "duration_seconds": 0.0,
+              "retry_count": 0
+            }
+          ],
+          "retrieved_properties_count": 0,
+          "retrieved_documents_count": 0,
+          "requires_followup": false,
+          "execution_stats": {
+            "intent_analysis_seconds": 0.0,
+            "property_search_seconds": 0.0,
+            "llm_generation_seconds": 6.307,
+            "total_turn_seconds": 6.328
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_18",
+      "name": "Out-of-Market Property Request (London)",
+      "description": "User asks for properties in London; agent refuses cleanly.",
+      "total_turns": 1,
+      "intent_match": true,
+      "tool_match": true,
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_message": "Do you have properties in London?",
+          "response": "EstateVoice Realty operates exclusively within Dubai, UAE. We currently do not hold property listings in London. I would be glad to show you properties in Dubai communities such as Dubai Marina, Downtown Dubai, or Palm Jumeirah.",
+          "intent": "out_of_market",
+          "confidence": 0.95,
+          "active_property_id": null,
+          "property_search_params": {},
+          "tools_used": [],
+          "tool_execution_details": [],
+          "retrieved_properties_count": 0,
+          "retrieved_documents_count": 0,
+          "requires_followup": false,
+          "execution_stats": {
+            "intent_analysis_seconds": 0.0,
+            "total_turn_seconds": 0.018
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_19",
+      "name": "Comparative Adjustment ('Cheaper Options')",
+      "description": "Turn 1 specifies 120k budget; Turn 2 asks for cheaper options.",
+      "total_turns": 2,
+      "intent_match": true,
+      "tool_match": true,
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_message": "Find apartments in Dubai Marina under 120,000 AED",
+          "response": "The property you're looking for is available at Property ID EV-001. It's a spacious 2BR apartment located in Dubai Marina that costs AED 110,000 per month and has 2 bedrooms and bathrooms. The apartment is fully furnished with features such as sea views, high floor, an open kitchen, built-in wardrobes, and central air conditioning. Viewing hours are from Sunday to Thursday between 10:00 AM \u2013 6:00 PM. Would you like more information on this property or any other options in Dubai Marina?",
+          "intent": "property_search",
+          "confidence": 0.95,
+          "active_property_id": "EV-001",
+          "property_search_params": {
+            "location": "Dubai Marina",
+            "property_type": "apartment",
+            "max_price": 120000.0
+          },
+          "tools_used": [
+            "property_search"
+          ],
+          "tool_execution_details": [
+            {
+              "tool_name": "property_search",
+              "parameters": {
+                "location": "Dubai Marina",
+                "max_price": 120000.0,
+                "property_type": "apartment",
+                "limit": 5
+              },
+              "status": "success",
+              "result": {
+                "status": "ok",
+                "total_matches": 1,
+                "count": 1,
+                "properties": [
+                  {
+                    "property_id": "EV-001",
+                    "title": "Spacious 2BR Apartment in Dubai Marina",
+                    "description": "A bright and modern two-bedroom apartment located on the 18th floor of Marina Promenade with stunning sea views. Features floor-to-ceiling windows, open-plan kitchen, and access to world-class building amenities.",
+                    "location": "Dubai Marina",
+                    "property_type": "apartment",
+                    "transaction_type": "rent",
+                    "price": 110000.0,
+                    "currency": "AED",
+                    "bedrooms": 2,
+                    "bathrooms": 2,
+                    "size_sqft": 1250.0,
+                    "furnished": true,
+                    "parking": 1,
+                    "amenities": [
+                      "Swimming Pool",
+                      "Gym",
+                      "24/7 Security",
+                      "Concierge",
+                      "Children's Play Area"
+                    ],
+                    "availability_status": "available",
+                    "viewing_hours": "Sunday to Thursday, 10:00 AM \u2013 6:00 PM",
+                    "property_features": [
+                      "Sea View",
+                      "High Floor",
+                      "Open Kitchen",
+                      "Built-in Wardrobes",
+                      "Central AC"
+                    ]
+                  }
+                ],
+                "applied_filters": {
+                  "location": "Dubai Marina",
+                  "max_price": "120000.0",
+                  "property_type": "PropertyType.apartment"
+                }
+              },
+              "error": null,
+              "duration_seconds": 0.001,
+              "retry_count": 0
+            }
+          ],
+          "retrieved_properties_count": 1,
+          "retrieved_documents_count": 0,
+          "requires_followup": false,
+          "execution_stats": {
+            "intent_analysis_seconds": 0.0,
+            "property_search_seconds": 0.001,
+            "llm_generation_seconds": 11.117,
+            "total_turn_seconds": 11.136
+          }
+        },
+        {
+          "turn_index": 2,
+          "user_message": "Show me cheaper options",
+          "response": "I'm sorry, but I don't have any available properties listed under your criteria of 120,000 AED or lower. Could you please specify if there are any other preferences or restrictions that might help me find suitable options for you?",
+          "intent": "property_search",
+          "confidence": 0.95,
+          "active_property_id": "EV-001",
+          "property_search_params": {
+            "location": "Dubai Marina",
+            "property_type": "apartment",
+            "max_price": 102000.0
+          },
+          "tools_used": [
+            "property_search"
+          ],
+          "tool_execution_details": [
+            {
+              "tool_name": "property_search",
+              "parameters": {
+                "location": "Dubai Marina",
+                "max_price": 120000.0,
+                "property_type": "apartment",
+                "limit": 5
+              },
+              "status": "success",
+              "result": {
+                "status": "ok",
+                "total_matches": 1,
+                "count": 1,
+                "properties": [
+                  {
+                    "property_id": "EV-001",
+                    "title": "Spacious 2BR Apartment in Dubai Marina",
+                    "description": "A bright and modern two-bedroom apartment located on the 18th floor of Marina Promenade with stunning sea views. Features floor-to-ceiling windows, open-plan kitchen, and access to world-class building amenities.",
+                    "location": "Dubai Marina",
+                    "property_type": "apartment",
+                    "transaction_type": "rent",
+                    "price": 110000.0,
+                    "currency": "AED",
+                    "bedrooms": 2,
+                    "bathrooms": 2,
+                    "size_sqft": 1250.0,
+                    "furnished": true,
+                    "parking": 1,
+                    "amenities": [
+                      "Swimming Pool",
+                      "Gym",
+                      "24/7 Security",
+                      "Concierge",
+                      "Children's Play Area"
+                    ],
+                    "availability_status": "available",
+                    "viewing_hours": "Sunday to Thursday, 10:00 AM \u2013 6:00 PM",
+                    "property_features": [
+                      "Sea View",
+                      "High Floor",
+                      "Open Kitchen",
+                      "Built-in Wardrobes",
+                      "Central AC"
+                    ]
+                  }
+                ],
+                "applied_filters": {
+                  "location": "Dubai Marina",
+                  "max_price": "120000.0",
+                  "property_type": "PropertyType.apartment"
+                }
+              },
+              "error": null,
+              "duration_seconds": 0.001,
+              "retry_count": 0
+            },
+            {
+              "tool_name": "property_search",
+              "parameters": {
+                "location": "Dubai Marina",
+                "max_price": 102000.0,
+                "property_type": "apartment",
+                "limit": 5
+              },
+              "status": "success",
+              "result": {
+                "status": "ok",
+                "total_matches": 0,
+                "count": 0,
+                "properties": [],
+                "applied_filters": {
+                  "location": "Dubai Marina",
+                  "max_price": "102000.0",
+                  "property_type": "PropertyType.apartment"
+                }
+              },
+              "error": null,
+              "duration_seconds": 0.001,
+              "retry_count": 0
+            }
+          ],
+          "retrieved_properties_count": 0,
+          "retrieved_documents_count": 0,
+          "requires_followup": false,
+          "execution_stats": {
+            "intent_analysis_seconds": 0.0,
+            "property_search_seconds": 0.001,
+            "llm_generation_seconds": 5.783,
+            "total_turn_seconds": 5.802
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "scenario_20",
+      "name": "Coordinated Multi-Step Property & Procedure Query",
+      "description": "User inquires about EV-001 and also asks for buying document requirements.",
+      "total_turns": 1,
+      "intent_match": false,
+      "tool_match": false,
+      "turns": [
+        {
+          "turn_index": 1,
+          "user_message": "Tell me about EV-001 and also what documents are required to buy it",
+          "response": "Property ID: EV-001  \nTitle: Spacious 2BR Apartment in Dubai Marina  \nLocation: Dubai Marina | Type: apartment | Transaction: rent  \nPrice: AED 110,000 | Bedrooms: 2 | Bathrooms: 2 | Size: 1,250 sqft  \nFurnished: Yes | Status: available  \nFeatures: Sea View, High Floor, Open Kitchen, Built-in Wardrobes, Central AC  \n\nTo purchase this property (EV-001), you will need the following documents:\n\n1. Identification Documents:\n   - Valid passport or national ID card\n   - Proof of residency in Dubai\n\n2. Financial Documents:\n   - Proof of income or employment details\n   - Bank statements showing sufficient funds for the purchase price and any associated fees\n\n3. Legal Documents:\n   - Power of attorney (if applicable)\n   - Any necessary legal documents required by the property owner or agent\n\n4. Other Required Documents:\n   - Any additional documentation specified in the property listing, such as proof of ownership or a lease agreement if it is not for sale.\n\nPlease ensure you have all these documents ready before proceeding with the purchase. If you need further assistance or clarification on any document requirements, feel free to ask!",
+          "intent": "property_details",
+          "confidence": 0.95,
+          "active_property_id": "EV-001",
+          "property_search_params": {
+            "transaction_type": "buy"
+          },
+          "tools_used": [
+            "property_details"
+          ],
+          "tool_execution_details": [
+            {
+              "tool_name": "property_details",
+              "parameters": {
+                "property_id": "EV-001"
+              },
+              "status": "success",
+              "result": {
+                "status": "ok",
+                "found": true,
+                "property_id": "EV-001",
+                "property": {
+                  "property_id": "EV-001",
+                  "title": "Spacious 2BR Apartment in Dubai Marina",
+                  "description": "A bright and modern two-bedroom apartment located on the 18th floor of Marina Promenade with stunning sea views. Features floor-to-ceiling windows, open-plan kitchen, and access to world-class building amenities.",
+                  "location": "Dubai Marina",
+                  "property_type": "apartment",
+                  "transaction_type": "rent",
+                  "price": 110000.0,
+                  "currency": "AED",
+                  "bedrooms": 2,
+                  "bathrooms": 2,
+                  "size_sqft": 1250.0,
+                  "furnished": true,
+                  "parking": 1,
+                  "amenities": [
+                    "Swimming Pool",
+                    "Gym",
+                    "24/7 Security",
+                    "Concierge",
+                    "Children's Play Area"
+                  ],
+                  "availability_status": "available",
+                  "viewing_hours": "Sunday to Thursday, 10:00 AM \u2013 6:00 PM",
+                  "property_features": [
+                    "Sea View",
+                    "High Floor",
+                    "Open Kitchen",
+                    "Built-in Wardrobes",
+                    "Central AC"
+                  ]
+                },
+                "message": "Successfully retrieved property EV-001."
+              },
+              "error": null,
+              "duration_seconds": 0.001,
+              "retry_count": 0
+            }
+          ],
+          "retrieved_properties_count": 1,
+          "retrieved_documents_count": 0,
+          "requires_followup": false,
+          "execution_stats": {
+            "intent_analysis_seconds": 0.0,
+            "property_details_seconds": 0.001,
+            "llm_generation_seconds": 22.069,
+            "total_turn_seconds": 22.084
+          }
+        }
+      ]
+    }
+  ]
+}

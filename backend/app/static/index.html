@@ -1,0 +1,2368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EstateVoice AI — Live Agent Workspace & Hands-Free Voice</title>
+  <style>
+    /* -------------------------------------------------------------------------
+       STRICT WARM PALETTE (No dark mode / No cool indigo / No pure darks)
+       Backgrounds: Warm ivory & soft cream
+       Cards/Panels: White & warm off-white
+       Primary Accent: Forest green (#1e5135 / #2d6a4f)
+       Call Button: Emerald green (#059669 / #10b981)
+       Processing: Muted amber (#d97706 / #b45309)
+       Warnings/Errors: Terracotta (#c2410c / #ea580c)
+       Selected Nodes: Deep plum (#581c87 / #6b21a8)
+       Borders: Warm grey (#e4ded3 / #d8d1c4)
+       Text: Warm espresso & rich charcoal (#2c2520 / #423b35 / #1c1917)
+    ------------------------------------------------------------------------- */
+    :root {
+      --bg-canvas: #f6f3eb;
+      --bg-cream: #faf7f1;
+      --bg-card: #ffffff;
+      --bg-card-subtle: #fcfbf8;
+      --border-warm: #e3ddd1;
+      --border-light: #ece7dc;
+      --border-selected: #581c87; /* deep plum */
+      
+      --accent-forest: #1e5135;
+      --accent-forest-hover: #163d27;
+      --accent-emerald: #059669;
+      --accent-emerald-light: #10b981;
+      --accent-terracotta: #c2410c;
+      --accent-terracotta-hover: #9a3412;
+      --accent-amber: #d97706;
+      --accent-plum: #581c87;
+      
+      --text-main: #2c2520; /* rich espresso warm stone */
+      --text-muted: #736b63;
+      --text-light: #948b81;
+      
+      --bubble-user: #edf3e7; /* pale sage/olive */
+      --bubble-user-border: #dbe7d0;
+      --bubble-user-text: #173822;
+      --bubble-agent: #ffffff;
+      --bubble-agent-border: #e3ddd1;
+      
+      --sidebar-width: 76px;
+      --panel-width: 410px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-cream);
+      color: var(--text-main);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+    }
+
+    /* -------------------------------------------------------------------------
+       1. FAR-LEFT FIXED SIDEBAR
+    ------------------------------------------------------------------------- */
+    aside.sidebar {
+      width: var(--sidebar-width);
+      background-color: #f2eee4;
+      border-right: 1px solid var(--border-warm);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px 0 16px;
+      z-index: 50;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .sidebar-top {
+      width: 100%;
+      padding: 0 10px 14px;
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Prominent Call Button at extreme top */
+    .sidebar-call-btn {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--accent-emerald-light), var(--accent-emerald));
+      border: 1px solid rgba(5, 150, 105, 0.4);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      outline: none;
+    }
+
+    .sidebar-call-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(5, 150, 105, 0.35);
+      background: linear-gradient(135deg, #10b981, #047857);
+    }
+
+    .sidebar-call-btn.in-call {
+      background: linear-gradient(135deg, #ea580c, var(--accent-terracotta));
+      border-color: rgba(194, 65, 12, 0.4);
+      box-shadow: 0 4px 14px rgba(194, 65, 12, 0.35);
+      animation: pulse-call 1.8s infinite;
+    }
+
+    @keyframes pulse-call {
+      0% { box-shadow: 0 0 0 0 rgba(194, 65, 12, 0.5); }
+      70% { box-shadow: 0 0 0 10px rgba(194, 65, 12, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(194, 65, 12, 0); }
+    }
+
+    .sidebar-call-btn .call-icon {
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .sidebar-call-btn .call-label {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      margin-top: 2px;
+    }
+
+    /* Navigation Items */
+    .sidebar-nav {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 16px;
+      width: 100%;
+      padding: 0 8px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      padding: 10px 4px;
+      border-radius: 12px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+      outline: none;
+    }
+
+    .nav-btn:hover {
+      background: #eae4d7;
+      color: var(--text-main);
+    }
+
+    .nav-btn.active {
+      background: #ffffff;
+      color: var(--accent-forest);
+      border-color: var(--border-warm);
+      box-shadow: 0 2px 6px rgba(44, 37, 32, 0.05);
+      font-weight: 600;
+    }
+
+    .nav-btn .nav-icon {
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .nav-btn .nav-label {
+      font-size: 10px;
+      letter-spacing: 0.02em;
+    }
+
+    .sidebar-bottom {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-light);
+    }
+
+    .local-tag {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--accent-forest);
+      background: #e6ede2;
+      border: 1px solid #c9d8c2;
+      padding: 3px 6px;
+      border-radius: 6px;
+      letter-spacing: 0.04em;
+    }
+
+    /* -------------------------------------------------------------------------
+       2. CENTER: LIVE WORKFLOW CANVAS (n8n-inspired)
+    ------------------------------------------------------------------------- */
+    main.center-canvas {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-canvas);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Canvas Top Bar */
+    .canvas-header {
+      height: 52px;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border-warm);
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 20;
+      flex-shrink: 0;
+    }
+
+    .canvas-title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .canvas-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .canvas-state-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 20px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: #eeeae0;
+      color: var(--text-muted);
+      border: 1px solid var(--border-warm);
+    }
+
+    .canvas-state-pill.running {
+      background: #fef3c7;
+      color: var(--accent-amber);
+      border-color: #fde68a;
+      animation: pulse-tag 1.2s infinite;
+    }
+
+    .canvas-state-pill.completed {
+      background: #dcfce7;
+      color: var(--accent-forest);
+      border-color: #bbf7d0;
+    }
+
+    .canvas-state-pill.error {
+      background: #ffedd5;
+      color: var(--accent-terracotta);
+      border-color: #fed7aa;
+    }
+
+    @keyframes pulse-tag {
+      0% { opacity: 0.8; }
+      50% { opacity: 1; }
+      100% { opacity: 0.8; }
+    }
+
+    .canvas-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tool-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-warm);
+      color: var(--text-main);
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      outline: none;
+    }
+
+    .tool-btn:hover {
+      background: #f4efe4;
+      border-color: var(--text-muted);
+    }
+
+    /* Interactive Viewport with dot-grid pattern */
+    .viewport {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      cursor: grab;
+      background-color: var(--bg-canvas);
+      background-image: radial-gradient(#dcd5c7 1.5px, transparent 1.5px);
+      background-size: 24px 24px;
+      user-select: none;
+    }
+
+    .viewport.grabbing {
+      cursor: grabbing;
+    }
+
+    /* Transformable Canvas Plane */
+    .canvas-plane {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 1600px;
+      height: 900px;
+      transform-origin: 0 0;
+      will-change: transform;
+    }
+
+    /* SVG Connecting Edges Layer */
+    svg.edges-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    path.edge-line {
+      fill: none;
+      stroke: #d0c8b8;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      transition: stroke 0.3s ease, stroke-width 0.3s ease;
+    }
+
+    path.edge-line.active {
+      stroke: var(--accent-forest);
+      stroke-width: 3;
+      stroke-dasharray: 6 4;
+      animation: dash-flow 0.8s linear infinite;
+    }
+
+    path.edge-line.error {
+      stroke: var(--accent-terracotta);
+      stroke-width: 3;
+    }
+
+    @keyframes dash-flow {
+      from { stroke-dashoffset: 20; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    /* -------------------------------------------------------------------------
+       WORKFLOW NODES (n8n Style)
+    ------------------------------------------------------------------------- */
+    .node-card {
+      position: absolute;
+      width: 210px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-warm);
+      border-radius: 12px;
+      box-shadow: 0 4px 14px rgba(44, 37, 32, 0.06);
+      z-index: 5;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      overflow: hidden;
+    }
+
+    .node-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(44, 37, 32, 0.1);
+      border-color: #beb5a5;
+    }
+
+    .node-card.selected {
+      border-color: var(--border-selected) !important;
+      box-shadow: 0 0 0 3px rgba(88, 28, 135, 0.18), 0 8px 24px rgba(88, 28, 135, 0.12) !important;
+    }
+
+    /* Node Status Styling */
+    .node-card.state-running {
+      border-color: var(--accent-amber);
+      box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.25), 0 6px 18px rgba(217, 119, 6, 0.15);
+    }
+
+    .node-card.state-completed {
+      border-color: #86efac;
+    }
+
+    .node-card.state-error {
+      border-color: var(--accent-terracotta);
+      box-shadow: 0 0 0 2px rgba(194, 65, 12, 0.25);
+    }
+
+    .node-header {
+      padding: 9px 12px;
+      background: #fcfbf8;
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .node-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow: hidden;
+    }
+
+    .node-icon {
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .node-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .node-status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-light);
+      flex-shrink: 0;
+      transition: background 0.2s ease;
+    }
+
+    .node-card.state-running .node-status-dot {
+      background: var(--accent-amber);
+      box-shadow: 0 0 8px var(--accent-amber);
+      animation: pulse-dot 1s infinite;
+    }
+
+    .node-card.state-completed .node-status-dot {
+      background: var(--accent-forest);
+    }
+
+    .node-card.state-error .node-status-dot {
+      background: var(--accent-terracotta);
+    }
+
+    @keyframes pulse-dot {
+      0% { transform: scale(0.9); opacity: 0.7; }
+      50% { transform: scale(1.3); opacity: 1; }
+      100% { transform: scale(0.9); opacity: 0.7; }
+    }
+
+    .node-body {
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .node-subsystem {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .node-timing-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.75rem;
+    }
+
+    .node-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: #f2eee6;
+      color: var(--text-muted);
+    }
+
+    .node-card.state-running .node-badge {
+      background: #fef3c7;
+      color: var(--accent-amber);
+    }
+
+    .node-card.state-completed .node-badge {
+      background: #dcfce7;
+      color: var(--accent-forest);
+    }
+
+    .node-card.state-error .node-badge {
+      background: #ffedd5;
+      color: var(--accent-terracotta);
+    }
+
+    .node-duration {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .node-snippet {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      background: #f9f7f2;
+      padding: 4px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border-light);
+    }
+
+    /* Node Inspector Panel (Bottom Drawer) */
+    .inspector-panel {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border-top: 1.5px solid var(--border-warm);
+      box-shadow: 0 -4px 18px rgba(44, 37, 32, 0.08);
+      z-index: 25;
+      max-height: 250px;
+      display: flex;
+      flex-direction: column;
+      transform: translateY(100%);
+      transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .inspector-panel.open {
+      transform: translateY(0);
+    }
+
+    .inspector-header {
+      padding: 8px 18px;
+      background: #fcfbf8;
+      border-bottom: 1px solid var(--border-warm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .inspector-header h3 {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .inspector-close-btn {
+      background: none;
+      border: none;
+      font-size: 18px;
+      color: var(--text-muted);
+      cursor: pointer;
+      line-height: 1;
+      padding: 4px;
+    }
+
+    .inspector-close-btn:hover {
+      color: var(--text-main);
+    }
+
+    .inspector-body {
+      padding: 12px 18px;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      font-size: 0.8rem;
+    }
+
+    .inspector-card {
+      background: #fcfaf6;
+      border: 1px solid var(--border-warm);
+      border-radius: 8px;
+      padding: 8px 12px;
+    }
+
+    .inspector-card h4 {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .inspector-card pre {
+      font-size: 0.75rem;
+      color: var(--text-main);
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: monospace;
+      max-height: 100px;
+      overflow-y: auto;
+    }
+
+    /* -------------------------------------------------------------------------
+       3. RIGHT: PERSISTENT CONVERSATION PANEL
+    ------------------------------------------------------------------------- */
+    aside.conversation-panel {
+      width: var(--panel-width);
+      background-color: #ffffff;
+      border-left: 1px solid var(--border-warm);
+      display: flex;
+      flex-direction: column;
+      z-index: 40;
+      flex-shrink: 0;
+    }
+
+    /* Conversation Header Banner */
+    .conv-header {
+      padding: 12px 18px;
+      background: #fcfbf8;
+      border-bottom: 1px solid var(--border-warm);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .conv-status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .conv-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: #f2eee4;
+      color: var(--text-muted);
+      border: 1px solid var(--border-warm);
+    }
+
+    .conv-badge.listening {
+      background: #dcfce7;
+      color: var(--accent-forest);
+      border-color: #86efac;
+      animation: pulse-border 1.5s infinite;
+    }
+
+    .conv-badge.processing {
+      background: #fef3c7;
+      color: var(--accent-amber);
+      border-color: #fde68a;
+    }
+
+    .conv-badge.speaking {
+      background: #ede8f5;
+      color: var(--accent-plum);
+      border-color: #d8b4fe;
+    }
+
+    @keyframes pulse-border {
+      0% { box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.4); }
+      70% { box-shadow: 0 0 0 6px rgba(5, 150, 105, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(5, 150, 105, 0); }
+    }
+
+    .conv-status-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+    }
+
+    .btn-interrupt {
+      background: #ffedd5;
+      border: 1px solid #fed7aa;
+      color: var(--accent-terracotta);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: none;
+      transition: background 0.15s ease;
+    }
+
+    .btn-interrupt:hover {
+      background: #fed7aa;
+    }
+
+    /* Real-Time VU Meter */
+    .vu-wrap {
+      width: 100%;
+      height: 6px;
+      background: #f2eee4;
+      border-radius: 3px;
+      overflow: hidden;
+      display: none;
+    }
+
+    .vu-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-emerald), var(--accent-amber));
+      border-radius: 3px;
+      transition: width 0.05s ease-out;
+    }
+
+    /* Message Thread */
+    .conv-thread {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: var(--bg-cream);
+    }
+
+    .welcome-card {
+      background: #ffffff;
+      border: 1px solid var(--border-warm);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .welcome-card h3 {
+      font-size: 0.95rem;
+      color: var(--accent-forest);
+      font-weight: 700;
+    }
+
+    .welcome-card p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      margin-top: 6px;
+    }
+
+    .chip-btn {
+      background: #f6f3eb;
+      border: 1px solid var(--border-warm);
+      color: var(--text-main);
+      padding: 4px 10px;
+      border-radius: 14px;
+      font-size: 0.74rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip-btn:hover {
+      background: #eae4d7;
+      border-color: var(--text-muted);
+    }
+
+    /* Chat Bubbles */
+    .bubble {
+      max-width: 88%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      line-height: 1.45;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      word-break: break-word;
+    }
+
+    .bubble.user {
+      align-self: flex-end;
+      background: var(--bubble-user);
+      border: 1px solid var(--bubble-user-border);
+      color: var(--bubble-user-text);
+      border-bottom-right-radius: 2px;
+    }
+
+    .bubble.assistant {
+      align-self: flex-start;
+      background: var(--bubble-agent);
+      border: 1px solid var(--bubble-agent-border);
+      color: var(--text-main);
+      border-bottom-left-radius: 2px;
+      box-shadow: 0 2px 6px rgba(44, 37, 32, 0.04);
+    }
+
+    .bubble-meta {
+      font-size: 0.7rem;
+      color: var(--text-light);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Property Cards in Chat */
+    .prop-card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .prop-card {
+      background: #fdfcf9;
+      border: 1px solid var(--border-warm);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.78rem;
+    }
+
+    .prop-card-title {
+      font-weight: 700;
+      color: var(--accent-forest);
+      margin-bottom: 2px;
+    }
+
+    .prop-card-price {
+      font-weight: 700;
+      color: var(--accent-amber);
+    }
+
+    /* Conversation Footer & Controls */
+    .conv-footer {
+      padding: 14px 18px;
+      background: #ffffff;
+      border-top: 1px solid var(--border-warm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .call-controls-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .main-call-btn {
+      flex: 1;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      border: none;
+      color: #ffffff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: linear-gradient(135deg, var(--accent-emerald-light), var(--accent-emerald));
+      box-shadow: 0 3px 10px rgba(5, 150, 105, 0.25);
+      transition: all 0.2s ease;
+      outline: none;
+    }
+
+    .main-call-btn:hover {
+      background: linear-gradient(135deg, #10b981, #047857);
+    }
+
+    .main-call-btn.in-call {
+      background: linear-gradient(135deg, #ea580c, var(--accent-terracotta));
+      box-shadow: 0 3px 10px rgba(194, 65, 12, 0.25);
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: #f6f3eb;
+      border: 1px solid var(--border-warm);
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 16px;
+      transition: background 0.15s ease;
+      outline: none;
+    }
+
+    .icon-btn:hover {
+      background: #eae4d7;
+    }
+
+    .icon-btn.muted {
+      background: #ffedd5;
+      border-color: #fed7aa;
+      color: var(--accent-terracotta);
+    }
+
+    /* Fallback Text Input */
+    .text-form {
+      display: flex;
+      gap: 8px;
+    }
+
+    .text-input {
+      flex: 1;
+      background: #fcfaf6;
+      border: 1px solid var(--border-warm);
+      color: var(--text-main);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .text-input:focus {
+      border-color: var(--accent-forest);
+    }
+
+    .btn-send {
+      background: var(--accent-forest);
+      color: #ffffff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-send:hover {
+      background: var(--accent-forest-hover);
+    }
+
+    /* -------------------------------------------------------------------------
+       MODAL DRAWER (Knowledge, Monitoring, Settings)
+    ------------------------------------------------------------------------- */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(44, 37, 32, 0.35);
+      backdrop-filter: blur(3px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      border: 1px solid var(--border-warm);
+      border-radius: 14px;
+      width: 90%;
+      max-width: 650px;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 12px 36px rgba(44, 37, 32, 0.18);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 14px 20px;
+      background: #fcfbf8;
+      border-bottom: 1px solid var(--border-warm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h3 {
+      font-size: 1rem;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #2c2520;
+      color: #faf7f1;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      box-shadow: 0 4px 14px rgba(44, 37, 32, 0.2);
+      z-index: 120;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. FAR-LEFT FIXED SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <button class="sidebar-call-btn" id="sidebarCallBtn" title="Start / End Hands-Free Voice Call">
+        <span class="call-icon">📞</span>
+        <span class="call-label">CALL</span>
+      </button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button class="nav-btn active" id="navWorkflow" title="Live Agent Workflow Canvas">
+        <span class="nav-icon">⎇</span>
+        <span class="nav-label">Workflow</span>
+      </button>
+      <button class="nav-btn" id="navKnowledge" title="Knowledge Base & RAG Documents">
+        <span class="nav-icon">📚</span>
+        <span class="nav-label">Knowledge</span>
+      </button>
+      <button class="nav-btn" id="navMonitoring" title="Real-Time Telemetry & Health">
+        <span class="nav-icon">📈</span>
+        <span class="nav-label">Monitor</span>
+      </button>
+      <button class="nav-btn" id="navSettings" title="Voice & System Settings">
+        <span class="nav-icon">⚙️</span>
+        <span class="nav-label">Settings</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <span class="local-tag" title="Local Offline Execution ($0 Cost)">LOCAL $0</span>
+    </div>
+  </aside>
+
+  <!-- 2. CENTER: LIVE WORKFLOW CANVAS -->
+  <main class="center-canvas">
+    <div class="canvas-header">
+      <div class="canvas-title-group">
+        <div class="canvas-title">
+          <span>⎇</span> EstateVoice AI Execution Canvas
+        </div>
+        <span class="canvas-state-pill" id="canvasStatusPill">IDLE</span>
+      </div>
+
+      <div class="canvas-toolbar">
+        <button class="tool-btn" id="btnZoomIn" title="Zoom In">+</button>
+        <button class="tool-btn" id="btnZoomOut" title="Zoom Out">−</button>
+        <button class="tool-btn" id="btnFit" title="Fit to Screen">⛶ Fit</button>
+        <button class="tool-btn" id="btnResetZoom" title="Reset View">1:1</button>
+      </div>
+    </div>
+
+    <div class="viewport" id="viewport">
+      <div class="canvas-plane" id="canvasPlane">
+        <!-- SVG Connections Layer -->
+        <svg class="edges-layer" id="edgesLayer">
+          <!-- Dynamically populated bezier curves with directional arrows -->
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#c0b8a8" />
+            </marker>
+            <marker id="arrow-active" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e5135" />
+            </marker>
+            <marker id="arrow-error" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#c2410c" />
+            </marker>
+          </defs>
+        </svg>
+
+        <!-- PIPELINE NODES (Row 1: Inbound & Cognition; Row 2: Synthesis & Outbound) -->
+        <!-- Node 1: Voice Input -->
+        <div class="node-card" id="node-voice-in" data-node="voice_input" style="left: 40px; top: 70px;">
+          <div class="node-header">
+            <div class="node-title-group">
+              <span class="node-icon">🎤</span>
+              <span class="node-title">Voice Input</span>
+            </div>
+            <span class="node-status-dot"></span>
+          </div>
+          <div class="node-body">
+            <span class="node-subsystem">Inbound Audio</span>
+            <div class="node-timing-row">
+              <span class="node-badge" id="badge-voice-in">PENDING</span>
+              <span class="node-duration" id="dur-voice-in">-</span>
+            </div>
+            <div class="node-snippet" id="snip-voice-in">Mic VAD idle</div>
+          </div>
+        </div>
+
+        <!-- Node 2: STT (Speech-to-Text) -->
+        <div class="node-card" id="node-stt" data-node="stt" style="left: 290px; top: 70px;">
+          <div class="node-header">
+            <div class="node-title-group">
+              <span class="node-icon">📝</span>
+              <span class="node-title">faster-whisper STT</span>
+            </div>
+            <span class="node-status-dot"></span>
+          </div>
+          <div class="node-body">
+            <span class="node-subsystem">Speech Engine</span>
+            <div class="node-timing-row">
+              <span class="node-badge" id="badge-stt">PENDING</span>
+              <span class="node-duration" id="dur-stt">-</span>
+            </div>
+            <div class="node-snippet" id="snip-stt">Awaiting speech audio</div>
+          </div>
+        </div>
+
+        <!-- Node 3: LangGraph Agent -->
+        <div class="node-card" id="node-agent" data-node="agent" style="left: 540px; top: 70px;">
+          <div class="node-header">
+            <div class="node-title-group">
+              <span class="node-icon">🧠</span>
+              <span class="node-title">LangGraph Agent</span>
+            </div>
+            <span class="node-status-dot"></span>
+          </div>
+          <div class="node-body">
+            <span class="node-subsystem">StateGraph</span>
+            <div class="node-timing-row">
+              <span class="node-badge" id="badge-agent">PENDING</span>
+              <span class="node-duration" id="dur-agent">-</span>
+            </div>
+            <div class="node-snippet" id="snip-agent">Thread checkpoint sync</div>
+          </div>
+        </div>
+
+        <!-- Node 4: Intent & Routing -->
+        <div class="node-card" id="node-routing" data-node="routing" style="left: 790px; top: 70px;">
+          <div class="node-header">
+            <div class="node-title-group">
+              <span class="node-icon">🔀</span>
+              <span class="node-title">Intent & Routing</span>
+            </div>
+            <span class="node-status-dot"></span>
+          </div>
+          <div class="node-body">
+            <span class="node-subsystem">Decision Router</span>
+            <div class="node-timing-row">
+              <span class="node-badge" id="badge-routing">PENDING</span>
+              <span class="node-duration" id="dur-routing">-</span>
+            </div>
+            <div class="node-snippet" id="snip-routing">Intent classification</div>
+          </div>
+        </div>
+
+        <!-- Node 5: Tools & RAG Execution -->
+        <div class="node-card" id="node-tools" data-node="tools" style="left: 1040px; top: 70px;">
+          <div class="node-header">
+            <div class="node-title-group">
+              <span class="node-icon">⚡</span>
+              <span class="node-title">Tools & RAG</span>
+            </div>
+            <span class="node-status-dot"></span>
+          </div>
+          <div class="node-body">
+            <span class="node-subsystem">Knowledge & Actions</span>
+            <div class="node-timing-row">
+              <span class="node-badge" id="badge-tools">PENDING</span>
+              <span class="node-duration" id="dur-tools">-</span>
+            </div>
+            <div class="node-snippet" id="snip-tools">Property search / Qdrant</div>
+          </div>
+        </div>
+
+        <!-- Node 6: Local LLM (LM Studio) -->
+        <div class="node-card" id="node-llm" data-node="llm" style="left: 1040px; top: 320px;">
+          <div class="node-header">
+            <div class="node-title-group">
+              <span class="node-icon">🤖</span>
+              <span class="node-title">Local LLM</span>
+            </div>
+            <span class="node-status-dot"></span>
+          </div>
+          <div class="node-body">
+            <span class="node-subsystem">LM Studio Inference</span>
+            <div class="node-timing-row">
+              <span class="node-badge" id="badge-llm">PENDING</span>
+              <span class="node-duration" id="dur-llm">-</span>
+            </div>
+            <div class="node-snippet" id="snip-llm">Grounded answer gen</div>
+          </div>
+        </div>
+
+        <!-- Node 7: Response Formatter -->
+        <div class="node-card" id="node-formatter" data-node="formatter" style="left: 790px; top: 320px;">
+          <div class="node-header">
+            <div class="node-title-group">
+              <span class="node-icon">✨</span>
+              <span class="node-title">Voice Formatter</span>
+            </div>
+            <span class="node-status-dot"></span>
+          </div>
+          <div class="node-body">
+            <span class="node-subsystem">Natural Language</span>
+            <div class="node-timing-row">
+              <span class="node-badge" id="badge-formatter">PENDING</span>
+              <span class="node-duration" id="dur-formatter">-</span>
+            </div>
+            <div class="node-snippet" id="snip-formatter">Strip EV-### IDs</div>
+          </div>
+        </div>
+
+        <!-- Node 8: Piper TTS Engine -->
+        <div class="node-card" id="node-tts" data-node="tts" style="left: 540px; top: 320px;">
+          <div class="node-header">
+            <div class="node-title-group">
+              <span class="node-icon">🗣️</span>
+              <span class="node-title">Piper TTS Engine</span>
+            </div>
+            <span class="node-status-dot"></span>
+          </div>
+          <div class="node-body">
+            <span class="node-subsystem">ONNX Audio Synthesis</span>
+            <div class="node-timing-row">
+              <span class="node-badge" id="badge-tts">PENDING</span>
+              <span class="node-duration" id="dur-tts">-</span>
+            </div>
+            <div class="node-snippet" id="snip-tts">Natural speech wave</div>
+          </div>
+        </div>
+
+        <!-- Node 9: Voice Output -->
+        <div class="node-card" id="node-voice-out" data-node="voice_output" style="left: 290px; top: 320px;">
+          <div class="node-header">
+            <div class="node-title-group">
+              <span class="node-icon">🔊</span>
+              <span class="node-title">Voice Output</span>
+            </div>
+            <span class="node-status-dot"></span>
+          </div>
+          <div class="node-body">
+            <span class="node-subsystem">Browser Audio Playback</span>
+            <div class="node-timing-row">
+              <span class="node-badge" id="badge-voice-out">PENDING</span>
+              <span class="node-duration" id="dur-voice-out">-</span>
+            </div>
+            <div class="node-snippet" id="snip-voice-out">Playback + barge-in</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Node Inspector Bottom Drawer -->
+      <div class="inspector-panel" id="inspectorPanel">
+        <div class="inspector-header">
+          <h3 id="inspectorTitle"><span>🔍</span> Node Execution Details</h3>
+          <button class="inspector-close-btn" id="inspectorCloseBtn">&times;</button>
+        </div>
+        <div class="inspector-body">
+          <div class="inspector-card">
+            <h4>Live Inputs & Parameters</h4>
+            <pre id="inspectorInput">Select a node to inspect payload.</pre>
+          </div>
+          <div class="inspector-card">
+            <h4>Execution Outputs & Results</h4>
+            <pre id="inspectorOutput">No execution records yet.</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 3. RIGHT: PERSISTENT CONVERSATION & CALLING PANEL -->
+  <aside class="conversation-panel">
+    <!-- Call Status Header Banner -->
+    <div class="conv-header">
+      <div class="conv-status-row">
+        <span class="conv-badge idle" id="convStateBadge">⚪ IDLE</span>
+        <span class="conv-status-desc" id="convStateDesc">Click Call to start conversation</span>
+        <button class="btn-interrupt" id="btnInterrupt" title="Interrupt assistant and speak">✋ Interrupt</button>
+      </div>
+      <div class="vu-wrap" id="vuMeterWrap">
+        <div class="vu-bar" id="vuMeterBar"></div>
+      </div>
+    </div>
+
+    <!-- Message Thread -->
+    <div class="conv-thread" id="chatThread">
+      <div class="welcome-card" id="welcomeCard">
+        <h3>Welcome to EstateVoice AI</h3>
+        <p>Continuous phone-call voice agent with live node visualization. Speak naturally, ask about Dubai properties, viewing appointments, or rental guidelines.</p>
+        <div class="quick-chips">
+          <button class="chip-btn" data-query="Find 2 bedroom apartments in Dubai Marina">2BR Dubai Marina</button>
+          <button class="chip-btn" data-query="What documents do I need to rent an apartment?">Rental Docs</button>
+          <button class="chip-btn" data-query="Can I book a viewing for tomorrow at 3 PM?">Book Viewing</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Controls -->
+    <div class="conv-footer">
+      <div class="call-controls-row">
+        <button class="main-call-btn" id="panelCallBtn">
+          <span>📞</span> Start Voice Call
+        </button>
+        <button class="icon-btn" id="btnMute" title="Mute / Unmute Microphone">🎤</button>
+        <button class="icon-btn" id="btnReset" title="Reset Session Thread">🔄</button>
+      </div>
+
+      <form class="text-form" id="textForm">
+        <input type="text" class="text-input" id="textInput" placeholder="Type a message (text fallback)..." autocomplete="off" />
+        <button type="submit" class="btn-send">Send</button>
+      </form>
+    </div>
+  </aside>
+
+  <!-- MODAL DRAWER: Knowledge Base, Monitoring, Settings -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modalTitle"><span>📚</span> Modal View</h3>
+        <button class="inspector-close-btn" id="modalCloseBtn">&times;</button>
+      </div>
+      <div class="modal-body" id="modalBody">
+        Content
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- SCRIPT -->
+  <script>
+    // -------------------------------------------------------------------------
+    // Application State & Telemetry Storage
+    // -------------------------------------------------------------------------
+    let conversationId = null;
+    let callActive = false;
+    let callState = "IDLE"; // IDLE, LISTENING, PROCESSING, SPEAKING
+    let isMuted = false;
+
+    // Node Execution State Store (real execution tracking)
+    const pipelineData = {
+      voice_input: { status: "pending", duration: 0, input: "Microphone stream", output: "Idle" },
+      stt: { status: "pending", duration: 0, input: "Audio buffer", output: "Idle" },
+      agent: { status: "pending", duration: 0, input: "User message + Context", output: "Idle" },
+      routing: { status: "pending", duration: 0, input: "Classified Intent", output: "Idle" },
+      tools: { status: "pending", duration: 0, input: "Tool arguments", output: "Idle" },
+      llm: { status: "pending", duration: 0, input: "Prompt + Grounding", output: "Idle" },
+      formatter: { status: "pending", duration: 0, input: "Raw text dump", output: "Idle" },
+      tts: { status: "pending", duration: 0, input: "Conversational text", output: "Idle" },
+      voice_output: { status: "pending", duration: 0, input: "WAV audio stream", output: "Idle" },
+    };
+
+    let selectedNodeId = null;
+
+    // Audio & VAD
+    let audioStream = null;
+    let audioContext = null;
+    let analyserNode = null;
+    let vadInterval = null;
+    let turnMediaRecorder = null;
+    let turnAudioChunks = [];
+    let currentAudio = null;
+
+    const VAD_INTERVAL_MS = 40;
+    const SILENCE_THRESHOLD_MS = 1300;
+    const MIN_SPEECH_DURATION_MS = 400;
+    let noiseFloor = 0.008;
+    let speechActive = false;
+    let speechStartTime = 0;
+    let lastSpeechTime = 0;
+    let bargeInConsecutiveCount = 0;
+
+    // SSE Event Source for real-time telemetry
+    let sseEventSource = null;
+
+    // DOM Elements
+    const sidebarCallBtn = document.getElementById("sidebarCallBtn");
+    const panelCallBtn = document.getElementById("panelCallBtn");
+    const convStateBadge = document.getElementById("convStateBadge");
+    const convStateDesc = document.getElementById("convStateDesc");
+    const vuMeterWrap = document.getElementById("vuMeterWrap");
+    const vuMeterBar = document.getElementById("vuMeterBar");
+    const btnInterrupt = document.getElementById("btnInterrupt");
+    const btnMute = document.getElementById("btnMute");
+    const btnReset = document.getElementById("btnReset");
+    const chatThread = document.getElementById("chatThread");
+    const welcomeCard = document.getElementById("welcomeCard");
+    const textForm = document.getElementById("textForm");
+    const textInput = document.getElementById("textInput");
+    const toast = document.getElementById("toast");
+
+    // Canvas & Viewport Elements
+    const viewport = document.getElementById("viewport");
+    const canvasPlane = document.getElementById("canvasPlane");
+    const edgesLayer = document.getElementById("edgesLayer");
+    const canvasStatusPill = document.getElementById("canvasStatusPill");
+    const btnZoomIn = document.getElementById("btnZoomIn");
+    const btnZoomOut = document.getElementById("btnZoomOut");
+    const btnFit = document.getElementById("btnFit");
+    const btnResetZoom = document.getElementById("btnResetZoom");
+
+    // Inspector Elements
+    const inspectorPanel = document.getElementById("inspectorPanel");
+    const inspectorCloseBtn = document.getElementById("inspectorCloseBtn");
+    const inspectorTitle = document.getElementById("inspectorTitle");
+    const inspectorInput = document.getElementById("inspectorInput");
+    const inspectorOutput = document.getElementById("inspectorOutput");
+
+    // Modals
+    const modalOverlay = document.getElementById("modalOverlay");
+    const modalCloseBtn = document.getElementById("modalCloseBtn");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalBody = document.getElementById("modalBody");
+
+    // -------------------------------------------------------------------------
+    // Canvas Pan & Zoom Engine
+    // -------------------------------------------------------------------------
+    let scale = 1.0;
+    let panX = 40;
+    let panY = 20;
+    let isPanning = false;
+    let startX = 0;
+    let startY = 0;
+
+    function applyTransform() {
+      canvasPlane.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+    }
+
+    viewport.addEventListener("mousedown", (e) => {
+      if (e.target.closest(".node-card") || e.target.closest(".inspector-panel")) return;
+      isPanning = true;
+      viewport.classList.add("grabbing");
+      startX = e.clientX - panX;
+      startY = e.clientY - panY;
+    });
+
+    window.addEventListener("mousemove", (e) => {
+      if (!isPanning) return;
+      panX = e.clientX - startX;
+      panY = e.clientY - startY;
+      applyTransform();
+    });
+
+    window.addEventListener("mouseup", () => {
+      isPanning = false;
+      viewport.classList.remove("grabbing");
+    });
+
+    viewport.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      const zoomFactor = e.deltaY < 0 ? 1.08 : 0.92;
+      const newScale = Math.min(Math.max(0.4, scale * zoomFactor), 2.2);
+      
+      const rect = viewport.getBoundingClientRect();
+      const mouseX = e.clientX - rect.left;
+      const mouseY = e.clientY - rect.top;
+
+      panX = mouseX - (mouseX - panX) * (newScale / scale);
+      panY = mouseY - (mouseY - panY) * (newScale / scale);
+      scale = newScale;
+      applyTransform();
+    }, { passive: false });
+
+    btnZoomIn.addEventListener("click", () => {
+      scale = Math.min(scale * 1.2, 2.2);
+      applyTransform();
+    });
+
+    btnZoomOut.addEventListener("click", () => {
+      scale = Math.max(scale * 0.8, 0.4);
+      applyTransform();
+    });
+
+    btnResetZoom.addEventListener("click", () => {
+      scale = 1.0;
+      panX = 40;
+      panY = 20;
+      applyTransform();
+    });
+
+    btnFit.addEventListener("click", () => {
+      const vRect = viewport.getBoundingClientRect();
+      // Bounding box for 9 nodes is roughly 1280x480
+      const fitScale = Math.min(vRect.width / 1340, vRect.height / 520, 1.0);
+      scale = Math.max(0.45, fitScale);
+      panX = 20;
+      panY = Math.max(10, (vRect.height - 440 * scale) / 2);
+      applyTransform();
+    });
+
+    // -------------------------------------------------------------------------
+    // Connective SVG Edges (Orthogonal & Bezier n8n style)
+    // -------------------------------------------------------------------------
+    const pipelineEdges = [
+      { from: "node-voice-in", to: "node-stt", id: "edge-1" },
+      { from: "node-stt", to: "node-agent", id: "edge-2" },
+      { from: "node-agent", to: "node-routing", id: "edge-3" },
+      { from: "node-routing", to: "node-tools", id: "edge-4" },
+      { from: "node-tools", to: "node-llm", id: "edge-5", vertical: true },
+      { from: "node-llm", to: "node-formatter", id: "edge-6" },
+      { from: "node-formatter", to: "node-tts", id: "edge-7" },
+      { from: "node-tts", to: "node-voice-out", id: "edge-8" },
+    ];
+
+    function drawEdges() {
+      // Clear previous paths except defs
+      const defs = edgesLayer.querySelector("defs");
+      edgesLayer.innerHTML = "";
+      if (defs) edgesLayer.appendChild(defs);
+
+      pipelineEdges.forEach(edge => {
+        const fromEl = document.getElementById(edge.from);
+        const toEl = document.getElementById(edge.to);
+        if (!fromEl || !toEl) return;
+
+        const x1 = fromEl.offsetLeft + (edge.vertical ? fromEl.offsetWidth / 2 : fromEl.offsetWidth);
+        const y1 = fromEl.offsetTop + fromEl.offsetHeight / 2;
+
+        const x2 = toEl.offsetLeft + (edge.vertical ? toEl.offsetWidth / 2 : (x1 > toEl.offsetLeft ? toEl.offsetWidth : 0));
+        const y2 = toEl.offsetTop + (edge.vertical ? 0 : toEl.offsetHeight / 2);
+
+        let d = "";
+        if (edge.vertical) {
+          // Vertical connector down from Node 5 to Node 6
+          d = `M ${x1} ${y1 + fromEl.offsetHeight / 2} C ${x1} ${y1 + 100}, ${x2} ${y2 - 100}, ${x2} ${y2}`;
+        } else if (x1 < x2) {
+          // Flow right (Row 1)
+          const midX = (x1 + x2) / 2;
+          d = `M ${x1} ${y1} C ${midX} ${y1}, ${midX} ${y2}, ${x2} ${y2}`;
+        } else {
+          // Flow left (Row 2)
+          const midX = (x1 + x2) / 2;
+          d = `M ${fromEl.offsetLeft} ${y1} C ${midX} ${y1}, ${midX} ${y2}, ${toEl.offsetLeft + toEl.offsetWidth} ${y2}`;
+        }
+
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", d);
+        path.setAttribute("class", "edge-line");
+        path.setAttribute("id", edge.id);
+        path.setAttribute("marker-end", "url(#arrow)");
+        edgesLayer.appendChild(path);
+      });
+    }
+
+    window.addEventListener("load", () => {
+      drawEdges();
+      btnFit.click();
+    });
+
+    // -------------------------------------------------------------------------
+    // Node State Machine & Visualization Updaters
+    // -------------------------------------------------------------------------
+    function updateNode(nodeKey, status, durationMs = 0, inputSummary = "", outputSummary = "") {
+      const card = document.querySelector(`[data-node="${nodeKey}"]`);
+      if (!card) return;
+
+      // Update state record
+      const rec = pipelineData[nodeKey];
+      rec.status = status;
+      if (durationMs) rec.duration = durationMs;
+      if (inputSummary) rec.input = inputSummary;
+      if (outputSummary) rec.output = outputSummary;
+
+      // Card Classes
+      card.classList.remove("state-running", "state-completed", "state-error");
+      if (status === "running") card.classList.add("state-running");
+      else if (status === "completed") card.classList.add("state-completed");
+      else if (status === "error") card.classList.add("state-error");
+
+      // Badge & Duration
+      const badge = card.querySelector(".node-badge");
+      const dur = card.querySelector(".node-duration");
+      const snip = card.querySelector(".node-snippet");
+
+      badge.innerText = status.toUpperCase();
+      if (durationMs > 0) {
+        dur.innerText = `${Math.round(durationMs)}ms`;
+      }
+      if (outputSummary) {
+        snip.innerText = outputSummary.length > 28 ? outputSummary.substring(0, 28) + "..." : outputSummary;
+      }
+
+      // Update Edge highlights
+      highlightActiveEdges();
+
+      // If currently inspected, refresh inspector
+      if (selectedNodeId === nodeKey) {
+        populateInspector(nodeKey);
+      }
+    }
+
+    function resetPipelineNodes() {
+      Object.keys(pipelineData).forEach(k => {
+        updateNode(k, "pending", 0, "Idle", "Awaiting execution");
+      });
+      document.querySelectorAll(".edge-line").forEach(el => {
+        el.className.baseVal = "edge-line";
+        el.setAttribute("marker-end", "url(#arrow)");
+      });
+      canvasStatusPill.className = "canvas-state-pill";
+      canvasStatusPill.innerText = "IDLE";
+    }
+
+    function highlightActiveEdges() {
+      pipelineEdges.forEach(e => {
+        const edgeEl = document.getElementById(e.id);
+        if (!edgeEl) return;
+        const fromCard = document.getElementById(e.from);
+        const toCard = document.getElementById(e.to);
+        const fromRunning = fromCard.classList.contains("state-running");
+        const toRunning = toCard.classList.contains("state-running");
+        const fromDone = fromCard.classList.contains("state-completed");
+
+        if (fromRunning || toRunning) {
+          edgeEl.className.baseVal = "edge-line active";
+          edgeEl.setAttribute("marker-end", "url(#arrow-active)");
+        } else if (fromDone && toCard.classList.contains("state-completed")) {
+          edgeEl.className.baseVal = "edge-line";
+          edgeEl.setAttribute("marker-end", "url(#arrow)");
+        }
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // Node Inspector Drawer
+    // -------------------------------------------------------------------------
+    document.querySelectorAll(".node-card").forEach(card => {
+      card.addEventListener("click", () => {
+        document.querySelectorAll(".node-card").forEach(c => c.classList.remove("selected"));
+        card.classList.add("selected");
+        const nodeKey = card.getAttribute("data-node");
+        selectedNodeId = nodeKey;
+        populateInspector(nodeKey);
+        inspectorPanel.classList.add("open");
+      });
+    });
+
+    inspectorCloseBtn.addEventListener("click", () => {
+      inspectorPanel.classList.remove("open");
+      if (selectedNodeId) {
+        document.querySelector(`[data-node="${selectedNodeId}"]`)?.classList.remove("selected");
+        selectedNodeId = null;
+      }
+    });
+
+    function populateInspector(nodeKey) {
+      const card = document.querySelector(`[data-node="${nodeKey}"]`);
+      const title = card?.querySelector(".node-title")?.innerText || nodeKey;
+      const rec = pipelineData[nodeKey];
+
+      inspectorTitle.innerHTML = `<span>🔍</span> ${title} — Execution Inspector [${rec.status.toUpperCase()}]`;
+      inspectorInput.innerText = typeof rec.input === "object" ? JSON.stringify(rec.input, null, 2) : String(rec.input);
+      inspectorOutput.innerText = typeof rec.output === "object" ? JSON.stringify(rec.output, null, 2) : String(rec.output);
+    }
+
+    // -------------------------------------------------------------------------
+    // Real-Time Event Stream Listener (SSE)
+    // -------------------------------------------------------------------------
+    function initEventStream() {
+      if (sseEventSource) return;
+      try {
+        sseEventSource = new EventSource("/monitoring/events/stream");
+        sseEventSource.onmessage = (e) => {
+          try {
+            const ev = JSON.parse(e.data);
+            handleBackendTelemetryEvent(ev);
+          } catch (err) {}
+        };
+        sseEventSource.onerror = () => {
+          // Stream gracefully closed or reconnecting; fallback seamlessly active
+        };
+      } catch (err) {
+        console.warn("SSE stream not supported or blocked, fallback active:", err);
+      }
+    }
+
+    function handleBackendTelemetryEvent(ev) {
+      const cat = ev.category;
+      const etype = ev.event_type;
+      const dur = ev.duration_ms || 0;
+      const st = ev.status === "success" ? "completed" : "error";
+      const p = ev.payload || {};
+
+      if (cat === "voice") {
+        if (etype === "stt_transcription") {
+          updateNode("stt", st, dur, "Raw audio recording", "Transcript transcribed");
+        } else if (etype === "tts_synthesis") {
+          updateNode("tts", st, dur, "Spoken text", `Synthesized ${p.duration_sec || ""}s audio`);
+        } else if (etype === "voice_turn") {
+          updateNode("voice_output", st, dur, "WAV audio playback", "Playback completed");
+        }
+      } else if (cat === "llm") {
+        updateNode("llm", st, dur, `Prompt model: ${p.model || "local"}`, "Answer generated");
+      } else if (cat === "rag") {
+        updateNode("tools", st, dur, `Top_k: ${p.top_k || 3}`, `Retrieved ${p.chunks_retrieved || 0} chunks`);
+      } else if (cat === "agent") {
+        updateNode("agent", st, dur, "Conversation context", `State updated`);
+      }
+    }
+
+    initEventStream();
+
+    // -------------------------------------------------------------------------
+    // Conversation State Machine Transitions
+    // -------------------------------------------------------------------------
+    function transitionState(newState, detail = "") {
+      callState = newState;
+      convStateBadge.className = `conv-badge ${newState.toLowerCase()}`;
+
+      switch (newState) {
+        case "IDLE":
+          convStateBadge.innerText = "⚪ Idle";
+          convStateDesc.innerText = detail || "Click 'Start Voice Call' to begin";
+          vuMeterWrap.style.display = "none";
+          btnInterrupt.style.display = "none";
+          sidebarCallBtn.className = "sidebar-call-btn";
+          panelCallBtn.className = "main-call-btn";
+          panelCallBtn.innerHTML = "<span>📞</span> Start Voice Call";
+          canvasStatusPill.className = "canvas-state-pill";
+          canvasStatusPill.innerText = "IDLE";
+          break;
+
+        case "LISTENING":
+          convStateBadge.innerText = "🟢 Listening";
+          convStateDesc.innerText = detail || "Speak naturally... (auto detects silence)";
+          vuMeterWrap.style.display = "block";
+          btnInterrupt.style.display = "none";
+          sidebarCallBtn.className = "sidebar-call-btn in-call";
+          panelCallBtn.className = "main-call-btn in-call";
+          panelCallBtn.innerHTML = "<span>🔴</span> End Voice Call";
+          canvasStatusPill.className = "canvas-state-pill running";
+          canvasStatusPill.innerText = "LISTENING";
+          updateNode("voice_input", "running", 0, "Listening to microphone...", "Acoustic signal active");
+          startRecordingTurn();
+          break;
+
+        case "PROCESSING":
+          convStateBadge.innerText = "⏳ Thinking";
+          convStateDesc.innerText = detail || "Processing speech & executing agent...";
+          vuMeterWrap.style.display = "none";
+          btnInterrupt.style.display = "none";
+          canvasStatusPill.className = "canvas-state-pill running";
+          canvasStatusPill.innerText = "PROCESSING";
+          updateNode("voice_input", "completed", 0, "Mic turn captured", "Turn buffer sent");
+          updateNode("stt", "running", 0, "faster-whisper transcribing...", "Running int8 STT");
+          break;
+
+        case "SPEAKING":
+          convStateBadge.innerText = "🔊 Speaking";
+          convStateDesc.innerText = detail || "Assistant speaking... (speak to interrupt)";
+          vuMeterWrap.style.display = "block";
+          btnInterrupt.style.display = "inline-block";
+          canvasStatusPill.className = "canvas-state-pill completed";
+          canvasStatusPill.innerText = "SPEAKING";
+          updateNode("voice_output", "running", 0, "Playing synthesized audio", "Acoustic output active");
+          break;
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // Start / End Call Management
+    // -------------------------------------------------------------------------
+    sidebarCallBtn.addEventListener("click", toggleCall);
+    panelCallBtn.addEventListener("click", toggleCall);
+
+    function toggleCall() {
+      if (callActive) {
+        endCall("Call finished.");
+      } else {
+        startCall();
+      }
+    }
+
+    async function startCall() {
+      try {
+        resetPipelineNodes();
+        audioStream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+        });
+
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        const source = audioContext.createMediaStreamSource(audioStream);
+        analyserNode = audioContext.createAnalyser();
+        analyserNode.fftSize = 512;
+        source.connect(analyserNode);
+
+        callActive = true;
+        transitionState("PROCESSING", "Connecting to agent pipeline...");
+        startVADLoop();
+        await triggerOpeningGreeting();
+
+      } catch (err) {
+        console.error("Microphone error:", err);
+        showToast("Microphone access was denied or is unavailable.");
+        transitionState("IDLE", "Mic access denied");
+      }
+    }
+
+    function endCall(reason = "Call ended.") {
+      callActive = false;
+      if (currentAudio) {
+        currentAudio.pause();
+        currentAudio = null;
+      }
+      if (turnMediaRecorder && turnMediaRecorder.state === "recording") {
+        try { turnMediaRecorder.stop(); } catch(e) {}
+      }
+      if (vadInterval) {
+        clearInterval(vadInterval);
+        vadInterval = null;
+      }
+      if (audioStream) {
+        audioStream.getTracks().forEach(track => track.stop());
+        audioStream = null;
+      }
+      if (audioContext && audioContext.state !== "closed") {
+        try { audioContext.close(); } catch(e) {}
+        audioContext = null;
+      }
+
+      transitionState("IDLE", reason);
+      updateNode("voice_input", "pending", 0, "Idle", "Call disconnected");
+      showToast(reason);
+    }
+
+    // Mute / Unmute
+    btnMute.addEventListener("click", () => {
+      if (!audioStream) return;
+      isMuted = !isMuted;
+      audioStream.getAudioTracks().forEach(t => t.enabled = !isMuted);
+      btnMute.classList.toggle("muted", isMuted);
+      btnMute.innerText = isMuted ? "🔇" : "🎤";
+      showToast(isMuted ? "Microphone muted" : "Microphone unmuted");
+    });
+
+    // Reset Conversation Thread
+    btnReset.addEventListener("click", () => {
+      conversationId = null;
+      chatThread.innerHTML = "";
+      chatThread.appendChild(welcomeCard);
+      resetPipelineNodes();
+      showToast("Conversation thread reset.");
+      if (callActive) {
+        transitionState("LISTENING", "New thread ready. Speak freely.");
+      }
+    });
+
+    // Manual Barge-In Interrupt
+    btnInterrupt.addEventListener("click", () => {
+      if (callState === "SPEAKING") bargeIn();
+    });
+
+    function bargeIn() {
+      if (currentAudio) {
+        currentAudio.pause();
+        currentAudio = null;
+      }
+      updateNode("voice_output", "completed", 0, "Interrupted by user speech", "Playback stopped early");
+      transitionState("LISTENING", "Interrupted. Listening to you now...");
+    }
+
+    // -------------------------------------------------------------------------
+    // Client-Side Voice Activity Detection (VAD)
+    // -------------------------------------------------------------------------
+    function startVADLoop() {
+      const dataArray = new Uint8Array(analyserNode.frequencyBinCount);
+
+      vadInterval = setInterval(() => {
+        if (!analyserNode || !callActive || isMuted) return;
+
+        analyserNode.getByteTimeDomainData(dataArray);
+
+        let sumSquares = 0;
+        for (let i = 0; i < dataArray.length; i++) {
+          const norm = (dataArray[i] - 128) / 128;
+          sumSquares += norm * norm;
+        }
+        const rms = Math.sqrt(sumSquares / dataArray.length);
+
+        if (rms < noiseFloor * 1.5) {
+          noiseFloor = noiseFloor * 0.98 + rms * 0.02;
+        }
+
+        const speechThreshold = Math.max(0.016, noiseFloor * 2.6);
+        const isSpeakingNow = rms > speechThreshold;
+
+        // VU meter visualizer
+        const meterPercent = Math.min(100, Math.round((rms / 0.15) * 100));
+        vuMeterBar.style.width = `${meterPercent}%`;
+
+        const now = Date.now();
+
+        if (callState === "LISTENING") {
+          if (isSpeakingNow) {
+            if (!speechActive) {
+              speechActive = true;
+              speechStartTime = now;
+            }
+            lastSpeechTime = now;
+          } else if (speechActive) {
+            const silenceDuration = now - lastSpeechTime;
+            const speechDuration = lastSpeechTime - speechStartTime;
+
+            if (silenceDuration >= SILENCE_THRESHOLD_MS) {
+              speechActive = false;
+              if (speechDuration >= MIN_SPEECH_DURATION_MS) {
+                finishTurnAndSubmit();
+              } else {
+                restartTurnCapture();
+              }
+            }
+          }
+        } else if (callState === "SPEAKING") {
+          if (rms > speechThreshold * 1.6) {
+            bargeInConsecutiveCount++;
+            if (bargeInConsecutiveCount >= 5) {
+              bargeInConsecutiveCount = 0;
+              bargeIn();
+            }
+          } else {
+            bargeInConsecutiveCount = Math.max(0, bargeInConsecutiveCount - 1);
+          }
+        }
+      }, VAD_INTERVAL_MS);
+    }
+
+    function startRecordingTurn() {
+      if (!audioStream || !callActive) return;
+
+      turnAudioChunks = [];
+      speechActive = false;
+      speechStartTime = 0;
+      lastSpeechTime = 0;
+
+      const mimeType = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
+        ? "audio/webm;codecs=opus"
+        : "audio/webm";
+
+      try {
+        if (turnMediaRecorder && turnMediaRecorder.state === "recording") {
+          turnMediaRecorder.stop();
+        }
+        turnMediaRecorder = new MediaRecorder(audioStream, { mimeType });
+        turnMediaRecorder.ondataavailable = e => {
+          if (e.data.size > 0) turnAudioChunks.push(e.data);
+        };
+        turnMediaRecorder.start(100);
+      } catch (err) {
+        console.error("MediaRecorder start error:", err);
+      }
+    }
+
+    function restartTurnCapture() {
+      turnAudioChunks = [];
+      speechActive = false;
+      speechStartTime = 0;
+      lastSpeechTime = 0;
+    }
+
+    function finishTurnAndSubmit() {
+      if (!turnMediaRecorder || turnMediaRecorder.state !== "recording") return;
+
+      transitionState("PROCESSING", "Analyzing speech & reasoning...");
+
+      turnMediaRecorder.onstop = async () => {
+        const mimeType = turnMediaRecorder.mimeType || "audio/webm";
+        const audioBlob = new Blob(turnAudioChunks, { type: mimeType });
+        await submitAudio(audioBlob);
+      };
+
+      try {
+        turnMediaRecorder.stop();
+      } catch (err) {
+        console.warn("Turn MediaRecorder stop warning:", err);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // Backend Dispatch & Synchronized Node Execution Tracking
+    // -------------------------------------------------------------------------
+    async function triggerOpeningGreeting() {
+      try {
+        updateNode("agent", "running", 0, "Greeting intent", "Invoking LangGraph StateGraph");
+        const res = await fetch("/voice/conversation/text", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            conversation_id: conversationId,
+            text: "hello",
+            synthesize: true,
+          }),
+        });
+
+        if (!res.ok) throw new Error("Failed to initialize conversation.");
+        const data = await res.json();
+        handleConversationResponse(data, false);
+      } catch (err) {
+        console.warn("Greeting initialization fallback:", err);
+        transitionState("LISTENING", "Connected. How can I assist you today?");
+      }
+    }
+
+    async function submitAudio(blob) {
+      updateNode("voice_input", "completed", 0, "Speech recording captured", `${blob.size} bytes`);
+      updateNode("stt", "running", 0, "Transcribing with faster-whisper...", "Running model tiny.en");
+
+      const formData = new FormData();
+      formData.append("file", blob, "user_turn.webm");
+      if (conversationId) formData.append("conversation_id", conversationId);
+      formData.append("synthesize", "true");
+
+      try {
+        const res = await fetch("/voice/conversation", {
+          method: "POST",
+          body: formData,
+        });
+
+        if (!res.ok) {
+          const err = await res.json();
+          throw new Error(err.detail || "Voice turn failed.");
+        }
+
+        const data = await res.json();
+        handleConversationResponse(data);
+      } catch (err) {
+        console.error("Voice turn error:", err);
+        updateNode("stt", "error", 0, "Speech buffer", err.message || "Failed");
+        showToast(err.message || "Error processing voice request");
+        if (callActive) transitionState("LISTENING", "Error processing audio. Please speak again.");
+      }
+    }
+
+    async function submitText(text) {
+      appendMessage("user", text);
+      transitionState("PROCESSING", "Executing agent pipeline...");
+
+      updateNode("voice_input", "completed", 0, "Text input used (fallback)", text);
+      updateNode("stt", "completed", 0, "Text bypassed STT", text);
+      updateNode("agent", "running", 0, text, "Running StateGraph nodes");
+
+      try {
+        const res = await fetch("/voice/conversation/text", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            conversation_id: conversationId,
+            text: text,
+            synthesize: true,
+          }),
+        });
+
+        if (!res.ok) {
+          const err = await res.json();
+          throw new Error(err.detail || "Agent turn failed.");
+        }
+
+        const data = await res.json();
+        handleConversationResponse(data, false);
+      } catch (err) {
+        console.error("Text fallback error:", err);
+        updateNode("agent", "error", 0, text, err.message || "Execution error");
+        showToast(err.message || "Error communicating with agent");
+        if (callActive) transitionState("LISTENING");
+        else transitionState("IDLE");
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // Response Processing & Pipeline Stage Reflection
+    // -------------------------------------------------------------------------
+    function handleConversationResponse(data, renderUserTranscript = true) {
+      conversationId = data.conversation_id;
+
+      if (renderUserTranscript && data.transcript) {
+        appendMessage("user", data.transcript);
+      }
+
+      // 1. Update pipeline nodes with real timing metadata from backend
+      const meta = data.processing_metadata || {};
+      const sttMs = (meta.stt_seconds || 0) * 1000;
+      const agentMs = (meta.agent_seconds || 0) * 1000;
+      const ttsMs = (meta.tts_seconds || 0) * 1000;
+      const toolsUsed = data.tools_used || [];
+
+      updateNode("stt", "completed", sttMs, "Audio waveform", data.transcript || "Transcribed");
+      updateNode("agent", "completed", agentMs, data.transcript || "Turn input", `Intent: ${data.intent || "general"}`);
+      updateNode("routing", "completed", 1.0, data.intent, `Routed: [${toolsUsed.join(", ") || "direct"}]`);
+
+      if (toolsUsed.length > 0 || (data.retrieved_properties && data.retrieved_properties.length > 0)) {
+        const count = data.retrieved_properties ? data.retrieved_properties.length : 0;
+        updateNode("tools", "completed", 12.0, toolsUsed.join(", "), `Retrieved ${count} properties/docs`);
+      } else {
+        updateNode("tools", "completed", 0.5, "Direct knowledge", "No external tools needed");
+      }
+
+      updateNode("llm", "completed", Math.max(10, agentMs - 15), "RAG context + system prompt", "Answer generated");
+      updateNode("formatter", "completed", 1.5, data.agent_response || "", data.spoken_response || "Sanitized (No EV-###)");
+      updateNode("tts", "completed", ttsMs, data.spoken_response || "", `Synthesized WAV (${data.duration_seconds || 0}s)`);
+
+      // 2. Render Assistant Message in Right Panel
+      appendMessage("assistant", data.agent_response, {
+        intent: data.intent,
+        audioBase64: data.audio_base64,
+        properties: data.retrieved_properties,
+        timings: meta,
+      });
+
+      // 3. Play Spoken Audio
+      const isCallEnded = data.call_ended || meta.call_ended;
+      if (data.audio_base64) {
+        playAudio(data.audio_base64, isCallEnded);
+      } else {
+        if (isCallEnded) endCall("Call completed. Thank you!");
+        else if (callActive) transitionState("LISTENING");
+        else transitionState("IDLE");
+      }
+    }
+
+    function playAudio(base64Wav, isFinalTurn = false) {
+      if (!base64Wav) return;
+
+      if (currentAudio) {
+        currentAudio.pause();
+        currentAudio = null;
+      }
+
+      currentAudio = new Audio("data:audio/wav;base64," + base64Wav);
+      transitionState("SPEAKING");
+      updateNode("voice_output", "running", 0, "Streaming WAV audio", "Playing to user");
+
+      currentAudio.onended = () => {
+        updateNode("voice_output", "completed", 0, "Playback finished", "Ready for next turn");
+        if (isFinalTurn) {
+          endCall("Call finished.");
+        } else if (callActive) {
+          transitionState("LISTENING");
+        } else {
+          transitionState("IDLE");
+        }
+      };
+
+      currentAudio.onerror = (e) => {
+        console.warn("Audio playback error:", e);
+        updateNode("voice_output", "error", 0, "Audio playback error", "Failed");
+        if (callActive) transitionState("LISTENING");
+      };
+
+      currentAudio.play().catch(err => {
+        console.warn("Audio auto-play prevented:", err);
+        if (callActive) transitionState("LISTENING");
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // Chat Message Rendering
+    // -------------------------------------------------------------------------
+    function appendMessage(role, text, extras = {}) {
+      const bubble = document.createElement("div");
+      bubble.className = `bubble ${role}`;
+
+      const textEl = document.createElement("div");
+      textEl.innerText = text;
+      bubble.appendChild(textEl);
+
+      // Render property cards if available
+      if (extras.properties && extras.properties.length > 0) {
+        const list = document.createElement("div");
+        list.className = "prop-card-list";
+        extras.properties.forEach(p => {
+          const card = document.createElement("div");
+          card.className = "prop-card";
+          card.innerHTML = `
+            <div class="prop-card-title">${p.title || p.location || "Featured Property"}</div>
+            <div>${p.property_type || "Apartment"} • ${p.bedrooms || 2} BR • ${p.location || ""}</div>
+            <div class="prop-card-price">AED ${(p.price || 0).toLocaleString()} ${p.transaction_type === 'rent' ? '/yr' : ''}</div>
+          `;
+          list.appendChild(card);
+        });
+        bubble.appendChild(list);
+      }
+
+      // Metadata line
+      const meta = document.createElement("div");
+      meta.className = "bubble-meta";
+      const timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      meta.innerHTML = `<span>${timeStr}</span>`;
+
+      if (extras.timings && extras.timings.total_turn_seconds) {
+        meta.innerHTML += ` • <span>${extras.timings.total_turn_seconds}s</span>`;
+      }
+      bubble.appendChild(meta);
+
+      chatThread.appendChild(bubble);
+      chatThread.scrollTop = chatThread.scrollHeight;
+    }
+
+    // Text Form Submission
+    textForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = textInput.value.trim();
+      if (!val) return;
+      textInput.value = "";
+      submitText(val);
+    });
+
+    // Quick Chips
+    document.querySelectorAll(".chip-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const q = btn.getAttribute("data-query");
+        if (q) submitText(q);
+      });
+    });
+
+    // -------------------------------------------------------------------------
+    // Sidebar Modals (Knowledge, Monitoring, Settings)
+    // -------------------------------------------------------------------------
+    const navWorkflow = document.getElementById("navWorkflow");
+    const navKnowledge = document.getElementById("navKnowledge");
+    const navMonitoring = document.getElementById("navMonitoring");
+    const navSettings = document.getElementById("navSettings");
+
+    function openModal(title, contentHtml) {
+      modalTitle.innerHTML = title;
+      modalBody.innerHTML = contentHtml;
+      modalOverlay.classList.add("open");
+    }
+
+    modalCloseBtn.addEventListener("click", () => modalOverlay.classList.remove("open"));
+    modalOverlay.addEventListener("click", (e) => {
+      if (e.target === modalOverlay) modalOverlay.classList.remove("open");
+    });
+
+    navWorkflow.addEventListener("click", () => {
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      navWorkflow.classList.add("active");
+      btnFit.click();
+    });
+
+    navKnowledge.addEventListener("click", async () => {
+      openModal("<span>📚</span> EstateVoice Knowledge & RAG Index", "<p>Loading knowledge catalog...</p>");
+      try {
+        const res = await fetch("/properties?limit=5");
+        const data = await res.json();
+        let html = `
+          <div class="inspector-card">
+            <h4>Vector Database & Document Provenance</h4>
+            <p><strong>Vector Engine:</strong> Local Qdrant (Persistent in <code>data/qdrant</code>)</p>
+            <p><strong>Embeddings:</strong> SentenceTransformers (all-MiniLM-L6-v2, 384-dim)</p>
+            <p><strong>Document Categories:</strong> properties, company_profile, buying_process, rental_process, faqs</p>
+          </div>
+          <div class="inspector-card">
+            <h4>Sample Indexed Properties (${data.total || 0} total)</h4>
+            <div style="display:flex; flex-direction:column; gap:6px; margin-top:6px;">
+        `;
+        (data.properties || []).forEach(p => {
+          html += `<div style="padding:4px 6px; background:#f5f0e6; border-radius:4px; font-size:0.75rem;">
+            <strong>${p.title}</strong> — ${p.location} (AED ${p.price.toLocaleString()})
+          </div>`;
+        });
+        html += `</div></div>`;
+        modalBody.innerHTML = html;
+      } catch (err) {
+        modalBody.innerHTML = `<p style="color:var(--accent-terracotta);">Error loading knowledge base: ${err.message}</p>`;
+      }
+    });
+
+    navMonitoring.addEventListener("click", async () => {
+      openModal("<span>📈</span> System Telemetry & Database Health", "<p>Loading monitoring diagnostics...</p>");
+      try {
+        const ov = await fetch("/monitoring/overview").then(r => r.json());
+        let html = `
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="inspector-card">
+              <h4>System Integrity</h4>
+              <p><strong>Status:</strong> <span style="color:var(--accent-forest); font-weight:700;">${ov.status.toUpperCase()}</span></p>
+              <p><strong>Databases:</strong> ${ov.database_integrity}</p>
+              <p><strong>Active Alerts:</strong> ${ov.active_alerts_count}</p>
+            </div>
+            <div class="inspector-card">
+              <h4>Recorded Telemetry</h4>
+              <p><strong>Events in SQLite:</strong> ${ov.quick_stats.total_events_recorded}</p>
+              <p><strong>LLM Latency:</strong> ${ov.quick_stats.llm_median_latency_ms}ms</p>
+              <p><strong>Voice Turn Latency:</strong> ${ov.quick_stats.voice_turns_median_latency_ms}ms</p>
+            </div>
+          </div>
+          <div class="inspector-card" style="margin-top:10px;">
+            <h4>Full Monitoring Dashboard</h4>
+            <p>Open the comprehensive standalone metrics and evaluation analytics dashboard:</p>
+            <a href="/monitoring/dashboard" target="_blank" style="display:inline-block; margin-top:6px; padding:6px 14px; background:var(--accent-forest); color:#ffffff; border-radius:6px; text-decoration:none; font-weight:600; font-size:0.8rem;">Open Full Dashboard ↗</a>
+          </div>
+        `;
+        modalBody.innerHTML = html;
+      } catch (err) {
+        modalBody.innerHTML = `<p style="color:var(--accent-terracotta);">Error loading monitoring: ${err.message}</p>`;
+      }
+    });
+
+    navSettings.addEventListener("click", () => {
+      const html = `
+        <div class="inspector-card">
+          <h4>Voice Activity Detection (VAD) Tuning</h4>
+          <p><strong>Silence Threshold:</strong> ${SILENCE_THRESHOLD_MS}ms (triggers speech end)</p>
+          <p><strong>Minimum Speech Duration:</strong> ${MIN_SPEECH_DURATION_MS}ms (filters mouth clicks)</p>
+          <p><strong>Dynamic Noise Floor:</strong> Adaptive RMS energy tracking</p>
+        </div>
+        <div class="inspector-card">
+          <h4>Local AI Model Runtime</h4>
+          <p><strong>Speech-to-Text:</strong> faster-whisper (<code>tiny.en</code> int8 CPU)</p>
+          <p><strong>Text-to-Speech:</strong> Piper ONNX (<code>en_US-lessac-low</code>)</p>
+          <p><strong>Local LLM:</strong> LM Studio (OpenAI-compatible HTTP on <code>127.0.0.1:1234</code>)</p>
+        </div>
+      `;
+      openModal("<span>⚙️</span> Voice & Model Settings", html);
+    });
+
+    function showToast(msg) {
+      toast.innerText = msg;
+      toast.style.display = "block";
+      setTimeout(() => { toast.style.display = "none"; }, 3500);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,129 @@
+{
+  "benchmark": "Phase 10 Voice Agent Evaluation",
+  "timestamp": "2026-11-20T12:42:26.154035+00:00",
+  "total_scenarios": 15,
+  "passed_scenarios": 15,
+  "pass_rate_percentage": 100.0,
+  "results": [
+    {
+      "scenario_id": 1,
+      "name": "Voice Orchestrator Readiness & Health",
+      "category": "Diagnostics",
+      "passed": true,
+      "latency_seconds": 1.2212,
+      "details": "STT: tiny.en (ready), TTS: piper (ready)"
+    },
+    {
+      "scenario_id": 2,
+      "name": "End-to-End Voice Property Search",
+      "category": "Search & Synthesis",
+      "passed": true,
+      "latency_seconds": 1.5963,
+      "details": "Transcript: 'What two bedroom apartments are available in Dubai, Marina?', Audio length: 649960 chars"
+    },
+    {
+      "scenario_id": 3,
+      "name": "Multi-turn Conversation Continuity",
+      "category": "State Machine",
+      "passed": true,
+      "latency_seconds": 1.2433,
+      "details": "Preserved Conversation ID: conv_680f4098e5e7"
+    },
+    {
+      "scenario_id": 4,
+      "name": "RAG Grounded Real Estate Policy Query",
+      "category": "RAG",
+      "passed": true,
+      "latency_seconds": 2.3469,
+      "details": "Grounded response: Information from our knowledge base:\nered with **Ejari**, Dubai's official rental registry. EstateVo..."
+    },
+    {
+      "scenario_id": 5,
+      "name": "Customer Profile & Preference Registration",
+      "category": "Lead Management",
+      "passed": true,
+      "latency_seconds": 1.4158,
+      "details": "Agent response: I found a three-bedroom villa in Arabian Ranches 3 available for buy at AED 3,200,000. It is unfurni..."
+    },
+    {
+      "scenario_id": 6,
+      "name": "Customer Contact Consent & Privacy Safeguard",
+      "category": "Lead Management",
+      "passed": true,
+      "latency_seconds": 1.3429,
+      "details": "Consent gate handled: I found a three-bedroom villa in Arabian Ranches 3 available for buy at AED 3,200,000. It is unfurni..."
+    },
+    {
+      "scenario_id": 7,
+      "name": "Appointment Availability & Slot Verification",
+      "category": "Appointments",
+      "passed": true,
+      "latency_seconds": 1.1948,
+      "details": "Summary presented: I'd like to confirm your viewing appointment:\n\n  Property : EV-000\n  Date     : 2026-11-23\n  Time   ..."
+    },
+    {
+      "scenario_id": 8,
+      "name": "Appointment Safeguard Against Auto-Confirmation",
+      "category": "Appointments",
+      "passed": true,
+      "latency_seconds": 1.0428,
+      "details": "Booking safely aborted upon user decline; no unconfirmed record persisted."
+    },
+    {
+      "scenario_id": 9,
+      "name": "Voice Appointment Confirmation & Email Trigger",
+      "category": "Appointments",
+      "passed": true,
+      "latency_seconds": 2.2301,
+      "details": "Confirmed response: Your viewing appointment has been confirmed!\n\n  Appointment ID : APPT-F46E1A80\n  Property       : EV..."
+    },
+    {
+      "scenario_id": 10,
+      "name": "Voice Appointment Rescheduling",
+      "category": "Appointments",
+      "passed": true,
+      "latency_seconds": 1.4226,
+      "details": "Reschedule response: Your appointment APPT-F46E1A80 has been rescheduled to 2066-12-23 at 14:00...."
+    },
+    {
+      "scenario_id": 11,
+      "name": "Voice Appointment Cancellation",
+      "category": "Appointments",
+      "passed": true,
+      "latency_seconds": 1.1441,
+      "details": "Cancel response: Your appointment APPT-F46E1A80 for property EV-006 on 2066-12-23 has been cancelled...."
+    },
+    {
+      "scenario_id": 12,
+      "name": "Silent / Inaudible Audio Graceful Recovery",
+      "category": "Error Handling",
+      "passed": true,
+      "latency_seconds": 1.0318,
+      "details": "Status: empty_speech, Guidance: 'I didn't catch that. Could you please speak again, or type your message?'"
+    },
+    {
+      "scenario_id": 13,
+      "name": "Security Boundary & Format Validation",
+      "category": "Validation",
+      "passed": true,
+      "latency_seconds": 0.0264,
+      "details": "Status code: 400, Payload rejected cleanly."
+    },
+    {
+      "scenario_id": 14,
+      "name": "Text Input Fallback with Audio Synthesis",
+      "category": "Fallback Mode",
+      "passed": true,
+      "latency_seconds": 0.2448,
+      "details": "Synthesized 260156 chars base64 audio for text query."
+    },
+    {
+      "scenario_id": 15,
+      "name": "100% Free & Local ($0) Compliance Verification",
+      "category": "Architecture",
+      "passed": true,
+      "latency_seconds": 0.0006,
+      "details": "All voice inference executed locally on CPU via faster-whisper and Piper ONNX with zero external API calls."
+    }
+  ]
+}

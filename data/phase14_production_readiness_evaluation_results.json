@@ -1,0 +1,116 @@
+{
+  "benchmark": "Phase 14 Final Production Readiness Evaluation",
+  "timestamp": "2026-11-23T14:15:18.527983+00:00",
+  "total_scenarios": 12,
+  "passed_scenarios": 12,
+  "pass_rate_percentage": 100.0,
+  "latency_summary": {
+    "piper_tts_seconds": 1.0675,
+    "whisper_stt_seconds": 1.7324,
+    "complete_voice_turn_seconds": 1.5287,
+    "property_search_ms": 0.1,
+    "contact_extraction_ms": 0.3,
+    "agent_turn_seconds": 0.0205,
+    "appointment_availability_ms": 0.9,
+    "workflow_execution_ms": 78.1,
+    "db_integrity_check_ms": 667.8
+  },
+  "results": [
+    {
+      "scenario_id": 1,
+      "name": "Local Piper TTS Synthesis",
+      "category": "Speech Synthesis",
+      "passed": true,
+      "latency_seconds": 1.0675,
+      "details": "Generated 5.78s audio (184876 bytes)"
+    },
+    {
+      "scenario_id": 2,
+      "name": "Local Faster-Whisper STT Transcription",
+      "category": "Speech Recognition",
+      "passed": true,
+      "latency_seconds": 1.7324,
+      "details": "Transcript: 'I am looking for a two bedroom apartment in Dubai, Marina.'"
+    },
+    {
+      "scenario_id": 3,
+      "name": "Complete End-to-End Voice Turn",
+      "category": "Voice Pipeline",
+      "passed": true,
+      "latency_seconds": 1.5287,
+      "details": "Total turn: 1.529s | Status: ok | Audio: 11.07s"
+    },
+    {
+      "scenario_id": 4,
+      "name": "Property Catalog Multi-Filter Search",
+      "category": "Property Search",
+      "passed": true,
+      "latency_seconds": 0.0001,
+      "details": "Found 8 matching apartments for rent"
+    },
+    {
+      "scenario_id": 5,
+      "name": "Spoken Contact Normalization & Extraction",
+      "category": "Contact Extraction",
+      "passed": true,
+      "latency_seconds": 0.0003,
+      "details": "Extracted: Name='Aryan Kumar', Phone='9875543210'"
+    },
+    {
+      "scenario_id": 6,
+      "name": "LangGraph Conversational Turn",
+      "category": "Agent Execution",
+      "passed": true,
+      "latency_seconds": 0.0205,
+      "details": "Turn response: 'Hello Aryan Kumar! Welcome to EstateVoice Realty. Are you lo...'"
+    },
+    {
+      "scenario_id": 7,
+      "name": "Appointment Availability & Alternative Lookup",
+      "category": "Appointments",
+      "passed": true,
+      "latency_seconds": 0.0009,
+      "details": "Slot checked on 2026-11-26 11:00 (Available: True)"
+    },
+    {
+      "scenario_id": 8,
+      "name": "Appointment Lifecycle (Create -> Confirm -> Cancel)",
+      "category": "Appointments",
+      "passed": true,
+      "latency_seconds": 0.03,
+      "details": "ID: APPT-5FCBD7E1 lifecycle completed"
+    },
+    {
+      "scenario_id": 9,
+      "name": "Background Workflow Execution",
+      "category": "Workflow Automation",
+      "passed": true,
+      "latency_seconds": 0.0781,
+      "details": "Workflow d9e2e37b-8641-4207-becc-25743defa3a4 executed to completed"
+    },
+    {
+      "scenario_id": 10,
+      "name": "Security Cryptographic Token & PII Masking",
+      "category": "Security",
+      "passed": true,
+      "latency_seconds": 0.0002,
+      "details": "PII masked correctly and HMAC verification passed"
+    },
+    {
+      "scenario_id": 11,
+      "name": "SQLite Full Integrity Check (6 Databases)",
+      "category": "Database Reliability",
+      "passed": true,
+      "latency_seconds": 0.6678,
+      "details": "All 6 databases reported integrity: ok"
+    },
+    {
+      "scenario_id": 12,
+      "name": "Speech Formatting & Property-ID Suppression",
+      "category": "Voice Formatter",
+      "passed": true,
+      "latency_seconds": 0.0004,
+      "details": "Spoken representation: 'The property price is 1,250,000 dirhams. Viewing available at 2:00 PM.'"
+    }
+  ]
+}
