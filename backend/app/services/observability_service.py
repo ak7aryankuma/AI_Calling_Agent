@@ -22,7 +22,7 @@ import sqlite3
 import threading
 import time
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, Tuple, Union
 
 from app.config import get_settings
@@ -271,6 +271,45 @@ def _percentile(values: List[float], p: float) -> float:
     return round(d0 + d1, 2)
 
 
+def _parse_iso_timestamp(ts_raw: Optional[str]) -> Optional[datetime]:
+    """Parse an ISO-8601 timestamp string into a UTC-aware datetime, if valid."""
+    if not ts_raw or not isinstance(ts_raw, str):
+        return None
+    try:
+        dt = datetime.fromisoformat(ts_raw.replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.astimezone(timezone.utc)
+    except Exception:
+        return None
+
+
+def _summarize_llm_bucket(
+    success_durations: List[float],
+    failure_durations: List[float],
+    correlations: set,
+    errors: int,
+    total: int,
+) -> Dict[str, Any]:
+    """Build normalized LLM telemetry metrics from aggregated duration/status counters."""
+    eval_durations = success_durations if success_durations else failure_durations
+    return {
+        "total_calls": total,
+        "total_attempts": total,
+        "success_count": total - errors,
+        "failure_count": errors,
+        "failure_rate_percent": round((errors / total * 100.0) if total else 0.0, 2),
+        "availability_percent": round(((total - errors) / total * 100.0) if total else 100.0, 2),
+        "latency_median_ms": _percentile(eval_durations, 50),
+        "latency_p95_ms": _percentile(eval_durations, 95),
+        "latency_min_ms": round(min(eval_durations), 2) if eval_durations else 0.0,
+        "latency_max_ms": round(max(eval_durations), 2) if eval_durations else 0.0,
+        "failure_latency_median_ms": _percentile(failure_durations, 50),
+        "failure_latency_p95_ms": _percentile(failure_durations, 95),
+        "logical_requests_count": len(correlations) if correlations else (total - errors),
+    }
+
+
 def get_metrics_summary(db_path: Optional[str] = None) -> Dict[str, Any]:
     """Aggregate actual recorded metrics from monitoring.db and business databases.
     Never invents metrics.
@@ -284,7 +323,7 @@ def get_metrics_summary(db_path: Optional[str] = None) -> Dict[str, Any]:
         try:
             cur = conn.execute(
                 """
-                SELECT category, event_type, status, duration_ms, payload, correlation_id
+                SELECT category, event_type, status, duration_ms, payload, correlation_id, timestamp
                 FROM events
                 """
             )
@@ -292,12 +331,20 @@ def get_metrics_summary(db_path: Optional[str] = None) -> Dict[str, Any]:
         finally:
             conn.close()
 
-    # Bucket events by subsystem
+    cutoff_24h = datetime.now(timezone.utc) - timedelta(hours=24)
+
+    # Bucket events by subsystem (track both all-time and rolling 24h window for LLM)
     llm_success_durations: List[float] = []
     llm_failure_durations: List[float] = []
     llm_correlations: set = set()
     llm_errors = 0
     llm_total = 0
+
+    llm_recent_success_durations: List[float] = []
+    llm_recent_failure_durations: List[float] = []
+    llm_recent_correlations: set = set()
+    llm_recent_errors = 0
+    llm_recent_total = 0
 
     rag_durations: List[float] = []
     rag_chunks: List[int] = []
@@ -337,6 +384,19 @@ def get_metrics_summary(db_path: Optional[str] = None) -> Dict[str, Any]:
                 llm_errors += 1
                 if dur > 0:
                     llm_failure_durations.append(dur)
+
+            parsed_ts = _parse_iso_timestamp(r["timestamp"])
+            if parsed_ts is not None and parsed_ts >= cutoff_24h:
+                llm_recent_total += 1
+                if r["correlation_id"]:
+                    llm_recent_correlations.add(r["correlation_id"])
+                if st == "success":
+                    if dur > 0:
+                        llm_recent_success_durations.append(dur)
+                else:
+                    llm_recent_errors += 1
+                    if dur > 0:
+                        llm_recent_failure_durations.append(dur)
 
         elif cat == "rag":
             rag_total += 1
@@ -457,29 +517,41 @@ def get_metrics_summary(db_path: Optional[str] = None) -> Dict[str, Any]:
         except Exception as exc:
             logger.error(f"Error querying workflow metrics from {workflows_db}: {exc}")
 
-    # Compute percentiles
-    llm_eval_durations = llm_success_durations if llm_success_durations else llm_failure_durations
+    # Compute percentiles (prefer rolling 24h window for active LLM health when events exist)
+    all_time_llm = _summarize_llm_bucket(
+        llm_success_durations,
+        llm_failure_durations,
+        llm_correlations,
+        llm_errors,
+        llm_total,
+    )
+    if llm_recent_total > 0:
+        active_llm = _summarize_llm_bucket(
+            llm_recent_success_durations,
+            llm_recent_failure_durations,
+            llm_recent_correlations,
+            llm_recent_errors,
+            llm_recent_total,
+        )
+        active_llm["window"] = "24h"
+    else:
+        active_llm = dict(all_time_llm)
+        active_llm["window"] = "all_time"
+
+    active_llm["window_hours"] = 24
+    active_llm["all_time_total_calls"] = all_time_llm["total_calls"]
+    active_llm["all_time_success_count"] = all_time_llm["success_count"]
+    active_llm["all_time_failure_count"] = all_time_llm["failure_count"]
+    active_llm["all_time_availability_percent"] = all_time_llm["availability_percent"]
+    active_llm["all_time_latency_median_ms"] = all_time_llm["latency_median_ms"]
+
     stt_eval_durations = stt_real_durations if stt_real_durations else stt_all_durations
     tts_eval_durations = tts_real_durations if tts_real_durations else tts_all_durations
 
     return {
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "total_events_recorded": len(rows),
-        "llm": {
-            "total_calls": llm_total,
-            "total_attempts": llm_total,
-            "success_count": llm_total - llm_errors,
-            "failure_count": llm_errors,
-            "failure_rate_percent": round((llm_errors / llm_total * 100.0) if llm_total else 0.0, 2),
-            "availability_percent": round(((llm_total - llm_errors) / llm_total * 100.0) if llm_total else 100.0, 2),
-            "latency_median_ms": _percentile(llm_eval_durations, 50),
-            "latency_p95_ms": _percentile(llm_eval_durations, 95),
-            "latency_min_ms": round(min(llm_eval_durations), 2) if llm_eval_durations else 0.0,
-            "latency_max_ms": round(max(llm_eval_durations), 2) if llm_eval_durations else 0.0,
-            "failure_latency_median_ms": _percentile(llm_failure_durations, 50),
-            "failure_latency_p95_ms": _percentile(llm_failure_durations, 95),
-            "logical_requests_count": len(llm_correlations) if llm_correlations else (llm_total - llm_errors),
-        },
+        "llm": active_llm,
         "rag": {
             "total_queries": rag_total,
             "latency_median_ms": _percentile(rag_durations, 50),

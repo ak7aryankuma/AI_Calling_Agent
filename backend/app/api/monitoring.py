@@ -53,6 +53,10 @@ def get_monitoring_overview() -> Dict[str, Any]:
             "total_events_recorded": metrics["total_events_recorded"],
             "llm_availability_percent": metrics["llm"]["availability_percent"],
             "llm_median_latency_ms": metrics["llm"]["latency_median_ms"],
+            "llm_window": metrics["llm"]["window"],
+            "llm_total_calls": metrics["llm"]["total_calls"],
+            "llm_success_count": metrics["llm"]["success_count"],
+            "llm_all_time_availability_percent": metrics["llm"]["all_time_availability_percent"],
             "rag_queries_count": metrics["rag"]["total_queries"],
             "agent_turns_count": metrics["agent"]["total_turns"],
             "voice_turns_median_latency_ms": metrics["voice"]["total_voice_turn_latency_median_ms"],
@@ -313,7 +317,7 @@ def _render_dashboard_html() -> str:
       <div class="sub">Local monitoring.db</div>
     </div>
     <div class="card">
-      <h3>LLM Availability</h3>
+      <h3>LLM Availability (<span id="card-llm-win">24h</span>)</h3>
       <div class="val" id="card-llm">100%</div>
       <div class="sub" id="card-llm-sub">Median: 0ms</div>
     </div>
@@ -447,8 +451,10 @@ def _render_dashboard_html() -> str:
           : '<span class="badge badge-warn">DEGRADED</span>';
         document.getElementById('card-alerts').textContent = ov.active_alerts_count;
         document.getElementById('card-events').textContent = ov.quick_stats.total_events_recorded;
+        document.getElementById('card-llm-win').textContent = ov.quick_stats.llm_window === '24h' ? '24h' : 'All-time';
         document.getElementById('card-llm').textContent = ov.quick_stats.llm_availability_percent + '%';
-        document.getElementById('card-llm-sub').textContent = 'Median: ' + ov.quick_stats.llm_median_latency_ms + 'ms';
+        document.getElementById('card-llm-sub').textContent =
+          `Median: ${ov.quick_stats.llm_median_latency_ms}ms (${ov.quick_stats.llm_success_count}/${ov.quick_stats.llm_total_calls})`;
         document.getElementById('card-voice').textContent = ov.quick_stats.voice_turns_median_latency_ms + 'ms';
 
         // Databases
@@ -466,7 +472,9 @@ def _render_dashboard_html() -> str:
 
         // Metrics
         const m = await fetch('/monitoring/metrics').then(r => r.json());
-        document.getElementById('m-llm-calls').textContent = m.llm.total_calls;
+        const winLabel = m.llm.window === '24h' ? '24h' : 'all-time';
+        document.getElementById('m-llm-calls').textContent =
+          `${m.llm.total_calls} (${winLabel} · ${m.llm.all_time_total_calls} all-time)`;
         document.getElementById('m-llm-failures').textContent = m.llm.failure_count;
         document.getElementById('m-llm-latency').textContent = `${m.llm.latency_median_ms}ms / ${m.llm.latency_p95_ms}ms`;
         document.getElementById('m-rag-queries').textContent = m.rag.total_queries;

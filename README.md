@@ -146,7 +146,7 @@ Once running, open:
 
 ![EstateVoice AI Observability & Monitoring Dashboard](docs/assets/monitoring-dashboard.png)
 
-*Dashboard screenshot note: Historical `monitoring.db` counters above reflect pre-isolation local test/offline runs alongside live traffic; frozen Phase 16 benchmarks achieved `167/167 = 100.00% (95% CI 97.75–100.00%)` LM Studio HTTP `200`.*
+*Dashboard screenshot note: `LLM Availability` tracks the rolling `24h` window (`39/39 = 100%`, median `19103.14ms` CPU inference); cumulative `monitoring.db` totals (`415` all-time LLM calls, `4852` recorded events) still retain historical pre-isolation runs alongside live traffic. Frozen Phase 16 benchmarks achieved `167/167 = 100.00% (95% CI 97.75–100.00%)` LM Studio HTTP `200`.*
 
 Try these flows in `/ui` (via microphone button on the right phone card or text box on the left):
 

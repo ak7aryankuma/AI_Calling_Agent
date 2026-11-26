@@ -127,6 +127,46 @@ class TestTelemetryCalculations:
         assert summary["llm"]["success_count"] == 2
         assert summary["llm"]["failure_count"] == 10
 
+    def test_llm_recent_24h_window_isolates_legacy_errors(self, tmp_path):
+        from datetime import datetime, timedelta, timezone
+
+        mon_db = tmp_path / "test_mon_window.db"
+        init_monitoring_db(str(mon_db))
+
+        old_ts = (datetime.now(timezone.utc) - timedelta(days=4)).isoformat()
+        conn = sqlite3.connect(str(mon_db))
+        for idx in range(5):
+            conn.execute(
+                """
+                INSERT INTO events (
+                    event_id, timestamp, category, event_type, correlation_id,
+                    duration_ms, status, payload, error_message
+                ) VALUES (?, ?, 'llm', 'chat_completion', NULL, 12.0, 'error', '{}', 'Legacy error')
+                """,
+                (f"evt_old_{idx}", old_ts),
+            )
+        conn.commit()
+        conn.close()
+
+        # Without recent events, summary falls back to all_time
+        fallback_summary = get_metrics_summary(db_path=str(mon_db))
+        assert fallback_summary["llm"]["window"] == "all_time"
+        assert fallback_summary["llm"]["availability_percent"] == 0.0
+
+        # Add fresh successful LLM events -> recent 24h window takes precedence without deleting history
+        record_event("llm", "chat_completion", duration_ms=11000.0, status="success", db_path=str(mon_db))
+        record_event("llm", "chat_completion", duration_ms=13000.0, status="success", db_path=str(mon_db))
+
+        summary = get_metrics_summary(db_path=str(mon_db))
+        assert summary["llm"]["window"] == "24h"
+        assert summary["llm"]["total_calls"] == 2
+        assert summary["llm"]["success_count"] == 2
+        assert summary["llm"]["failure_count"] == 0
+        assert summary["llm"]["availability_percent"] == 100.0
+        assert summary["llm"]["latency_median_ms"] == 12000.0
+        assert summary["llm"]["all_time_total_calls"] == 7
+        assert summary["llm"]["all_time_failure_count"] == 5
+
     def test_voice_metrics_mock_separation(self, tmp_path):
         mon_db = tmp_path / "test_mon.db"
         init_monitoring_db(str(mon_db))
