@@ -10,9 +10,14 @@ from __future__ import annotations
 import logging
 from typing import Any, Dict, List, Optional
 
-from app.models.property import PropertyFilter, PropertyType, TransactionType
+from app.models.property import AvailabilityStatus, PropertyFilter, PropertyType, TransactionType
 from app.rag.retriever import retrieve
-from app.services.property_service import get_property_by_id, search_properties
+from app.services.property_service import (
+    filter_properties_by_constraints,
+    get_property_by_id,
+    hybrid_search_properties,
+    search_properties,
+)
 from app.services.customer_service import (
     create_customer,
     create_escalation,
@@ -72,6 +77,19 @@ def property_search_tool(params: Dict[str, Any], limit: int = 10, offset: int = 
       }
     """
     clean_params: Dict[str, Any] = {}
+    valid_property_types = {"apartment", "villa", "townhouse", "penthouse", "studio"}
+    valid_transaction_types = {"buy", "rent"}
+    valid_statuses = {"available", "rented", "sold", "under_offer"}
+
+    def _empty_result(applied: Dict[str, Any]) -> Dict[str, Any]:
+        return {
+            "status": "ok",
+            "total_matches": 0,
+            "count": 0,
+            "properties": [],
+            "all_matching_ids": [],
+            "applied_filters": {k: str(v) for k, v in applied.items()},
+        }
 
     if params.get("location"):
         clean_params["location"] = str(params["location"]).strip()
@@ -85,10 +103,16 @@ def property_search_tool(params: Dict[str, Any], limit: int = 10, offset: int = 
             clean_params["max_price"] = float(params["max_price"])
         except (ValueError, TypeError):
             pass
-    if params.get("transaction_type") in ("buy", "rent"):
-        clean_params["transaction_type"] = TransactionType(params["transaction_type"])
-    if params.get("property_type") in ("apartment", "villa", "townhouse", "penthouse", "studio"):
-        clean_params["property_type"] = PropertyType(params["property_type"])
+    if params.get("transaction_type") is not None and str(params.get("transaction_type")).strip():
+        tt = str(params["transaction_type"]).strip().lower()
+        if tt not in valid_transaction_types:
+            return _empty_result({**clean_params, "transaction_type": tt})
+        clean_params["transaction_type"] = TransactionType(tt)
+    if params.get("property_type") is not None and str(params.get("property_type")).strip():
+        pt = str(params["property_type"]).strip().lower()
+        if pt not in valid_property_types:
+            return _empty_result({**clean_params, "property_type": pt})
+        clean_params["property_type"] = PropertyType(pt)
     if params.get("bedrooms") is not None:
         try:
             clean_params["bedrooms"] = int(params["bedrooms"])
@@ -101,34 +125,46 @@ def property_search_tool(params: Dict[str, Any], limit: int = 10, offset: int = 
             clean_params["furnished"] = True
         elif str(params["furnished"]).lower() in ("false", "no", "0"):
             clean_params["furnished"] = False
+    if params.get("availability_status") is not None and str(params.get("availability_status")).strip():
+        st = str(params["availability_status"]).strip().lower()
+        if st not in valid_statuses:
+            return _empty_result({**clean_params, "availability_status": st})
+        clean_params["availability_status"] = AvailabilityStatus(st)
+
+    extra_constraints: Dict[str, Any] = {}
+    if params.get("bathrooms") is not None:
+        try:
+            extra_constraints["bathrooms"] = int(params["bathrooms"])
+        except (ValueError, TypeError):
+            pass
 
     filter_obj = PropertyFilter(**clean_params)
+    all_matching = search_properties(filter_obj)
+    if extra_constraints:
+        all_matching = filter_properties_by_constraints(all_matching, extra_constraints)
+
     raw_query = params.get("query") or params.get("user_query")
-    from app.services.property_service import hybrid_search_properties
-    if raw_query:
-        unique_results = hybrid_search_properties(filter_obj, query=str(raw_query), limit=limit or 5)
+    if raw_query and all_matching:
+        ranked = hybrid_search_properties(filter_obj, query=str(raw_query), limit=len(all_matching))
+        if extra_constraints:
+            ranked = filter_properties_by_constraints(ranked, extra_constraints)
+        unique_results = filter_properties_by_constraints(ranked, {**clean_params, **extra_constraints})
     else:
-        all_results = search_properties(filter_obj)
-        # Prevent duplicate listings
-        seen_ids = set()
-        unique_results = []
-        for p in all_results:
-            if p.property_id not in seen_ids:
-                seen_ids.add(p.property_id)
-                unique_results.append(p)
+        unique_results = filter_properties_by_constraints(all_matching, {**clean_params, **extra_constraints})
 
     total_matches = len(unique_results)
     start_idx = max(0, offset)
     slice_end = start_idx + limit if limit > 0 else total_matches
     displayed = [p.model_dump() for p in unique_results[start_idx:slice_end]]
 
+    applied_all = {**clean_params, **extra_constraints}
     return {
         "status": "ok",
         "total_matches": total_matches,
         "count": len(displayed),
         "properties": displayed,
         "all_matching_ids": [p.property_id for p in unique_results],
-        "applied_filters": {k: str(v) for k, v in clean_params.items()},
+        "applied_filters": {k: (v.value if hasattr(v, "value") else str(v)) for k, v in applied_all.items()},
     }
 
 

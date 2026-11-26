@@ -9,9 +9,136 @@ for Phase 2.
 import json
 import re
 from pathlib import Path
-from typing import List, Optional
+from typing import Any, Dict, List, Optional
 
 from app.models.property import Property, PropertyFilter
+
+
+def _enum_lower(val: Any) -> str:
+    """Safely extract string value from an Enum (Python 3.12+) or raw string, lowercased."""
+    raw = val.value if hasattr(val, "value") else val
+    return str(raw or "").strip().lower()
+
+
+def _read_prop_field(prop: Any, field: str, default: Any = None) -> Any:
+    """Read a property attribute uniformly from a Property model or dictionary."""
+    if isinstance(prop, dict):
+        return prop.get(field, default)
+    return getattr(prop, field, default)
+
+
+def matches_property_constraints(prop: Any, constraints: Dict[str, Any]) -> bool:
+    """
+    Deterministically verifies whether a single property (Property model or dict)
+    satisfies every explicit structured constraint in `constraints`.
+    """
+    if not constraints:
+        return True
+
+    # Location — case-insensitive partial match
+    loc_val = constraints.get("location")
+    if loc_val is not None and _enum_lower(loc_val):
+        needle = _enum_lower(loc_val)
+        prop_loc = _enum_lower(_read_prop_field(prop, "location", ""))
+        if needle not in prop_loc:
+            return False
+
+    # Transaction type (buy / rent)
+    ttype_val = constraints.get("transaction_type")
+    if ttype_val is not None and _enum_lower(ttype_val):
+        prop_ttype = _enum_lower(_read_prop_field(prop, "transaction_type", ""))
+        if prop_ttype != _enum_lower(ttype_val):
+            return False
+
+    # Property type (apartment / villa / townhouse / penthouse / studio)
+    ptype_val = constraints.get("property_type")
+    if ptype_val is not None and _enum_lower(ptype_val):
+        prop_ptype = _enum_lower(_read_prop_field(prop, "property_type", ""))
+        if prop_ptype != _enum_lower(ptype_val):
+            return False
+
+    # Bedrooms — exact integer match (0 for studio)
+    beds_val = constraints.get("bedrooms")
+    if beds_val is not None:
+        try:
+            target_beds = int(beds_val)
+            prop_beds = int(_read_prop_field(prop, "bedrooms"))
+            if prop_beds != target_beds:
+                return False
+        except (ValueError, TypeError):
+            return False
+
+    # Bathrooms — exact integer match if specified
+    baths_val = constraints.get("bathrooms")
+    if baths_val is not None:
+        try:
+            target_baths = int(baths_val)
+            prop_baths = int(_read_prop_field(prop, "bathrooms"))
+            if prop_baths != target_baths:
+                return False
+        except (ValueError, TypeError):
+            return False
+
+    # Price bounds
+    min_p = constraints.get("min_price")
+    if min_p is not None:
+        try:
+            if float(_read_prop_field(prop, "price", 0)) < float(min_p):
+                return False
+        except (ValueError, TypeError):
+            return False
+
+    max_p = constraints.get("max_price")
+    if max_p is not None:
+        try:
+            if float(_read_prop_field(prop, "price", 0)) > float(max_p):
+                return False
+        except (ValueError, TypeError):
+            return False
+
+    # Furnished — strict boolean match
+    furn_val = constraints.get("furnished")
+    if furn_val is not None:
+        if isinstance(furn_val, bool):
+            target_furn = furn_val
+        elif str(furn_val).strip().lower() in ("true", "yes", "1"):
+            target_furn = True
+        elif str(furn_val).strip().lower() in ("false", "no", "0"):
+            target_furn = False
+        else:
+            target_furn = None
+        if target_furn is not None and bool(_read_prop_field(prop, "furnished")) is not target_furn:
+            return False
+
+    # Availability status
+    avail_val = constraints.get("availability_status")
+    if avail_val is not None and _enum_lower(avail_val):
+        prop_avail = _enum_lower(_read_prop_field(prop, "availability_status", ""))
+        if prop_avail != _enum_lower(avail_val):
+            return False
+
+    return True
+
+
+def filter_properties_by_constraints(
+    properties: List[Any],
+    constraints: Dict[str, Any],
+) -> List[Any]:
+    """
+    Applies `matches_property_constraints` deterministically and deduplicates by property_id.
+    """
+    seen_ids = set()
+    filtered: List[Any] = []
+    for prop in properties or []:
+        if not matches_property_constraints(prop, constraints):
+            continue
+        pid = _read_prop_field(prop, "property_id")
+        if pid and pid in seen_ids:
+            continue
+        if pid:
+            seen_ids.add(pid)
+        filtered.append(prop)
+    return filtered
 
 
 # ---------------------------------------------------------------------------
@@ -95,47 +222,8 @@ def search_properties(filters: PropertyFilter) -> List[Property]:
         A list of matching Property objects (may be empty).
     """
     results = get_all_properties()
-
-    # Location — partial, case-insensitive match
-    if filters.location is not None:
-        needle = filters.location.strip().lower()
-        results = [p for p in results if needle in p.location.lower()]
-
-    # Transaction type (buy / rent)
-    if filters.transaction_type is not None:
-        results = [p for p in results if p.transaction_type == filters.transaction_type]
-
-    # Property type (apartment / villa / …)
-    if filters.property_type is not None:
-        results = [p for p in results if p.property_type == filters.property_type]
-
-    # Price range
-    if filters.min_price is not None:
-        results = [p for p in results if p.price >= filters.min_price]
-    if filters.max_price is not None:
-        results = [p for p in results if p.price <= filters.max_price]
-
-    # Bedrooms — exact match
-    if filters.bedrooms is not None:
-        results = [p for p in results if p.bedrooms == filters.bedrooms]
-
-    # Furnished
-    if filters.furnished is not None:
-        results = [p for p in results if p.furnished == filters.furnished]
-
-    # Availability status
-    if filters.availability_status is not None:
-        results = [p for p in results if p.availability_status == filters.availability_status]
-
-    # Deduplicate results by property_id to prevent duplicate listings
-    seen_ids = set()
-    deduped: List[Property] = []
-    for p in results:
-        if p.property_id not in seen_ids:
-            seen_ids.add(p.property_id)
-            deduped.append(p)
-
-    return deduped
+    constraints = filters.model_dump(exclude_none=True)
+    return filter_properties_by_constraints(results, constraints)
 
 
 # ---------------------------------------------------------------------------

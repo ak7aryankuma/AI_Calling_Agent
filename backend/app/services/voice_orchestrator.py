@@ -53,6 +53,15 @@ def normalize_speech_transcript(text: str) -> str:
     text = re.sub(r"\bat\s+(\d{1,2})\s+(\d{2})\b", r"at \1:\2", text, flags=re.I)
     # Phonetic booking artifacts
     text = re.sub(r"\b(?:a\s+)?book\s+of\s+(?:a\s+)?viewing\b", "to book a viewing", text, flags=re.I)
+    # Phonetic property/bedroom artifacts from Faster-Whisper tiny.en
+    text = re.sub(r"\btwo\s+by\s+two\s+department\b", "2 bedroom apartment", text, flags=re.I)
+    text = re.sub(
+        r"\b(one|1|two|2|three|3|four|4|five|5)\s*[-\s]+(?:bed(?:room)?s?|br)\s+department\b",
+        r"\1 bedroom apartment",
+        text,
+        flags=re.I,
+    )
+    text = re.sub(r"\b(?:to|too)[-\s]+bedrooms?\b", "two bedroom", text, flags=re.I)
     # Phonetic location artifacts: 'do by Marina' -> 'Dubai Marina'
     text = re.sub(r"\b(?:do\s*by|doo\s*bye)\b", "Dubai", text, flags=re.I)
     return text

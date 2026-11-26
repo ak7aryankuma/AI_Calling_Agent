@@ -279,11 +279,11 @@ def format_property_summary(
             "Would you like to adjust your budget, location, or bedroom preferences?"
         )
 
-    n = total_matches if total_matches is not None else len(properties)
-    props = properties[:4]
+    props = properties[:5]
+    presented_count = len(props)
     ask_id = is_asking_for_id(user_message)
 
-    if n == 1:
+    if presented_count == 1:
         p = props[0]
         beds = p.get("bedrooms", 0)
         bed_str = BEDROOM_MAP.get(beds, f"{beds}-bedroom" if beds else "studio")
@@ -296,15 +296,16 @@ def format_property_summary(
         features = p.get("property_features", [])
         feat_str = f", featuring {features[0].lower()}" if features else ""
         id_phrase = f" with reference code {p.get('property_id')}" if ask_id else ""
+        type_phrase = "studio" if ptype == "studio" else f"{bed_str} {ptype}"
 
         res = (
-            f"I found a {bed_str} {ptype} in {loc}{id_phrase} available for {ttype} at AED {price:,.0f} {term}. "
+            f"I found 1 matching {type_phrase} in {loc}{id_phrase} available for {ttype} at AED {price:,.0f} {term}. "
             f"It is {furn}{feat_str}. "
             f"Would you like to schedule a viewing to see it in person?"
         ).replace("  ", " ").strip()
         return strip_and_rephrase_property_ids(res, user_asked_id=ask_id)
 
-    elif n == 2:
+    elif presented_count == 2:
         p1, p2 = props[0], props[1]
         b1 = BEDROOM_MAP.get(p1.get("bedrooms", 0), "apartment")
         b2 = BEDROOM_MAP.get(p2.get("bedrooms", 0), "apartment")
@@ -318,20 +319,27 @@ def format_property_summary(
         f2 = "furnished" if p2.get("furnished") else "unfurnished"
 
         same_type = (b1 == b2 and t1 == t2)
-        intro = f"I found two {b1} {t1}s for you." if same_type else "I found two options for you."
+        if same_type and t1 == "studio":
+            intro = "I found two studios for you."
+        elif same_type:
+            intro = f"I found two {b1} {t1}s for you."
+        else:
+            intro = "I found two options for you."
 
         id1 = f" (code {p1.get('property_id')})" if ask_id else ""
         id2 = f" (code {p2.get('property_id')})" if ask_id else ""
 
+        p1_label = "studio" if t1 == "studio" else f"{b1} {t1}"
+        p2_label = "studio" if t2 == "studio" else f"{b2} {t2}"
         desc1 = (
             f"The first is in {l1}{id1} for AED {pr1:,.0f} and is {f1}"
             if same_type
-            else f"The first is a {b1} {t1} in {l1}{id1} for AED {pr1:,.0f} and is {f1}"
+            else f"The first is a {p1_label} in {l1}{id1} for AED {pr1:,.0f} and is {f1}"
         )
         desc2 = (
             f"and the second is in {l2}{id2} for AED {pr2:,.0f} and is {f2}"
             if same_type
-            else f"and the second is a {b2} {t2} in {l2}{id2} for AED {pr2:,.0f} and is {f2}"
+            else f"and the second is a {p2_label} in {l2}{id2} for AED {pr2:,.0f} and is {f2}"
         )
 
         res = (
@@ -340,40 +348,28 @@ def format_property_summary(
         ).replace("  ", " ").strip()
         return strip_and_rephrase_property_ids(res, user_asked_id=ask_id)
 
-    elif n == 3:
-        p1, p2, p3 = props[0], props[1], props[2]
-        b1 = BEDROOM_MAP.get(p1.get("bedrooms", 0), "apartment")
-        b2 = BEDROOM_MAP.get(p2.get("bedrooms", 0), "apartment")
-        b3 = BEDROOM_MAP.get(p3.get("bedrooms", 0), "apartment")
-        l1, l2, l3 = p1.get("location", "Dubai"), p2.get("location", "Dubai"), p3.get("location", "Dubai")
-        pr1, pr2, pr3 = p1.get("price", 0), p2.get("price", 0), p3.get("price", 0)
-        f1 = "furnished" if p1.get("furnished") else "unfurnished"
-        f2 = "furnished" if p2.get("furnished") else "unfurnished"
-        f3 = "furnished" if p3.get("furnished") else "unfurnished"
-
-        res = (
-            f"I found 3 matching options for you: "
-            f"the first is in {l1} for AED {pr1:,.0f} ({f1}), "
-            f"the second is in {l2} for AED {pr2:,.0f} ({f2}), "
-            f"and the third is in {l3} for AED {pr3:,.0f} ({f3}). "
-            f"Which property do you prefer, or would you like to schedule a viewing?"
-        ).replace("  ", " ").strip()
-        return strip_and_rephrase_property_ids(res, user_asked_id=ask_id)
-
     else:
-        # 4 or more properties
+        # 3 to 5 properties: summarize EVERY presented property so spoken count == presented count
+        ordinals = ["first", "second", "third", "fourth", "fifth"]
         displayed_parts = []
-        for idx, p in enumerate(props[:3]):
-            ord_name = ["first", "second", "third"][idx]
-            b = BEDROOM_MAP.get(p.get("bedrooms", 0), "apartment")
+        for idx, p in enumerate(props):
+            ord_name = ordinals[idx] if idx < len(ordinals) else f"option {idx + 1}"
+            beds = p.get("bedrooms", 0)
+            b = BEDROOM_MAP.get(beds, f"{beds}-bedroom" if beds else "studio")
+            ptype = str(p.get("property_type", "apartment")).lower()
             loc = p.get("location", "Dubai")
             price = p.get("price", 0)
-            displayed_parts.append(f"the {ord_name} is a {b} in {loc} for AED {price:,.0f}")
+            furn = "furnished" if p.get("furnished") else "unfurnished"
+            id_tag = f" (code {p.get('property_id')})" if ask_id else ""
+            label = "studio" if ptype == "studio" else f"{b} {ptype}"
+            displayed_parts.append(f"the {ord_name} is a {label} in {loc}{id_tag} for AED {price:,.0f} ({furn})")
 
-        details_str = ", ".join(displayed_parts)
+        if len(displayed_parts) > 1:
+            details_str = ", ".join(displayed_parts[:-1]) + f", and {displayed_parts[-1]}"
+        else:
+            details_str = displayed_parts[0]
         res = (
-            f"I found {n} matching options in total. Here are 3 of the best: "
-            f"{details_str}. "
+            f"I found {presented_count} matching options for you: {details_str}. "
             f"Which property do you prefer, or would you like to schedule a viewing?"
         ).replace("  ", " ").strip()
         return strip_and_rephrase_property_ids(res, user_asked_id=ask_id)
@@ -448,7 +444,7 @@ def format_spoken_response(
         is_raw_list = "\n-" in text or "\n•" in text or "### AVAILABLE" in text or "Title:" in text
         if retrieved_properties and (has_ev_in_text or is_raw_list or ("i found" not in text.lower() and len(retrieved_properties) >= 2)):
             if not ask_id:
-                return format_property_summary(retrieved_properties, user_msg)
+                return format_property_summary(retrieved_properties, user_msg, total_matches=len(retrieved_properties))
 
     # 5. Customer Profile Consent Confirmation Block
     if "your consent has been recorded. please confirm your details" in text.lower():

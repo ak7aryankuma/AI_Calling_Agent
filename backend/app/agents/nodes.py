@@ -20,7 +20,9 @@ from app.agents.routing import (
     analyze_intent_and_update_state,
     extract_customer_entities,
     extract_search_parameters,
+    has_explicit_search_constraint_tokens,
 )
+from app.services.property_service import filter_properties_by_constraints
 from app.agents.state import AgentState
 from app.agents.tool_executor import execute_single_tool, execute_tool_plan
 from app.agents.tool_selector import select_tool_plan, update_search_filters
@@ -114,7 +116,7 @@ def analyze_intent_node(state: AgentState) -> Dict[str, Any]:
     search_adjustment = extract_search_parameters(user_message)
     is_search_query = bool(
         search_adjustment
-        and any(k in search_adjustment for k in ["max_price", "min_price", "location", "bedrooms", "property_type", "transaction_type"])
+        and any(k in search_adjustment for k in ["max_price", "min_price", "location", "bedrooms", "bathrooms", "property_type", "transaction_type", "furnished", "availability_status"])
     )
     if is_search_query and booking_step in ("select_property", "ask_viewing"):
         booking_step = ""
@@ -149,16 +151,25 @@ def analyze_intent_node(state: AgentState) -> Dict[str, Any]:
         retrieved_properties=retrieved_props,
     )
 
-    # 2. Extract and merge search parameters across multi-turn
-    updated_search_params = update_search_filters(user_message, existing_params)
+    # 2. Extract and merge search parameters across multi-turn (deterministic extraction is authoritative)
+    # Preserve existing params intact on single-property detail/pronoun follow-ups ("Is it furnished?")
+    if tool_plan_obj.intent == "property_details":
+        updated_search_params = dict(existing_params or {})
+    else:
+        updated_search_params = update_search_filters(user_message, existing_params)
+        for proposal in tool_plan_obj.tool_plan:
+            if proposal.tool_name == "property_search" and isinstance(proposal.parameters, dict):
+                for k, v in proposal.parameters.items():
+                    if v is not None and v != "" and k not in updated_search_params and k != "limit":
+                        updated_search_params[k] = v
 
     # 3. Resolve active property ID from tool plan or conversational selection
-    target_prop_id = active_prop_id
+    target_prop_id = None if tool_plan_obj.intent == "property_search" else active_prop_id
     for proposal in tool_plan_obj.tool_plan:
         if proposal.tool_name == "property_details":
             target_prop_id = proposal.parameters.get("property_id") or active_prop_id
 
-    if not target_prop_id and retrieved_props:
+    if not target_prop_id and retrieved_props and tool_plan_obj.intent != "property_search":
         from app.agents.routing import resolve_property_from_selection
         resolved = resolve_property_from_selection(user_message, retrieved_props)
         if resolved:
@@ -220,28 +231,57 @@ def analyze_intent_node(state: AgentState) -> Dict[str, Any]:
 
 def property_search_node(state: AgentState) -> Dict[str, Any]:
     """
-    Executes structured property search using validated tool execution.
+    Executes structured property search using validated tool execution and
+    enforces authoritative deterministic constraint filtering on results.
     """
     start_time = time.perf_counter()
-    params = state.get("property_search_params", {})
+    params = dict(state.get("property_search_params") or {})
+    user_msg = state.get("user_message", "")
 
-    record = execute_single_tool("property_search", params)
+    has_any_filter = any(
+        params.get(k) is not None and params.get(k) != ""
+        for k in ("location", "property_type", "bedrooms", "bathrooms", "min_price", "max_price", "transaction_type", "furnished", "availability_status")
+    )
     exec_records = list(state.get("tool_execution_records") or [])
-    exec_records.append(record.model_dump())
-
-    properties = []
     tool_results = dict(state.get("tool_results") or {})
     tools_used = list(state.get("tools_used") or [])
     if "property_search" not in tools_used:
         tools_used.append("property_search")
 
-    active_id = state.get("active_property_id")
+    # Never fall back to returning unfiltered mixed catalog when user expressed constraint tokens that yielded empty params
+    if not has_any_filter and has_explicit_search_constraint_tokens(user_msg):
+        elapsed = time.perf_counter() - start_time
+        stats = dict(state.get("execution_stats") or {})
+        stats["property_search_seconds"] = round(elapsed, 3)
+        tool_results["property_search"] = {"status": "ok", "total_matches": 0, "count": 0, "properties": [], "applied_filters": {}}
+        return {
+            "retrieved_properties": [],
+            "total_matches": 0,
+            "total_properties_found": 0,
+            "tools_used": tools_used,
+            "tool_results": tool_results,
+            "tool_execution_records": exec_records,
+            "active_property_id": None,
+            "execution_stats": stats,
+        }
+
+    record = execute_single_tool("property_search", params)
+    exec_records.append(record.model_dump())
+
+    properties = []
+    active_id = None
 
     total_matches = 0
     if record.status in ("success", "retried") and record.result:
         res = record.result
-        properties = res.get("properties", [])
-        total_matches = res.get("total_matches", len(properties))
+        raw_props = res.get("properties", [])
+        # Authoritative post-tool deterministic filtering guarantee
+        properties = filter_properties_by_constraints(raw_props, params)
+        raw_total = res.get("total_matches", len(properties))
+        total_matches = len(properties) if len(properties) != len(raw_props) else raw_total
+        res["properties"] = properties
+        res["count"] = len(properties)
+        res["total_matches"] = total_matches
         tool_results["property_search"] = res
         if len(properties) == 1:
             active_id = properties[0].get("property_id")
@@ -418,12 +458,12 @@ def combined_tool_node(state: AgentState) -> Dict[str, Any]:
     if record.status in ("success", "retried") and record.result:
         res = record.result
         tool_results["combined_tool"] = res
-        properties = res.get("properties", [])
+        properties = filter_properties_by_constraints(res.get("properties", []), search_params)
         documents = res.get("knowledge_chunks") or res.get("documents") or []
-        if len(properties) == 1:
-            active_id = properties[0].get("property_id")
+        active_id = properties[0].get("property_id") if len(properties) == 1 else None
     else:
         tool_results["combined_tool"] = {"status": "failed", "error": record.error}
+        active_id = None
 
     elapsed = time.perf_counter() - start_time
     stats = dict(state.get("execution_stats") or {})
@@ -631,6 +671,136 @@ def direct_response_node(state: AgentState) -> Dict[str, Any]:
 # Node 8: Generate Grounded Response
 # ---------------------------------------------------------------------------
 
+def _format_no_match_property_response(search_params: Dict[str, Any]) -> str:
+    """Returns an honest constraint-preserving empty-result response with zero fallback inventory."""
+    parts: List[str] = []
+    if search_params.get("bedrooms") is not None:
+        b = int(search_params["bedrooms"])
+        if b == 0 or search_params.get("property_type") == "studio":
+            parts.append("studio")
+        else:
+            parts.append(f"{b}-bedroom")
+    if search_params.get("property_type") and search_params.get("property_type") != "studio":
+        parts.append(str(search_params["property_type"]))
+    elif not parts and search_params.get("property_type") == "studio":
+        parts.append("studio")
+    else:
+        parts.append("properties")
+
+    criteria = " ".join(parts)
+    if search_params.get("transaction_type"):
+        criteria += f" to {search_params['transaction_type']}"
+    if search_params.get("location"):
+        criteria += f" in {search_params['location']}"
+    if search_params.get("max_price") is not None:
+        criteria += f" under AED {float(search_params['max_price']):,.0f}"
+    if search_params.get("min_price") is not None:
+        criteria += f" above AED {float(search_params['min_price']):,.0f}"
+    if search_params.get("furnished") is True:
+        criteria += " (furnished)"
+    elif search_params.get("furnished") is False:
+        criteria += " (unfurnished)"
+
+    return (
+        f"I searched our listings for {criteria}, and found 0 matching properties. "
+        f"I will not suggest unrelated property types that do not match your criteria. "
+        f"Would you like to adjust your budget, location, or bedroom preferences?"
+    )
+
+
+def _validate_property_search_response(
+    answer: str,
+    properties: List[Dict[str, Any]],
+    search_params: Dict[str, Any],
+) -> tuple[bool, str]:
+    """
+    Deterministically verifies that an LLM-generated property search response:
+    1. Matches the exact presented property count (no missing/extra items).
+    2. Includes every presented listing's location and exact price.
+    3. Never introduces forbidden property types, mismatched bedroom counts,
+       inverted buy/rent transaction wording, or hallucinated AED prices.
+    """
+    if not answer or not properties:
+        return True, "No properties to check"
+
+    lower = answer.lower()
+    presented_count = len(properties)
+    word_to_int = {
+        "one": 1, "two": 2, "three": 3, "four": 4, "five": 5,
+        "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10,
+    }
+
+    # 1. Stated count must equal len(properties)
+    count_matches = re.findall(
+        r"\b(?:found|here\s+are|showing|have|matched)\s+(?:all\s+)?(\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s+(?:matching\s+)?(?:options?|properties|apartments?|villas?|townhouses?|penthouses?|studios?|listings?|results?|matches?)\b",
+        lower,
+    )
+    for cm in count_matches:
+        val = word_to_int.get(cm, int(cm) if cm.isdigit() else -1)
+        if val != presented_count:
+            return False, f"Response stated {val} properties but actually presented {presented_count}."
+
+    if not count_matches and presented_count >= 2:
+        return False, "Multi-property response did not explicitly state exact presented count."
+
+    # Numbered list count check if formatted as numbered items
+    numbered = re.findall(r"(?:^|\n)\s*(\d+)\.\s", answer)
+    if numbered and len(numbered) != presented_count:
+        return False, f"Numbered list contained {len(numbered)} items instead of {presented_count}."
+
+    # 2. Verify every presented listing is actually represented (location + exact price)
+    allowed_prices = set()
+    for p in properties:
+        price_num = int(round(float(p.get("price", 0))))
+        allowed_prices.add(price_num)
+        p_fmt = f"{price_num:,}"
+        p_raw = str(price_num)
+        loc = str(p.get("location", "")).strip().lower()
+        if (p_fmt not in answer and p_raw not in answer) or (loc and loc not in lower):
+            return False, f"Response omitted or altered presented property in '{p.get('location')}' at AED {p_fmt}."
+
+    # 3. Verify constrained property_type is never broadened
+    target_ptype = str(search_params.get("property_type") or "").strip().lower()
+    if target_ptype:
+        all_ptypes = {"apartment", "villa", "townhouse", "penthouse", "studio"}
+        forbidden_ptypes = all_ptypes - {target_ptype}
+        for fp in forbidden_ptypes:
+            if re.search(rf"\b{fp}s?\b", lower):
+                return False, f"Response mentioned disallowed property type '{fp}' when filtered to '{target_ptype}'."
+
+    # 4. Verify constrained bedrooms count is never violated
+    if search_params.get("bedrooms") is not None:
+        target_beds = int(search_params["bedrooms"])
+        if target_beds != 0 and re.search(r"\bstudios?\b", lower):
+            return False, f"Response mentioned studio when filtered to {target_beds} bedrooms."
+        for m in re.finditer(r"\b(\d+|one|two|three|four|five|six|seven)\s*[-\s]*(?:br|bed|bedroom|bedrooms)\b", lower):
+            tok = m.group(1)
+            val = word_to_int.get(tok, int(tok) if tok.isdigit() else -1)
+            if val != target_beds:
+                return False, f"Response mentioned {val}-bedroom when filtered to {target_beds}-bedroom."
+
+    # 5. Verify transaction type consistency (exclude scheduling CTA words)
+    ttypes = {str(p.get("transaction_type", "")).lower() for p in properties}
+    if ttypes == {"rent"} and re.search(r"\b(?:for\s+sale|to\s+buy|can\s+be\s+bought|for\s+purchase|for\s+buy)\b", lower):
+        return False, "Response described rental properties as for sale/purchase."
+    if ttypes == {"buy"} and re.search(r"\b(?:for\s+rent|to\s+rent|per\s+year)\b", lower):
+        return False, "Response described sale properties as for rent."
+
+    # 6. Verify no hallucinated AED prices
+    max_p_val = int(round(float(search_params["max_price"]))) if search_params.get("max_price") is not None else None
+    min_p_val = int(round(float(search_params["min_price"]))) if search_params.get("min_price") is not None else None
+    for m in re.finditer(r"(?:aed|dirhams?)\s*([0-9][0-9,]{2,})|([0-9][0-9,]{2,})\s*(?:aed|dirhams?)", lower):
+        num_str = (m.group(1) or m.group(2) or "").replace(",", "")
+        if not num_str.isdigit():
+            continue
+        amt = int(num_str)
+        if amt in allowed_prices or amt == max_p_val or amt == min_p_val:
+            continue
+        return False, f"Response cited unverified price AED {amt:,}."
+
+    return True, "Valid property search response."
+
+
 def generate_response_node(state: AgentState) -> Dict[str, Any]:
     """
     Combines retrieved property data and RAG documents to generate a grounded LLM answer.
@@ -712,12 +882,35 @@ def generate_response_node(state: AgentState) -> Dict[str, Any]:
         }
 
     context_blocks: List[str] = []
+    search_params = state.get("property_search_params") or {}
+
+    # Defensive authoritative filter check before presentation/LLM prompt construction
+    if detected_intent in ("property_search", "property_comparison", "combined_request") and properties and search_params:
+        properties = filter_properties_by_constraints(properties, search_params)
+
+    # Zero-match constrained search: respond deterministically without LLM hallucination or broad fallback
+    if detected_intent in ("property_search", "property_comparison") and not properties and not documents:
+        elapsed = time.perf_counter() - start_time
+        stats = dict(state.get("execution_stats") or {})
+        stats["llm_generation_seconds"] = round(elapsed, 3)
+        return {
+            "assistant_response": _format_no_match_property_response(search_params),
+            "retrieved_properties": [],
+            "total_matches": 0,
+            "sources": [],
+            "requires_followup": True,
+            "execution_stats": stats,
+        }
 
     # 1. Format Property Context (Streamlined for fast, spoken conversation)
-    total_matches = state.get("total_matches", len(properties))
-    if properties:
-        context_blocks.append(f"### AVAILABLE PROPERTIES IN DATABASE (Total Matching Found: {total_matches}):")
-        for p in properties[:5]:
+    presented_properties = properties[:5]
+    presented_count = len(presented_properties)
+    total_matches = state.get("total_matches", presented_count)
+    if presented_properties:
+        context_blocks.append(
+            f"### MATCHING PROPERTIES FOUND ({presented_count} exact matching options shown; report exact count {presented_count}):"
+        )
+        for p in presented_properties:
             pid = p.get("property_id", "N/A")
             title = p.get("title", "")
             loc = p.get("location", "")
@@ -728,7 +921,7 @@ def generate_response_node(state: AgentState) -> Dict[str, Any]:
             status = p.get("availability_status", "available")
             furn = "Furnished" if p.get("furnished") else "Unfurnished"
 
-            if len(properties) == 1:
+            if presented_count == 1:
                 baths = p.get("bathrooms", 0)
                 sqft = p.get("size_sqft", 0)
                 desc = p.get("description", "")
@@ -826,10 +1019,11 @@ def generate_response_node(state: AgentState) -> Dict[str, Any]:
         f"- Answerable: {gate_decision.answerable}\n"
     )
 
-    if properties:
+    if presented_properties:
         spoken_closing_rule = (
-            f"- If multiple properties match, accurately report the exact total count found ({total_matches} options). "
-            f"Never state an incorrect count. Summarize each option with location, price in AED, and whether furnished.\n"
+            f"- State the exact count of presented options: {presented_count} (say 'I found {presented_count}...'). Never misstate the count.\n"
+            f"- Summarize ALL {presented_count} listed properties in order, preserving exact property type, bedroom count, buy/rent status, location, AED price, and furnished status.\n"
+            f"- NEVER mention unrelated property types, bedroom counts, or properties not listed above.\n"
             f"- Conclude by asking which property the customer prefers, or if they would like to schedule a viewing.\n"
         )
     else:
@@ -857,7 +1051,7 @@ def generate_response_node(state: AgentState) -> Dict[str, Any]:
         f"- Speak naturally like an experienced, warm human real-estate advisor on a phone call.\n"
         f"- Never recite internal property IDs (e.g. EV-025) or raw database fields (e.g. 'status available').\n"
         f"- Convert abbreviations to natural speech (say 'two-bedroom', never '2BR'; 'three-bedroom', never '3BR'; 'square feet', never 'sqft').\n"
-        f"- Keep your response concise (2-4 sentences max).\n"
+        f"- Keep your response concise ({'2-6 sentences' if presented_count >= 3 else '2-4 sentences'} max).\n"
         f"{spoken_closing_rule}"
     )
 
@@ -871,9 +1065,22 @@ def generate_response_node(state: AgentState) -> Dict[str, Any]:
                 {"role": "user", "content": user_prompt},
             ],
             temperature=0.15 if reg_info["is_regulatory"] else 0.2,
-            max_tokens=240,
+            max_tokens=450 if presented_properties else 240,
         )
         answer = raw_res["choices"][0]["message"]["content"].strip()
+
+        # Validate property search response strictly against filtered results & presented count
+        if detected_intent in ("property_search", "property_comparison") and presented_properties and not documents and not reg_info["is_regulatory"]:
+            prop_ok, prop_reason = _validate_property_search_response(answer, presented_properties, search_params)
+            if not prop_ok:
+                logger.warning(f"Property search response failed deterministic verification ({prop_reason}); using verified structured summary.")
+                from app.services.voice_formatter import format_property_summary
+                answer = format_property_summary(
+                    presented_properties,
+                    user_message=user_message,
+                    total_matches=presented_count,
+                )
+                generation_mode = "DETERMINISTIC_FALLBACK"
 
         # Phase 14.9: Validate factual claims FIRST (before attaching statutory disclaimer)
         # so useful, factual answers are preserved rather than discarded over missing boilerplate.
@@ -896,7 +1103,7 @@ def generate_response_node(state: AgentState) -> Dict[str, Any]:
                     {"role": "user", "content": stricter_prompt},
                 ],
                 temperature=0.0,
-                max_tokens=240,
+                max_tokens=450 if presented_properties else 240,
             )
             answer_2 = raw_res_2["choices"][0]["message"]["content"].strip()
             is_valid_2, val_reason_2 = validate_answer_against_evidence(
@@ -904,6 +1111,16 @@ def generate_response_node(state: AgentState) -> Dict[str, Any]:
             )
             if is_valid_2:
                 answer = answer_2
+                if detected_intent in ("property_search", "property_comparison") and presented_properties and not documents and not reg_info["is_regulatory"]:
+                    prop_ok_2, _ = _validate_property_search_response(answer, presented_properties, search_params)
+                    if not prop_ok_2:
+                        from app.services.voice_formatter import format_property_summary
+                        answer = format_property_summary(
+                            presented_properties,
+                            user_message=user_message,
+                            total_matches=presented_count,
+                        )
+                        generation_mode = "DETERMINISTIC_FALLBACK"
             else:
                 logger.warning(f"Second generation failed grounding: {val_reason_2}. Returning deterministic safe response.")
                 generation_mode = "LLM_GROUNDING_FAILURE"
@@ -918,7 +1135,7 @@ def generate_response_node(state: AgentState) -> Dict[str, Any]:
             answer = strip_and_rephrase_property_ids(answer, user_asked_id=False)
 
         # Ensure proactive follow-up ONLY when recommending properties
-        if properties and not any(q in answer.lower() for q in ["?", "viewing", "details", "arrange", "schedule", "prefer", "like to"]):
+        if presented_properties and not any(q in answer.lower() for q in ["?", "viewing", "details", "arrange", "schedule", "prefer", "like to"]):
             answer += "\n\nWhich property do you prefer, or would you like to schedule a viewing to see one in person?"
 
         # Deterministically enforce statutory disclaimer after factual claims are verified
@@ -939,9 +1156,9 @@ def generate_response_node(state: AgentState) -> Dict[str, Any]:
     except LLMError as exc:
         logger.error(f"LLM generation failed in agent node: {exc}")
         generation_mode = "DETERMINISTIC_FALLBACK"
-        if properties:
+        if presented_properties:
             from app.services.voice_formatter import format_property_summary
-            answer = format_property_summary(properties, user_message=user_message, total_matches=total_matches)
+            answer = format_property_summary(presented_properties, user_message=user_message, total_matches=presented_count)
         elif documents:
             answer = (
                 f"Information from our knowledge base:\n"
@@ -977,10 +1194,11 @@ def generate_response_node(state: AgentState) -> Dict[str, Any]:
         "requires_followup": False,
         "execution_stats": stats,
     }
-    if properties:
-        ret_dict["booking_step"] = "select_property" if len(properties) > 1 else "ask_viewing"
-        if len(properties) == 1 and not state.get("active_property_id"):
-            ret_dict["active_property_id"] = properties[0].get("property_id")
+    if presented_properties:
+        ret_dict["retrieved_properties"] = presented_properties
+        ret_dict["booking_step"] = "select_property" if presented_count > 1 else "ask_viewing"
+        if presented_count == 1 and not state.get("active_property_id"):
+            ret_dict["active_property_id"] = presented_properties[0].get("property_id")
     return ret_dict
 
 

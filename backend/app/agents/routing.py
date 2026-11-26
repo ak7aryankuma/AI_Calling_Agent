@@ -22,15 +22,25 @@ from app.services.llm_service import LLMService, get_llm_service
 
 logger = logging.getLogger(__name__)
 
-# Known Dubai communities in our knowledge base
+# Known Dubai communities in our knowledge base (matched longest-first via word boundaries)
 KNOWN_LOCATIONS = [
-    "dubai marina", "palm jumeirah", "downtown dubai", "business bay",
-    "jumeirah beach residence", "jbr", "jumeirah lake towers", "jlt",
-    "jumeirah village circle", "jvc", "emirates hills", "dubai hills estate",
-    "arabian ranches", "damac hills", "town square", "villanova",
-    "mirdif", "deira", "difc", "barsha heights", "remraam", "mudon",
-    "sobha hartland", "al reem", "al wasl", "international city", "jumeirah",
+    "jumeirah beach residence", "jumeirah village circle", "jumeirah lake towers",
+    "dubai silicon oasis", "dubai hills estate", "arabian ranches 3", "arabian ranches",
+    "international city", "al reem community", "al reem island", "barsha heights",
+    "downtown dubai", "emirates hills", "sobha hartland", "dubai marina",
+    "palm jumeirah", "jumeirah park", "damac hills 2", "business bay",
+    "damac hills", "town square", "jumeirah 2", "city walk", "villanova",
+    "remraam", "al reem", "al wasl", "jumeirah", "mirdif", "deira", "mudon",
+    "difc", "jbr", "jlt", "jvc", "dso",
 ]
+
+_LOCATION_DISPLAY_OVERRIDES = {
+    "jbr": "Jumeirah Beach Residence",
+    "jlt": "Jumeirah Lake Towers",
+    "jvc": "Jumeirah Village Circle",
+    "dso": "Dubai Silicon Oasis",
+    "difc": "DIFC",
+}
 
 PROPERTY_ID_PATTERN = re.compile(r"\b(EV-\d{3})\b", re.IGNORECASE)
 
@@ -73,7 +83,7 @@ def preprocess_messy_speech(text: str) -> str:
         "six": "6", "seven": "7"
     }
     for word, digit in spoken_beds.items():
-        cleaned = re.sub(rf"\b{word}\s+(?:bed|bedroom|bedrooms|br)\b", f"{digit} bedroom", cleaned, flags=re.IGNORECASE)
+        cleaned = re.sub(rf"\b{word}[-\s]+(?:bed|bedroom|bedrooms|br|beds)\b", f"{digit} bedroom", cleaned, flags=re.IGNORECASE)
 
     # 5. Clean excessive spaces
     cleaned = re.sub(r"\s+", " ", cleaned).strip()
@@ -470,67 +480,89 @@ def resolve_property_from_selection(
     return None
 
 
-def extract_search_parameters(text: str) -> Dict[str, Any]:
-    """Extract property filtering parameters using regex & keyword maps."""
-    params: Dict[str, Any] = {}
+_CONSTRAINT_HINT_PATTERN = re.compile(
+    r"\b("
+    r"apartments?|flats?|apts?|villas?|townhouses?|penthouses?|studios?|"
+    r"\d+\s*[-\s]?\s*(?:bed|bedroom|bedrooms|br|beds|bhk)|"
+    r"(?:one|two|three|four|five|six|seven)[-\s]+(?:bed|bedroom|bedrooms|br|beds)|"
+    r"under|below|above|budget|furnished|unfurnished|aed|dirhams"
+    r")\b",
+    re.IGNORECASE,
+)
+
+
+def has_explicit_search_constraint_tokens(text: str) -> bool:
+    """Returns True when text expresses specific property search constraints or terms."""
+    if not text:
+        return False
     lower = text.lower()
+    if _CONSTRAINT_HINT_PATTERN.search(lower):
+        return True
+    return any(re.search(rf"\b{re.escape(loc)}\b", lower) for loc in KNOWN_LOCATIONS)
+
+
+def extract_search_parameters(text: str) -> Dict[str, Any]:
+    """Extract property filtering parameters deterministically using word-bounded regexes."""
+    params: Dict[str, Any] = {}
+    if not text or not text.strip():
+        return params
+
+    # Normalize common STT bedroom phrasing while preserving location words like Villanova
+    lower = preprocess_messy_speech(text).lower()
 
     # Guard against extracting property search filters from pure policy/legal queries
     is_search_intent = any(re.search(pat, lower) for pat in [
-        r"\b(find|search|show\s+me|list|looking\s+for|browse|what\s+do\s+you\s+have|any\s+(apartments|villas|properties|flats|studios))\b",
+        r"\b(find|search|show\s+me|list|looking\s+for|browse|what\s+do\s+you\s+have|any\s+(apartments|villas|properties|flats|studios|townhouses|penthouses))\b",
     ])
     if is_policy_or_legal_query(text) and not is_search_intent:
         return {}
 
-    # Location
-    for loc in KNOWN_LOCATIONS:
-        if loc in lower:
-            # Normalize display name
-            display_loc = " ".join(w.capitalize() for w in loc.split())
-            if loc == "jbr":
-                display_loc = "Jumeirah Beach Residence"
-            elif loc == "jlt":
-                display_loc = "Jumeirah Lake Towers"
-            elif loc == "jvc":
-                display_loc = "Jumeirah Village Circle"
-            params["location"] = display_loc
+    # Location — match longest canonical community name first with word boundaries
+    for loc in sorted(KNOWN_LOCATIONS, key=len, reverse=True):
+        if re.search(rf"\b{re.escape(loc)}\b", lower):
+            params["location"] = _LOCATION_DISPLAY_OVERRIDES.get(
+                loc, " ".join(w.capitalize() for w in loc.split())
+            )
             break
 
     # Transaction Type
-    if re.search(r"\b(rent|rental|lease|leasing)\b", lower):
+    if re.search(r"\b(rent|rental|renting|lease|leasing)\b", lower):
         params["transaction_type"] = "rent"
-    elif re.search(r"\b(buy|sale|purchase|invest)\b", lower):
+    elif re.search(r"\b(buy|buying|sale|purchase|purchasing|invest)\b", lower):
         params["transaction_type"] = "buy"
 
-    # Property Type
-    if "apartment" in lower or "flat" in lower:
-        params["property_type"] = "apartment"
-    elif "villa" in lower:
-        params["property_type"] = "villa"
-    elif "townhouse" in lower:
-        params["property_type"] = "townhouse"
-    elif "penthouse" in lower:
-        params["property_type"] = "penthouse"
-    elif "studio" in lower:
+    # Property Type — check studio BEFORE apartment ("studio apartment" -> studio, bedrooms=0)
+    # Use word boundaries so "Villanova" never matches "villa".
+    if re.search(r"\bstudios?\b", lower):
         params["property_type"] = "studio"
         params["bedrooms"] = 0
+    elif re.search(r"\bpenthouses?\b", lower):
+        params["property_type"] = "penthouse"
+    elif re.search(r"\btownhouses?\b", lower):
+        params["property_type"] = "townhouse"
+    elif re.search(r"\bvillas?\b", lower):
+        params["property_type"] = "villa"
+    elif re.search(r"\b(?:apartments?|flats?|apts?)\b", lower):
+        params["property_type"] = "apartment"
 
-    # Bedrooms (e.g. "2 bedroom", "2br", "3 bed", "two bedroom", "3-bedroom")
-    bed_match = re.search(r"\b(\d+)\s*[-\s]?\s*(?:bed|bedroom|bedrooms|br|beds)\b", lower)
+    # Bedrooms — numeric ("2 bedroom", "2-bedroom", "2br", "2-br", "3 bed") and spoken words ("two-bedroom", "three bed")
+    bed_match = re.search(r"\b(\d+)\s*[-\s]?\s*(?:bed|bedroom|bedrooms|br|beds|bhk)\b", lower)
     if bed_match:
-        params["bedrooms"] = int(bed_match.group(1))
-    elif "one bedroom" in lower or "1 bedroom" in lower:
-        params["bedrooms"] = 1
-    elif "two bedroom" in lower or "2 bedroom" in lower:
-        params["bedrooms"] = 2
-    elif "three bedroom" in lower or "3 bedroom" in lower:
-        params["bedrooms"] = 3
-    elif "four bedroom" in lower or "4 bedroom" in lower:
-        params["bedrooms"] = 4
-    elif "five bedroom" in lower or "5 bedroom" in lower:
-        params["bedrooms"] = 5
+        if params.get("property_type") != "studio":
+            params["bedrooms"] = int(bed_match.group(1))
+    else:
+        spoken_bed_map = {
+            "one": 1, "two": 2, "three": 3, "four": 4,
+            "five": 5, "six": 6, "seven": 7,
+        }
+        spoken_match = re.search(
+            r"\b(one|two|three|four|five|six|seven)\s*[-\s]+(?:bed|bedroom|bedrooms|br|beds)\b",
+            lower,
+        )
+        if spoken_match and params.get("property_type") != "studio":
+            params["bedrooms"] = spoken_bed_map[spoken_match.group(1)]
 
-    # Budget / Price (e.g. "under 120000", "below 120,000", "aed 100k", "max 150000", "budget 2.5m aed", "maximum budget is 100,000")
+    # Budget / Price (e.g. "under 120000", "below 120,000", "aed 100k", "max 150000", "budget 2.5m aed")
     price_match = re.search(
         r"(?:under|below|max|maximum|budget|up to|less than)(?:\s*(?:budget|price|is|of|limit|at|around|under))*?\s*(?:aed\s*)?(\d+(?:,\d+)*(?:\.\d+)?)\s*(k|m|million|thousand)?",
         lower,
@@ -544,7 +576,7 @@ def extract_search_parameters(text: str) -> Dict[str, Any]:
             num *= 1000000
         params["max_price"] = num
     else:
-        # Check standalone "<num>k aed" or "<num>m aed"
+        # Check standalone "<num>k aed", "<num>m aed", or explicit "<num> aed" >= 10,000
         standalone_budget = re.search(r"\b(\d+(?:,\d+)*(?:\.\d+)?)\s*(k|m|million|thousand)\s*(?:aed|dirhams)?\b", lower)
         if standalone_budget:
             num = float(standalone_budget.group(1).replace(",", ""))
@@ -554,6 +586,13 @@ def extract_search_parameters(text: str) -> Dict[str, Any]:
             elif unit in ("m", "million"):
                 num *= 1000000
             params["max_price"] = num
+        else:
+            explicit_aed = re.search(r"(?:\baed\s*(\d[\d,]*(?:\.\d+)?)\b|\b(\d[\d,]*(?:\.\d+)?)\s*(?:aed|dirhams)\b)", lower)
+            if explicit_aed and not re.search(r"\b(?:above|min|minimum|more than|at least)\b", lower):
+                raw_num = explicit_aed.group(1) or explicit_aed.group(2)
+                num = float(raw_num.replace(",", ""))
+                if num >= 10000:
+                    params["max_price"] = num
 
     min_match = re.search(
         r"(?:above|min|minimum|more than|at least)(?:\s*(?:price|budget|is|of))*?\s*(?:aed\s*)?(\d+(?:,\d+)*(?:\.\d+)?)\s*(k|m|million|thousand)?",
@@ -569,9 +608,9 @@ def extract_search_parameters(text: str) -> Dict[str, Any]:
         params["min_price"] = num
 
     # Furnished
-    if "unfurnished" in lower or "not furnished" in lower:
+    if re.search(r"\b(?:unfurnished|not furnished)\b", lower):
         params["furnished"] = False
-    elif "furnished" in lower:
+    elif re.search(r"\bfurnished\b", lower):
         params["furnished"] = True
 
     return params
@@ -722,7 +761,7 @@ def analyze_intent_and_update_state(
         else:
             # Check if user message adds filters to an ongoing property search
             new_params = extract_search_parameters(cleaned_message)
-            if new_params and (existing_search_params or any(k in new_params for k in ["location", "property_type", "bedrooms", "max_price", "min_price"])):
+            if new_params and (existing_search_params or any(k in new_params for k in ["location", "property_type", "bedrooms", "max_price", "min_price", "furnished", "availability_status", "bathrooms"])):
                 analysis = {
                     "intent": "property_search",
                     "confidence": 0.90,

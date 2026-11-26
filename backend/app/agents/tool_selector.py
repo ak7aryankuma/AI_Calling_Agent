@@ -23,6 +23,7 @@ from app.agents.routing import (
     KNOWN_LOCATIONS,
     PROPERTY_ID_PATTERN,
     extract_search_parameters,
+    has_explicit_search_constraint_tokens,
     is_policy_or_legal_query,
     resolve_property_from_selection,
 )
@@ -95,22 +96,31 @@ def update_search_filters(
     if any(p in lower for p in ["any bedrooms", "any size", "bedroom doesn't matter"]):
         updated.pop("bedrooms", None)
 
+    if any(p in lower for p in ["any property type", "any type", "all types", "all property types"]):
+        updated.pop("property_type", None)
+
+    if any(p in lower for p in ["any furnishing", "furnished or unfurnished", "either furnished"]):
+        updated.pop("furnished", None)
+
     # 2. Extract newly supplied parameters
     new_params = extract_search_parameters(user_message)
+
+    # If switching away from 'studio' to a non-studio type without stating bedrooms, clear studio's implicit bedrooms=0
+    if (
+        updated.get("property_type") == "studio"
+        and new_params.get("property_type")
+        and new_params.get("property_type") != "studio"
+        and "bedrooms" not in new_params
+        and updated.get("bedrooms") == 0
+    ):
+        updated.pop("bedrooms", None)
 
     # 3. Handle explicit replacement triggers ("actually...", "instead...", "change to...")
     is_replacement = any(w in lower for w in ["actually", "instead", "rather", "change to", "switch to", "make it"])
     if is_replacement:
-        if new_params.get("location"):
-            updated["location"] = new_params["location"]
-        if new_params.get("property_type"):
-            updated["property_type"] = new_params["property_type"]
-        if new_params.get("bedrooms") is not None:
-            updated["bedrooms"] = new_params["bedrooms"]
-        if new_params.get("max_price") is not None:
-            updated["max_price"] = new_params["max_price"]
-        if new_params.get("transaction_type"):
-            updated["transaction_type"] = new_params["transaction_type"]
+        for key in ("location", "property_type", "bedrooms", "bathrooms", "min_price", "max_price", "transaction_type", "furnished", "availability_status"):
+            if new_params.get(key) is not None and new_params.get(key) != "":
+                updated[key] = new_params[key]
     else:
         # Standard accumulation: update/add supplied fields
         for k, v in new_params.items():
@@ -386,9 +396,17 @@ def plan_tools_deterministic(
     id_match = PROPERTY_ID_PATTERN.search(user_message)
     target_id = id_match.group(1).upper() if id_match else None
 
-    # Check for pronoun reference ("is it furnished?", "tell me about it", "can i view it")
-    if not target_id and active_property_id:
-        if re.search(r"\b(it|this property|this villa|this apartment|that one|the property|listing)\b", lower):
+    # Check for singular pronoun reference ("is it furnished?", "tell me about it", "can i view it")
+    # Never hijack explicit property search refinements (e.g., "show me listings in Dubai Marina")
+    has_new_search_verb_or_type = bool(
+        re.search(
+            r"\b(find|search|show\s+me|browse|list|other|another|more|apartments?|villas?|townhouses?|penthouses?|studios?|properties|listings)\b",
+            lower,
+        )
+        and not re.search(r"\b(this|that)\s+(?:property|villa|apartment|listing|one)\b", lower)
+    )
+    if not target_id and active_property_id and not has_new_search_verb_or_type:
+        if re.search(r"\b(it|this property|this villa|this apartment|that one|this listing|that listing|the property)\b", lower):
             target_id = active_property_id
 
     if target_id:
@@ -509,7 +527,10 @@ def plan_tools_deterministic(
 
     # 7. Property Search with Accumulated Filters
     merged_filters = update_search_filters(user_message, existing_search_params)
-    has_search_criteria = any(k in merged_filters for k in ["location", "property_type", "bedrooms", "max_price", "transaction_type"])
+    has_search_criteria = any(
+        k in merged_filters
+        for k in ["location", "property_type", "bedrooms", "bathrooms", "min_price", "max_price", "transaction_type", "furnished", "availability_status"]
+    )
 
     # Do not treat pure policy/legal queries as property search
     if has_search_criteria and not is_policy_or_legal_query(user_message) and not reg_info["is_policy_or_legal"]:
@@ -525,12 +546,17 @@ def plan_tools_deterministic(
             ],
         )
 
-    # 8. Fast Broad Property Search Fallback (avoids slow LLM planning call)
+    # 8. Broad Property Browse Fallback — ONLY when user asks broadly without unparsed constraints
     broad_triggers = [
-        "property", "properties", "home", "homes", "listing", "listings", "available",
         "what do you have", "browse", "find a place", "places to rent", "places to buy",
+        "show all properties", "list all properties", "all listings",
     ]
-    if any(w in lower for w in broad_triggers) and not is_policy_or_legal_query(user_message) and not reg_info["is_policy_or_legal"]:
+    if (
+        any(w in lower for w in broad_triggers)
+        and not has_explicit_search_constraint_tokens(user_message)
+        and not is_policy_or_legal_query(user_message)
+        and not reg_info["is_policy_or_legal"]
+    ):
         return ToolPlan(
             requires_tools=True,
             intent="property_search",
@@ -538,7 +564,7 @@ def plan_tools_deterministic(
                 ToolCallProposal(
                     tool_name="property_search",
                     parameters=merged_filters if merged_filters else {"transaction_type": "rent"},
-                    reason="Fast broad property search.",
+                    reason="Broad property browse.",
                 )
             ],
         )
@@ -637,13 +663,27 @@ def select_tool_plan(
         data = json.loads(json_str)
         plan = ToolPlan(**data)
 
-        # Validate that proposed tools exist in the registry
+        # Validate that proposed tools exist in the registry and enforce explicit structured constraints
+        deterministic_merged = update_search_filters(user_message, existing_search_params)
         valid_proposals = []
         for prop in plan.tool_plan:
-            if reg.has_tool(prop.tool_name):
-                valid_proposals.append(prop)
-            else:
+            if not reg.has_tool(prop.tool_name):
                 logger.warning(f"LLM proposed unknown tool '{prop.tool_name}'; discarding.")
+                continue
+            if prop.tool_name == "property_search":
+                # Keep LLM-proposed optional filters ONLY where user/deterministic extraction didn't specify them
+                llm_clean = {k: v for k, v in (prop.parameters or {}).items() if v is not None and v != ""}
+                combined_params = {**llm_clean, **deterministic_merged}
+                if not combined_params:
+                    logger.warning("LLM proposed empty property_search parameters; requesting clarification instead of unfiltered scan.")
+                    return ToolPlan(
+                        requires_tools=False,
+                        intent="clarification_required",
+                        requires_clarification=True,
+                        clarification_prompt="Could you specify your preferred property type, number of bedrooms, location, or budget in AED?",
+                    )
+                prop.parameters = combined_params
+            valid_proposals.append(prop)
 
         plan.tool_plan = valid_proposals
         if not plan.tool_plan and plan.requires_tools:
@@ -660,7 +700,7 @@ def select_tool_plan(
                 intent="appointment_booking",
                 tool_plan=[],
             )
-        # Safe fallback: if any params exist, do property search, else RAG knowledge
+        # Safe fallback: only run property_search if explicit filters exist; otherwise ask clarification
         merged = update_search_filters(user_message, existing_search_params)
         if merged:
             return ToolPlan(
@@ -673,6 +713,13 @@ def select_tool_plan(
                         reason="Fallback property search using accumulated criteria.",
                     )
                 ],
+            )
+        if has_explicit_search_constraint_tokens(user_message):
+            return ToolPlan(
+                requires_tools=False,
+                intent="clarification_required",
+                requires_clarification=True,
+                clarification_prompt="Could you please repeat your preferred property type, bedroom count, location, or budget in AED?",
             )
         return ToolPlan(
             requires_tools=False,
