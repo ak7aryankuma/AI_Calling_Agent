@@ -88,8 +88,8 @@ Real-estate teams lose high-intent enquiries when buyers or tenants call after h
 ### Native Local Install
 
 ```bash
-git clone https://github.com/ak7aryankuma/estatevoice-ai.git
-cd estatevoice-ai
+git clone https://github.com/ak7aryankuma/AI_Calling_Agent.git
+cd AI_Calling_Agent
 python -m venv .venv
 .venv\Scripts\activate          # Windows (or source .venv/bin/activate on Linux/macOS)
 pip install -r backend/requirements.txt
@@ -244,7 +244,7 @@ For historical Phase 14.3–14.9 tables, stage-by-stage latency breakdowns, fail
 ## Project Structure
 
 ```text
-estatevoice-ai/
+AI_Calling_Agent/
 ├── backend/app/            # FastAPI routers (api/), LangGraph agent (agents/), hybrid RAG (rag/), services/, models/, static/
 ├── backend/tests/          # 612 pytest tests and frozen held-out JSON evaluation datasets
 ├── data/                   # Fictional properties.json (32 listings), Whisper/Piper/Qdrant artifacts, 6 SQLite DBs
@@ -264,4 +264,4 @@ estatevoice-ai/
 No `LICENSE` file is currently present in this repository.
 
 - **Author**: Aryan Kumar
-- **GitHub**: [https://github.com/ak7aryankuma/estatevoice-ai](https://github.com/ak7aryankuma/estatevoice-ai)
+- **GitHub**: [https://github.com/ak7aryankuma/AI_Calling_Agent](https://github.com/ak7aryankuma/AI_Calling_Agent)
