@@ -43,21 +43,7 @@ Real-estate teams lose high-intent enquiries when buyers or tenants call after h
 
 ## Architecture
 
-```mermaid
-flowchart TD
-    Browser["Browser Call & Chat UI (/ui)"] -->|WAV Audio / Text| STT["Faster-Whisper STT (tiny.en INT8)"]
-    STT -->|Transcript| Router["Deterministic + Cross-Intent Regulatory Router"]
-    Router --> Tools["Tool Executor & Validator"]
-    Tools --> Catalog["32 Fictional Listings (properties.json)"]
-    Tools --> Retrieval["Hybrid Qdrant + BM25 Retriever (6 Docs)"]
-    Router --> Gate["4-Tier Evidence Gate & Claim Validator"]
-    Tools --> Gate
-    Gate --> LLM["Local LLM (LM Studio / Heuristic Fallback)"]
-    LLM --> Formatter["Voice Formatter (Numbers, Time, ID Suppression)"]
-    Formatter --> TTS["Piper ONNX TTS (en_US-lessac-low)"]
-    TTS -->|WAV Audio + Response| Browser
-    Tools --> Stores["6 Domain SQLite DBs"]
-```
+![EstateVoice AI System Architecture](docs/assets/architecture.png)
 
 ### Request Lifecycle
 
@@ -149,6 +135,12 @@ Once running, open:
 - **Voice Call & Website Chat UI**: `http://127.0.0.1:8000/ui`
 - **Observability Dashboard**: `http://127.0.0.1:8000/dashboard`
 - **Interactive OpenAPI Docs**: `http://127.0.0.1:8000/docs`
+
+### Demo Video
+
+- **AI Calling Agent Demo**: [Watch Demo Video (MP4)](docs/assets/ai-calling-agent-demo.mp4)
+
+<video src="docs/assets/ai-calling-agent-demo.mp4" controls width="100%"></video>
 
 ![EstateVoice AI Call & Control Room UI](docs/assets/voice-ui.png)
 
