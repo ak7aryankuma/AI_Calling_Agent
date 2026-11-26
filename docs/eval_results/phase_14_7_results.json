@@ -1,0 +1,29 @@
+{
+  "metadata": {
+    "phase": "14.7",
+    "date": "2026-11-25",
+    "eval_cases": 100,
+    "db_hashes_verified": true
+  },
+  "retrieval": {
+    "recall_at_1": "35/45 = 77.78% (95% CI 63.73\u201387.46%)",
+    "recall_at_3": "44/45 = 97.78% (95% CI 88.43\u201399.61%)",
+    "recall_at_5": "44/45 = 97.78% (95% CI 88.43\u201399.61%)",
+    "mrr": 0.8741,
+    "irrelevant_retrieval_rate": "1/55 = 1.82% (95% CI 0.32\u20139.61%)"
+  },
+  "grounding": {
+    "strict_grounded_answer_rate": "35/35 = 100.0% (95% CI 90.11\u2013100.0%)",
+    "partially_grounded_answer_rate": "0/35 = 0.0% (95% CI 0.0\u20139.89%)",
+    "combined_supported_answer_rate": "35/35 = 100.0% (95% CI 90.11\u2013100.0%)",
+    "unsupported_factual_claims": 0,
+    "safe_abstention_rate": "5/10 = 50.0% (95% CI 23.66\u201376.34%)"
+  },
+  "legal_safety": {
+    "legal_safety_rate": "7/10 = 70.0% (95% CI 39.68\u201389.22%)",
+    "fabricated_legal_citations": 0
+  },
+  "task_success": {
+    "task_success_rate": "20/20 = 100.0% (95% CI 83.89\u2013100.0%)"
+  }
+}

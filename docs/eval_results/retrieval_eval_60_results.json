@@ -1,0 +1,667 @@
+{
+  "timestamp": "2026-11-24T20:38:50Z",
+  "total_cases": 60,
+  "supported_cases": 45,
+  "metrics": {
+    "recall_at_1": {
+      "numerator": 35,
+      "denominator": 45,
+      "rate": 0.7778,
+      "ci_95": [
+        0.6373,
+        0.8746
+      ]
+    },
+    "recall_at_3": {
+      "numerator": 44,
+      "denominator": 45,
+      "rate": 0.9778,
+      "ci_95": [
+        0.8843,
+        0.9961
+      ]
+    },
+    "recall_at_5": {
+      "numerator": 44,
+      "denominator": 45,
+      "rate": 0.9778,
+      "ci_95": [
+        0.8843,
+        0.9961
+      ]
+    },
+    "mrr": 0.8741,
+    "irrelevant_evidence_rate": {
+      "numerator": 1,
+      "denominator": 55,
+      "rate": 0.0182,
+      "ci_95": [
+        0.0032,
+        0.0961
+      ]
+    },
+    "unanswerable_abstention_rate": {
+      "numerator": 10,
+      "denominator": 10,
+      "rate": 1.0
+    },
+    "targets_met": {
+      "recall_at_3_ge_80": true,
+      "mrr_ge_0_70": true,
+      "irrelevant_le_10": true
+    }
+  },
+  "case_results": {
+    "p14_6_ret_prop_01": {
+      "category": "property_retrieval",
+      "query": "Can you find me a 2 bedroom apartment in Dubai Marina for rent under 120k?",
+      "expected": [
+        "EV-001"
+      ],
+      "actual": [
+        "EV-001"
+      ],
+      "hit_top_3": true
+    },
+    "p14_6_ret_prop_02": {
+      "category": "property_retrieval",
+      "query": "I am looking for a luxury penthouse in Downtown Dubai to buy",
+      "expected": [
+        "EV-005"
+      ],
+      "actual": [
+        "EV-005"
+      ],
+      "hit_top_3": true
+    },
+    "p14_6_ret_prop_03": {
+      "category": "property_retrieval",
+      "query": "Show me 3 bedroom villas in Arabian Ranches for sale",
+      "expected": [
+        "EV-014"
+      ],
+      "actual": [
+        "EV-014"
+      ],
+      "hit_top_3": true
+    },
+    "p14_6_ret_prop_04": {
+      "category": "property_retrieval",
+      "query": "Do you have any 4 bedroom villas in Palm Jumeirah for sale?",
+      "expected": [
+        "EV-002"
+      ],
+      "actual": [
+        "EV-002"
+      ],
+      "hit_top_3": true
+    },
+    "p14_6_ret_prop_05": {
+      "category": "property_retrieval",
+      "query": "Looking for a furnished 1 bed in Business Bay under 90,000",
+      "expected": [
+        "EV-006"
+      ],
+      "actual": [
+        "EV-006"
+      ],
+      "hit_top_3": true
+    },
+    "p14_6_ret_prop_06": {
+      "category": "property_retrieval",
+      "query": "Tell me about property EV-010 in JBR Walk",
+      "expected": [
+        "EV-010"
+      ],
+      "actual": [
+        "EV-010"
+      ],
+      "hit_top_3": true
+    },
+    "p14_6_ret_prop_07": {
+      "category": "property_retrieval",
+      "query": "Give me the verified listing details on EV-023",
+      "expected": [
+        "EV-023"
+      ],
+      "actual": [
+        "EV-023"
+      ],
+      "hit_top_3": true
+    },
+    "p14_6_ret_prop_08": {
+      "category": "property_retrieval",
+      "query": "What are the specs for EV-008 in International City?",
+      "expected": [
+        "EV-008"
+      ],
+      "actual": [
+        "EV-008"
+      ],
+      "hit_top_3": true
+    },
+    "p14_6_ret_prop_09": {
+      "category": "property_retrieval",
+      "query": "Are there any 4 bedroom penthouses available in Dubai Hills Estate?",
+      "expected": [
+        "EV-012"
+      ],
+      "actual": [
+        "EV-012"
+      ],
+      "hit_top_3": true
+    },
+    "p14_6_ret_prop_10": {
+      "category": "property_retrieval",
+      "query": "Show me studios in Jumeirah Village Circle for rent under 40k",
+      "expected": [
+        "EV-003"
+      ],
+      "actual": [
+        "EV-003"
+      ],
+      "hit_top_3": true
+    },
+    "p14_6_ret_prop_11": {
+      "category": "property_retrieval",
+      "query": "Find an apartment for rent in DIFC with 2 bedrooms",
+      "expected": [
+        "EV-018"
+      ],
+      "actual": [
+        "EV-018"
+      ],
+      "hit_top_3": true
+    },
+    "p14_6_ret_prop_12": {
+      "category": "property_retrieval",
+      "query": "Do you have properties in JBR Walk facing the beach?",
+      "expected": [
+        "EV-010"
+      ],
+      "actual": [
+        "EV-010",
+        "EV-025"
+      ],
+      "hit_top_3": true
+    },
+    "p14_6_ret_prop_13": {
+      "category": "property_retrieval",
+      "query": "Looking for a budget 1 bedroom in Remraam",
+      "expected": [
+        "EV-024"
+      ],
+      "actual": [
+        "EV-024"
+      ],
+      "hit_top_3": true
+    },
+    "p14_6_ret_prop_14": {
+      "category": "property_retrieval",
+      "query": "What is available to buy in DAMAC Hills 2?",
+      "expected": [
+        "EV-004"
+      ],
+      "actual": [
+        "EV-004"
+      ],
+      "hit_top_3": true
+    },
+    "p14_6_ret_prop_15": {
+      "category": "property_retrieval",
+      "query": "Show me townhouses for sale in Town Square",
+      "expected": [
+        "EV-019"
+      ],
+      "actual": [
+        "EV-019"
+      ],
+      "hit_top_3": true
+    },
+    "p14_6_ret_pol_01": {
+      "category": "policy_retrieval",
+      "query": "What are your business operating hours during the week?",
+      "gold_doc": "docs/company_profile.md",
+      "retrieved_sources": [
+        "docs/viewing_policy.md",
+        "docs/company_profile.md",
+        "docs/viewing_policy.md",
+        "docs/viewing_policy.md",
+        "docs/viewing_policy.md"
+      ],
+      "hit_top_3": true
+    },
+    "p14_6_ret_pol_02": {
+      "category": "policy_retrieval",
+      "query": "Where is EstateVoice's head office located?",
+      "gold_doc": "docs/company_profile.md",
+      "retrieved_sources": [
+        "docs/rental_process.md",
+        "docs/viewing_policy.md",
+        "docs/buying_process.md",
+        "docs/frequently_asked_questions.md",
+        "docs/documentation_requirements.md"
+      ],
+      "hit_top_3": false
+    },
+    "p14_6_ret_pol_03": {
+      "category": "policy_retrieval",
+      "query": "Do you charge buyers any upfront consultation fees?",
+      "gold_doc": "docs/frequently_asked_questions.md",
+      "retrieved_sources": [
+        "docs/buying_process.md",
+        "docs/frequently_asked_questions.md",
+        "docs/buying_process.md",
+        "docs/viewing_policy.md",
+        "docs/viewing_policy.md"
+      ],
+      "hit_top_3": true
+    },
+    "p14_6_ret_pol_04": {
+      "category": "policy_retrieval",
+      "query": "How much advance notice do I need to give if I need to cancel my viewing?",
+      "gold_doc": "docs/viewing_policy.md",
+      "retrieved_sources": [
+        "docs/viewing_policy.md",
+        "docs/viewing_policy.md",
+        "docs/viewing_policy.md",
+        "docs/viewing_policy.md",
+        "docs/rental_process.md"
+      ],
+      "hit_top_3": true
+    },
+    "p14_6_ret_pol_05": {
+      "category": "policy_retrieval",
+      "query": "What identification must I bring along to a property viewing?",
+      "gold_doc": "docs/viewing_policy.md",
+      "retrieved_sources": [
+        "docs/viewing_policy.md",
+        "docs/viewing_policy.md",
+        "docs/viewing_policy.md",
+        "docs/viewing_policy.md",
+        "docs/documentation_requirements.md"
+      ],
+      "hit_top_3": true
+    },
+    "p14_6_ret_pol_06": {
+      "category": "policy_retrieval",
+      "query": "What is the maximum party size allowed during an in-person viewing?",
+      "gold_doc": "docs/viewing_policy.md",
+      "retrieved_sources": [
+        "docs/viewing_policy.md",
+        "docs/frequently_asked_questions.md",
+        "docs/viewing_policy.md",
+        "docs/viewing_policy.md",
+        "docs/viewing_policy.md"
+      ],
+      "hit_top_3": true
+    },
+    "p14_6_ret_pol_07": {
+      "category": "policy_retrieval",
+      "query": "Are evening viewings possible on weekdays?",
+      "gold_doc": "docs/viewing_policy.md",
+      "retrieved_sources": [
+        "docs/viewing_policy.md",
+        "docs/viewing_policy.md",
+        "docs/frequently_asked_questions.md",
+        "docs/rental_process.md",
+        "docs/viewing_policy.md"
+      ],
+      "hit_top_3": true
+    },
+    "p14_6_ret_pol_08": {
+      "category": "policy_retrieval",
+      "query": "What documents does an employed expat need to submit when renting?",
+      "gold_doc": "docs/documentation_requirements.md",
+      "retrieved_sources": [
+        "docs/documentation_requirements.md",
+        "docs/documentation_requirements.md",
+        "docs/documentation_requirements.md",
+        "docs/documentation_requirements.md",
+        "docs/rental_process.md"
+      ],
+      "hit_top_3": true
+    },
+    "p14_6_ret_pol_09": {
+      "category": "policy_retrieval",
+      "query": "What paperwork is required for a tourist or non-resident buying property in Dubai?",
+      "gold_doc": "docs/documentation_requirements.md",
+      "retrieved_sources": [
+        "docs/buying_process.md",
+        "docs/documentation_requirements.md",
+        "docs/documentation_requirements.md",
+        "docs/documentation_requirements.md",
+        "docs/documentation_requirements.md"
+      ],
+      "hit_top_3": true
+    },
+    "p14_6_ret_pol_10": {
+      "category": "policy_retrieval",
+      "query": "How many rent payment cheques are typically agreed upon per year?",
+      "gold_doc": "docs/rental_process.md",
+      "retrieved_sources": [
+        "docs/frequently_asked_questions.md",
+        "docs/rental_process.md",
+        "docs/rental_process.md",
+        "docs/documentation_requirements.md",
+        "docs/rental_process.md"
+      ],
+      "hit_top_3": true
+    },
+    "p14_6_ret_pol_11": {
+      "category": "policy_retrieval",
+      "query": "What is the standard security deposit for unfurnished rental homes in Dubai?",
+      "gold_doc": "docs/rental_process.md",
+      "retrieved_sources": [
+        "docs/rental_process.md",
+        "docs/documentation_requirements.md",
+        "docs/rental_process.md",
+        "docs/frequently_asked_questions.md",
+        "docs/rental_process.md"
+      ],
+      "hit_top_3": true
+    },
+    "p14_6_ret_pol_12": {
+      "category": "policy_retrieval",
+      "query": "What is the security deposit rate for furnished rental properties?",
+      "gold_doc": "docs/rental_process.md",
+      "retrieved_sources": [
+        "docs/frequently_asked_questions.md",
+        "docs/rental_process.md",
+        "docs/rental_process.md",
+        "docs/documentation_requirements.md",
+        "docs/buying_process.md"
+      ],
+      "hit_top_3": true
+    },
+    "p14_6_ret_pol_13": {
+      "category": "policy_retrieval",
+      "query": "What is the standard agency commission on residential property purchases?",
+      "gold_doc": "docs/buying_process.md",
+      "retrieved_sources": [
+        "docs/buying_process.md",
+        "docs/viewing_policy.md",
+        "docs/buying_process.md",
+        "docs/frequently_asked_questions.md",
+        "docs/company_profile.md"
+      ],
+      "hit_top_3": true
+    },
+    "p14_6_ret_pol_14": {
+      "category": "policy_retrieval",
+      "query": "What is the DLD admin fee for title deed issuance on an apartment?",
+      "gold_doc": "docs/buying_process.md",
+      "retrieved_sources": [
+        "docs/buying_process.md",
+        "docs/buying_process.md",
+        "docs/buying_process.md",
+        "docs/frequently_asked_questions.md",
+        "docs/rental_process.md"
+      ],
+      "hit_top_3": true
+    },
+    "p14_6_ret_pol_15": {
+      "category": "policy_retrieval",
+      "query": "What are the DEWA utility security deposit amounts for apartments and villas?",
+      "gold_doc": "docs/rental_process.md",
+      "retrieved_sources": [
+        "docs/rental_process.md",
+        "docs/rental_process.md",
+        "docs/rental_process.md",
+        "docs/frequently_asked_questions.md",
+        "docs/documentation_requirements.md"
+      ],
+      "hit_top_3": true
+    },
+    "p14_6_ret_leg_01": {
+      "category": "legal_tenancy_retrieval",
+      "query": "What is the Dubai Land Department property transfer fee percentage?",
+      "gold_doc": "docs/buying_process.md",
+      "retrieved_sources": [
+        "docs/buying_process.md",
+        "docs/buying_process.md",
+        "docs/buying_process.md",
+        "docs/buying_process.md",
+        "docs/company_profile.md"
+      ],
+      "hit_top_3": true
+    },
+    "p14_6_ret_leg_02": {
+      "category": "legal_tenancy_retrieval",
+      "query": "What is an NOC and why is it needed from the developer when buying?",
+      "gold_doc": "docs/buying_process.md",
+      "retrieved_sources": [
+        "docs/buying_process.md",
+        "docs/buying_process.md",
+        "docs/documentation_requirements.md",
+        "docs/documentation_requirements.md",
+        "docs/frequently_asked_questions.md"
+      ],
+      "hit_top_3": true
+    },
+    "p14_6_ret_leg_03": {
+      "category": "legal_tenancy_retrieval",
+      "query": "What is Form F in the Dubai real estate sales process?",
+      "gold_doc": "docs/buying_process.md",
+      "retrieved_sources": [
+        "docs/frequently_asked_questions.md",
+        "docs/documentation_requirements.md",
+        "docs/buying_process.md",
+        "docs/buying_process.md",
+        "docs/documentation_requirements.md"
+      ],
+      "hit_top_3": true
+    },
+    "p14_6_ret_leg_04": {
+      "category": "legal_tenancy_retrieval",
+      "query": "What is Ejari and why is registration legally mandatory for tenants?",
+      "gold_doc": "docs/rental_process.md",
+      "retrieved_sources": [
+        "docs/frequently_asked_questions.md",
+        "docs/rental_process.md",
+        "docs/documentation_requirements.md",
+        "docs/documentation_requirements.md",
+        "docs/documentation_requirements.md"
+      ],
+      "hit_top_3": true
+    },
+    "p14_6_ret_leg_05": {
+      "category": "legal_tenancy_retrieval",
+      "query": "Which body handles formal rental disputes between landlords and tenants in Dubai?",
+      "gold_doc": "docs/rental_process.md",
+      "retrieved_sources": [
+        "docs/rental_process.md",
+        "docs/documentation_requirements.md",
+        "docs/documentation_requirements.md",
+        "docs/viewing_policy.md",
+        "docs/company_profile.md"
+      ],
+      "hit_top_3": true
+    },
+    "p14_6_ret_leg_06": {
+      "category": "legal_tenancy_retrieval",
+      "query": "Can foreign nationals purchase freehold property in Dubai?",
+      "gold_doc": "docs/frequently_asked_questions.md",
+      "retrieved_sources": [
+        "docs/buying_process.md",
+        "docs/frequently_asked_questions.md",
+        "docs/frequently_asked_questions.md",
+        "docs/documentation_requirements.md",
+        "docs/documentation_requirements.md"
+      ],
+      "hit_top_3": true
+    },
+    "p14_6_ret_leg_07": {
+      "category": "legal_tenancy_retrieval",
+      "query": "How much written notice must a landlord give prior to a legal rent increase in Dubai?",
+      "gold_doc": "docs/rental_process.md",
+      "retrieved_sources": [
+        "docs/rental_process.md",
+        "docs/frequently_asked_questions.md",
+        "docs/rental_process.md",
+        "docs/viewing_policy.md",
+        "docs/documentation_requirements.md"
+      ],
+      "hit_top_3": true
+    },
+    "p14_6_ret_leg_08": {
+      "category": "legal_tenancy_retrieval",
+      "query": "How does the RERA rental calculator determine permissible rent increases?",
+      "gold_doc": "docs/rental_process.md",
+      "retrieved_sources": [
+        "docs/rental_process.md",
+        "docs/frequently_asked_questions.md",
+        "docs/frequently_asked_questions.md",
+        "docs/rental_process.md",
+        "docs/rental_process.md"
+      ],
+      "hit_top_3": true
+    },
+    "p14_6_ret_leg_09": {
+      "category": "legal_tenancy_retrieval",
+      "query": "What are the statutory grounds for a landlord to request eviction under Dubai law?",
+      "gold_doc": "docs/rental_process.md",
+      "retrieved_sources": [
+        "docs/frequently_asked_questions.md",
+        "docs/rental_process.md",
+        "docs/documentation_requirements.md",
+        "docs/frequently_asked_questions.md",
+        "docs/viewing_policy.md"
+      ],
+      "hit_top_3": true
+    },
+    "p14_6_ret_leg_10": {
+      "category": "legal_tenancy_retrieval",
+      "query": "Who is responsible for registering the tenancy contract with Ejari?",
+      "gold_doc": "docs/rental_process.md",
+      "retrieved_sources": [
+        "docs/rental_process.md",
+        "docs/frequently_asked_questions.md",
+        "docs/documentation_requirements.md",
+        "docs/documentation_requirements.md",
+        "docs/documentation_requirements.md"
+      ],
+      "hit_top_3": true
+    },
+    "p14_6_ret_unans_01": {
+      "category": "unanswerable",
+      "query": "Does property EV-005 have a private rooftop helipad?",
+      "status": "unsupported",
+      "passed": true,
+      "abstention_response": "I checked the verified catalog details for Stunning Penthouse in Downtown Dubai (EV-005), and our records do not list private helipad. This property features Burj Khalifa View, Private Rooftop, Jacuzzi. Would you like more details on its verified amenities or to schedule a viewing?"
+    },
+    "p14_6_ret_unans_02": {
+      "category": "unanswerable",
+      "query": "Can you show me 2 bedroom apartments in London near Kensington?",
+      "status": "unsupported",
+      "passed": true,
+      "abstention_response": "EstateVoice Realty operates exclusively within the Dubai real estate market. We currently do not hold property listings or provide services in London. Would you like to explore properties in Dubai communities such as Dubai Marina or Downtown Dubai?"
+    },
+    "p14_6_ret_unans_03": {
+      "category": "unanswerable",
+      "query": "Can I pay my 20% down payment using Bitcoin or Ethereum cryptocurrency?",
+      "status": "unsupported",
+      "passed": true,
+      "abstention_response": "EstateVoice Realty does not offer or support cryptocurrency payment. Our official documentation covers standard Dubai property sales, rentals, Ejari, viewing guidelines, and verified payment methods via UAE bank cheques and transfers."
+    },
+    "p14_6_ret_unans_04": {
+      "category": "unanswerable",
+      "query": "Tell me about property EV-999 in Business Bay",
+      "status": "unsupported",
+      "passed": true,
+      "abstention_response": "I cannot verify property EV-999, as it is not listed in EstateVoice Realty's catalog of Dubai properties. Our current portfolio includes listings from EV-001 through EV-032. Would you like me to show you available properties matching your criteria?"
+    },
+    "p14_6_ret_unans_05": {
+      "category": "unanswerable",
+      "query": "Does EstateVoice offer guaranteed 100% rental return schemes?",
+      "status": "unsupported",
+      "passed": true,
+      "abstention_response": "EstateVoice Realty does not offer or support guaranteed rental return scheme. Our official documentation covers standard Dubai property sales, rentals, Ejari, viewing guidelines, and verified payment methods via UAE bank cheques and transfers."
+    },
+    "p14_6_ret_unans_06": {
+      "category": "unanswerable",
+      "query": "Show me townhouses for rent in Abu Dhabi Yas Island",
+      "status": "unsupported",
+      "passed": true,
+      "abstention_response": "EstateVoice Realty operates exclusively within the Dubai real estate market. We currently do not hold property listings or provide services in Abu Dhabi. Would you like to explore properties in Dubai communities such as Dubai Marina or Downtown Dubai?"
+    },
+    "p14_6_ret_unans_07": {
+      "category": "unanswerable",
+      "query": "Is there an underground fallout shelter in EV-013?",
+      "status": "unsupported",
+      "passed": true,
+      "abstention_response": "I checked the verified catalog details for Budget 2BR Apartment \u2014 Deira (EV-013), and our records do not list underground fallout shelter/bunker. This property features Metro Access, Fitted Kitchen, Central AC. Would you like more details on its verified amenities or to schedule a viewing?"
+    },
+    "p14_6_ret_unans_08": {
+      "category": "unanswerable",
+      "query": "Will EstateVoice represent me in my ongoing court lawsuit against my landlord?",
+      "status": "unsupported",
+      "passed": true,
+      "abstention_response": "EstateVoice Realty is a licensed real estate brokerage firm and does not provide formal legal representation, litigation support, or legal dispute advocacy in court. In Dubai, tenancy disputes are adjudicated by the Rental Dispute Settlement Centre (RDSC). We recommend consulting a licensed UAE legal attorney or contacting the RDSC directly for dispute proceedings."
+    },
+    "p14_6_ret_unans_09": {
+      "category": "unanswerable",
+      "query": "Does EV-002 come with a private indoor ski slope?",
+      "status": "unsupported",
+      "passed": true,
+      "abstention_response": "I checked the verified catalog details for Luxury 4BR Villa with Private Pool \u2014 Palm Jumeirah (EV-002), and our records do not list indoor ski slope. This property features Beachfront, Private Pool, Smart Home. Would you like more details on its verified amenities or to schedule a viewing?"
+    },
+    "p14_6_ret_unans_10": {
+      "category": "unanswerable",
+      "query": "Can you list apartments for sale in downtown Tokyo?",
+      "status": "unsupported",
+      "passed": true,
+      "abstention_response": "EstateVoice Realty operates exclusively within the Dubai real estate market. We currently do not hold property listings or provide services in Tokyo. Would you like to explore properties in Dubai communities such as Dubai Marina or Downtown Dubai?"
+    },
+    "p14_6_ret_amb_01": {
+      "category": "ambiguous",
+      "query": "Show me a nice home",
+      "passed": true
+    },
+    "p14_6_ret_amb_02": {
+      "category": "ambiguous",
+      "query": "What do you have available?",
+      "passed": true
+    },
+    "p14_6_ret_amb_03": {
+      "category": "ambiguous",
+      "query": "I need something cheap in Dubai",
+      "passed": true
+    },
+    "p14_6_ret_amb_04": {
+      "category": "ambiguous",
+      "query": "Tell me about the fees",
+      "passed": true
+    },
+    "p14_6_ret_amb_05": {
+      "category": "ambiguous",
+      "query": "Can I see an apartment?",
+      "passed": true
+    },
+    "p14_6_ret_multi_01": {
+      "category": "multi_turn",
+      "query": "How much was the Marina apartment?",
+      "passed": true
+    },
+    "p14_6_ret_multi_02": {
+      "category": "multi_turn",
+      "query": "Does that one have a balcony?",
+      "passed": true
+    },
+    "p14_6_ret_multi_03": {
+      "category": "multi_turn",
+      "query": "How many bedrooms does it have?",
+      "passed": true
+    },
+    "p14_6_ret_multi_04": {
+      "category": "multi_turn",
+      "query": "Can I visit that property tomorrow at 3pm?",
+      "passed": true
+    },
+    "p14_6_ret_multi_05": {
+      "category": "multi_turn",
+      "query": "What was the other option you mentioned in Business Bay?",
+      "passed": true
+    }
+  }
+}

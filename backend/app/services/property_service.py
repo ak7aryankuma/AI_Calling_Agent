@@ -7,6 +7,7 @@ for Phase 2.
 """
 
 import json
+import re
 from pathlib import Path
 from typing import List, Optional
 
@@ -135,6 +136,113 @@ def search_properties(filters: PropertyFilter) -> List[Property]:
             deduped.append(p)
 
     return deduped
+
+
+# ---------------------------------------------------------------------------
+# Query Normalization & Hybrid Candidate Reranking (Phase 14.7)
+# ---------------------------------------------------------------------------
+
+QUERY_SYNONYMS = {
+    r"\bflat\b|\bflats\b": "apartment",
+    r"\bhome\b|\bhomes\b|\bhouse\b|\bhouses\b": "villa",
+    r"\bbr\b|\bbed\b|\bbeds\b": "bedroom",
+    r"\bchiller free\b": "chiller included ac included",
+    r"\bpet friendly\b|\bpets allowed\b": "pets allowed",
+    r"\bsea view\b|\bocean view\b": "sea view marina view water view",
+    r"\bprivate pool\b|\bprivate swimming pool\b": "private pool",
+    r"\bmaid\b|\bmaid's room\b|\bmaids room\b": "maid room",
+}
+
+
+def normalize_property_query(query: str) -> str:
+    """Normalizes natural language search queries with standard real estate synonyms."""
+    q_norm = query.lower().strip()
+    for pattern, repl in QUERY_SYNONYMS.items():
+        q_norm = re.sub(pattern, repl, q_norm)
+    return q_norm
+
+
+def hybrid_search_properties(
+    filters: PropertyFilter,
+    query: Optional[str] = None,
+    limit: int = 5,
+) -> List[Property]:
+    """
+    Hybrid property search combining structured attribute filtering
+    with deterministic feature/amenity scoring and exact-code matching.
+    
+    Order of preference in deterministic reranking:
+    1. Exact Property Code Match (e.g. "EV-001")
+    2. Exact Hard Filter Match
+    3. Soft/Unstructured Feature Score (e.g. "sea view", "pet friendly", "private pool")
+    4. Price Proximity to target budget
+    5. Deterministic tie-break by property_id
+    """
+    # Step 1: Run structured filtering on core constraints
+    candidates = search_properties(filters)
+
+    if not query or not query.strip():
+        # Default sort by price ascending, tie-break by property_id
+        candidates.sort(key=lambda p: (p.price, p.property_id))
+        return candidates[:limit]
+
+    norm_q = normalize_property_query(query)
+    tokens = set(re.findall(r"\w+", norm_q))
+
+    # Extract explicit ID from query if present
+    code_match = re.search(r"\bEV[\s\-]*0*(\d{1,4})\b", query, re.IGNORECASE)
+    exact_code = f"EV-{int(code_match.group(1)):03d}" if code_match else None
+
+    # Step 2: Score candidates deterministically
+    scored_candidates = []
+    target_price = filters.max_price or filters.min_price
+
+    for prop in candidates:
+        score = 0.0
+
+        # Exact code match gets maximum priority
+        if exact_code and prop.property_id == exact_code:
+            score += 1000.0
+
+        # Combine text fields for feature & keyword scoring
+        features_str = " ".join(prop.property_features).lower()
+        amenities_str = " ".join(getattr(prop, "amenities", []) or []).lower()
+        desc_str = (prop.description or "").lower()
+        title_str = prop.title.lower()
+        loc_str = prop.location.lower()
+        all_text = f"{title_str} {loc_str} {features_str} {amenities_str} {desc_str}"
+
+        # Soft feature matches
+        for token in tokens:
+            if token in ("and", "or", "in", "for", "with", "the", "a", "an", "dubai"):
+                continue
+            if token in all_text:
+                score += 5.0
+            if token in features_str or token in amenities_str:
+                score += 10.0  # Higher weight for explicit feature tags
+
+        # Special phrases
+        if "sea view" in norm_q and ("sea view" in all_text or "water view" in all_text or "marina view" in all_text):
+            score += 20.0
+        if "pet friendly" in norm_q and "pet" in all_text:
+            score += 20.0
+        if "maid" in norm_q and "maid" in all_text:
+            score += 20.0
+        if "private pool" in norm_q and "private pool" in all_text:
+            score += 20.0
+        if "chiller free" in norm_q and "chiller" in all_text:
+            score += 20.0
+
+        # Proximity penalty if target price specified
+        price_dist = 0.0
+        if target_price:
+            price_dist = abs(prop.price - target_price)
+
+        scored_candidates.append((score, -price_dist, prop.property_id, prop))
+
+    # Step 3: Deterministic sort: highest score first, closest price, tie-break by property_id
+    scored_candidates.sort(key=lambda x: (x[0], x[1], x[2]), reverse=True)
+    return [item[3] for item in scored_candidates[:limit]]
 
 
 # ---------------------------------------------------------------------------

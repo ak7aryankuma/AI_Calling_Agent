@@ -48,14 +48,22 @@ Analyze the user's message in the context of recent conversation history and ret
 Allowed intents:
 - "property_search": User wants to find or filter properties (e.g., "show me 2-bedroom flats in Marina", "apartments for rent under 100k").
 - "property_details": User asks about a specific property by ID or reference (e.g., "tell me about EV-001", "tell me more about it").
+- "property_comparison": User wants to compare two or more properties or options (e.g., "compare the first and second one").
 - "property_availability": User asks if a specific property is vacant/available.
 - "property_pricing": User asks about the price or cost of a property.
 - "location_recommendation": User asks for recommendations of neighborhoods or areas in Dubai (e.g., "where should a family live?").
 - "buying_procedure": User asks how to purchase property in Dubai, mortgages, fees, or DLD procedures.
 - "rental_procedure": User asks how to rent in Dubai, Ejari, DEWA, cheques, or tenancy rules.
-- "company_policy": User asks about viewing rules, cancellation policy, documentation requirements, or agency profile.
+- "policy_question": User asks about viewing rules, cancellation policy, documentation requirements, or agency profile.
+- "legal_tenancy_question": User asks about Dubai tenancy laws, eviction rules, RERA rent index, RDSC disputes, or statutory rights.
+- "appointment_booking": User wants to schedule or book a viewing or appointment.
+- "appointment_check": User wants to check or inspect an existing appointment.
+- "appointment_reschedule": User wants to change or reschedule an existing appointment.
+- "appointment_cancel": User wants to cancel an appointment.
+- "customer_collection": User provides contact info (name, phone, email) or answers consent questions.
 - "combined_request": User asks both to search/view properties AND for procedure/policy advice (e.g., "Find an apartment in Marina and tell me what documents I need to rent it").
 - "clarification_required": User's request is too vague to search without guessing (e.g., "I want to buy a house" without any location, type, or budget).
+- "unsupported_request": User asks for properties outside Dubai, court litigation representation, or unverifiable claims.
 - "general_conversation": Greetings, thanks, polite pleasantries, or off-topic chat (e.g., "hello", "thank you", "who are you").
 
 JSON Schema to output:
@@ -73,7 +81,14 @@ JSON Schema to output:
     "furnished": <boolean or null>
   },
   "knowledge_query": "<query string for RAG if intent requires company knowledge, else null>",
-  "missing_information": ["<list of missing critical fields if clarification_required, else empty []>"]
+  "missing_information": ["<list of missing critical fields if clarification_required, else empty []>"],
+  "entities": {
+    "name": "<extracted contact name or null>",
+    "phone": "<extracted phone number or null>",
+    "email": "<extracted email or null>",
+    "appointment_date": "<e.g. tomorrow, 2026-11-26 or null>",
+    "appointment_time": "<e.g. 15:00 or null>"
+  }
 }
 
 Output ONLY the raw JSON string. Do not include markdown code blocks, prefixes, or suffixes.

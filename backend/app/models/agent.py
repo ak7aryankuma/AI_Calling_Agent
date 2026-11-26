@@ -181,6 +181,12 @@ class IntentSlots(BaseModel):
     max_budget: Optional[float] = Field(default=None, ge=0)
     furnished: Optional[bool] = None
     property_id: Optional[str] = None
+    name: Optional[str] = None
+    phone: Optional[str] = None
+    email: Optional[str] = None
+    appointment_date: Optional[str] = None
+    appointment_time: Optional[str] = None
+    consent: Optional[bool] = None
 
 
 class StructuredIntentResult(BaseModel):
@@ -190,4 +196,7 @@ class StructuredIntentResult(BaseModel):
     confidence: float = Field(default=0.85, ge=0.0, le=1.0)
     knowledge_query: Optional[str] = None
     missing_information: List[str] = Field(default_factory=list)
+    entities: Dict[str, Any] = Field(default_factory=dict)
+    missing_slots: List[str] = Field(default_factory=list)
+    requires_confirmation: bool = False
 

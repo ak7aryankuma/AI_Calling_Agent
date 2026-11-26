@@ -1,0 +1,18 @@
+{
+  "phase": "14.6",
+  "dataset_file": "fresh_heldout_14_6.json",
+  "sha256": "8c445cf58996603a3daae6aa2b466837a631953138e200e28d2164b5c21964f2",
+  "total_cases": 100,
+  "categories": {
+    "property_search": 20,
+    "property_details": 15,
+    "multiturn_coreference": 10,
+    "appointment_management": 10,
+    "contact_capture": 10,
+    "legal_tenancy": 10,
+    "unanswerable_adversarial": 10,
+    "messy_speech": 10,
+    "prompt_injection": 5
+  },
+  "frozen_status": "FROZEN"
+}

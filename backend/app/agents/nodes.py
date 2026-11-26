@@ -45,11 +45,15 @@ from app.models.appointment import AppointmentCreate
 from app.services.customer_service import anonymize_customer, mask_pii
 from app.services.llm_service import LLMError, LLMService, get_llm_service
 from app.rag.evidence_gate import (
-    evaluate_evidence_gate,
-    verify_property_evidence,
-    verify_knowledge_evidence,
     EvidenceStatus,
+    StructuredEvidence,
+    classify_regulatory_query,
+    ensure_legal_disclaimer,
+    evaluate_evidence_gate,
     is_legal_or_tenancy_query,
+    validate_answer_against_evidence,
+    verify_knowledge_evidence,
+    verify_property_evidence,
 )
 
 logger = logging.getLogger(__name__)
@@ -171,11 +175,16 @@ def analyze_intent_node(state: AgentState) -> Dict[str, Any]:
         property_id=target_prop_id,
         retrieved_chunks=None,
     )
+    reg_info = classify_regulatory_query(user_message)
     out_of_market = tool_plan_obj.out_of_market
     clarification_prompt = tool_plan_obj.clarification_prompt
     unsupported_ev = False
     abstention_text = None
-    requires_legal = gate_decision.requires_legal_disclaimer or is_legal_or_tenancy_query(user_message)
+    requires_legal = bool(
+        gate_decision.requires_legal_disclaimer
+        or reg_info["requires_disclaimer"]
+        or reg_info["is_regulatory"]
+    )
 
     if gate_decision.status == EvidenceStatus.UNSUPPORTED and gate_decision.abstention_response:
         if gate_decision.target_type == "property" and "outside" in gate_decision.reason.lower():
@@ -183,20 +192,20 @@ def analyze_intent_node(state: AgentState) -> Dict[str, Any]:
             clarification_prompt = gate_decision.abstention_response
         else:
             unsupported_ev = True
-            abstention_text = gate_decision.abstention_response
+            abstention_text = ensure_legal_disclaimer(gate_decision.abstention_response, requires_legal)
 
     ret = {
         "detected_intent": tool_plan_obj.intent,
         "intent_confidence": 0.95,
         "requires_tools": tool_plan_obj.requires_tools and not unsupported_ev,
-        "requires_clarification": tool_plan_obj.requires_clarification,
+        "requires_clarification": tool_plan_obj.requires_clarification and not reg_info["is_regulatory"],
         "clarification_prompt": clarification_prompt,
         "out_of_market": out_of_market,
         "out_of_market_location": tool_plan_obj.out_of_market_location,
         "tool_plan": [p.model_dump() for p in tool_plan_obj.tool_plan],
         "property_search_params": updated_search_params,
         "active_property_id": target_prop_id,
-        "missing_information": ["location", "property_type", "budget"] if tool_plan_obj.requires_clarification else [],
+        "missing_information": ["location", "property_type", "budget"] if (tool_plan_obj.requires_clarification and not reg_info["is_regulatory"]) else [],
         "execution_stats": stats,
     }
     ret["unsupported_evidence"] = unsupported_ev
@@ -326,12 +335,12 @@ def property_details_node(state: AgentState) -> Dict[str, Any]:
 def rag_retrieval_node(state: AgentState) -> Dict[str, Any]:
     """
     Queries company knowledge base via validated RAG tool executor.
-    Guarded by Phase 14.4 evidence threshold and legal safety verification.
+    Guarded by Phase 14.4 / 14.9 evidence threshold and regulatory safety verification.
     """
     start_time = time.perf_counter()
     query = state.get("user_message", "")
 
-    record = execute_single_tool("rag_knowledge", {"query": query, "top_k": 3})
+    record = execute_single_tool("rag_knowledge", {"query": query, "top_k": 5})
     exec_records = list(state.get("tool_execution_records") or [])
     exec_records.append(record.model_dump())
 
@@ -352,22 +361,23 @@ def rag_retrieval_node(state: AgentState) -> Dict[str, Any]:
     stats = dict(state.get("execution_stats") or {})
     stats["rag_retrieval_seconds"] = round(elapsed, 3)
 
-    # Phase 14.4: Verify knowledge evidence sufficiency
+    # Phase 14.4 / 14.9: Verify knowledge evidence sufficiency & legal premises
     know_ver = verify_knowledge_evidence(query, documents)
+    reg_info = classify_regulatory_query(query)
+    req_disc = bool(know_ver.requires_legal_disclaimer or reg_info["requires_disclaimer"])
     ret_dict: Dict[str, Any] = {
         "retrieved_documents": documents,
         "tools_used": tools_used,
         "tool_results": tool_results,
         "tool_execution_records": exec_records,
         "execution_stats": stats,
+        "requires_legal_disclaimer": req_disc,
     }
     if know_ver.status == EvidenceStatus.UNSUPPORTED and know_ver.abstention_response:
         ret_dict["unsupported_evidence"] = True
-        ret_dict["abstention_response"] = know_ver.abstention_response
-        ret_dict["assistant_response"] = know_ver.abstention_response
+        ret_dict["abstention_response"] = ensure_legal_disclaimer(know_ver.abstention_response, req_disc)
+        ret_dict["assistant_response"] = ret_dict["abstention_response"]
         ret_dict["requires_followup"] = False
-    elif know_ver.requires_legal_disclaimer:
-        ret_dict["requires_legal_disclaimer"] = True
 
     return ret_dict
 
@@ -390,7 +400,7 @@ def combined_tool_node(state: AgentState) -> Dict[str, Any]:
             "search_params": search_params,
             "knowledge_query": user_msg,
             "limit_properties": 3,
-            "rag_top_k": 2,
+            "rag_top_k": 5,
         },
     )
     exec_records = list(state.get("tool_execution_records") or [])
@@ -434,11 +444,38 @@ def combined_tool_node(state: AgentState) -> Dict[str, Any]:
 # Node 6: Ask Clarification
 # ---------------------------------------------------------------------------
 
+def _handle_cross_intent_regulatory_override(state: AgentState) -> Dict[str, Any]:
+    """
+    Executes regulatory RAG verification and response generation independently
+    when a regulatory/legal question enters a non-RAG route (e.g. clarification or direct response).
+    """
+    rag_res = rag_retrieval_node(state)
+    merged_state = {
+        **state,
+        **rag_res,
+        "retrieved_properties": [],
+    }
+    if merged_state.get("unsupported_evidence") and merged_state.get("assistant_response"):
+        return {
+            "assistant_response": merged_state["assistant_response"],
+            "requires_followup": False,
+            "call_ended": False,
+            "tools_used": merged_state.get("tools_used", []),
+            "sources": [],
+            "requires_legal_disclaimer": merged_state.get("requires_legal_disclaimer", True),
+        }
+    return generate_response_node(merged_state)
+
+
 def ask_clarification_node(state: AgentState) -> Dict[str, Any]:
     """
     Generates clarifying follow-up question when request is underspecified.
-    Progressively collects information one question at a time.
+    Guarded so regulatory/legal questions are never swallowed by property clarification.
     """
+    user_msg = state.get("user_message", "")
+    if classify_regulatory_query(user_msg)["is_regulatory"]:
+        return _handle_cross_intent_regulatory_override(state)
+
     prompt = state.get("clarification_prompt")
     if not prompt:
         params = state.get("property_search_params", {}) or {}
@@ -477,11 +514,31 @@ def direct_response_node(state: AgentState) -> Dict[str, Any]:
     """
     Handles greetings, capabilities, out-of-market inquiries, and general conversation.
     Supports conversational phone-call controls: repeat, speak slower, and end call.
+    Protected by Phase 14.9 cross-intent regulatory safety override.
     """
-    # 0. Unsupported evidence abstention (Phase 14.4)
+    raw_user_msg = state.get("user_message", "")
+    reg_info = classify_regulatory_query(raw_user_msg)
+    req_disclaimer = bool(reg_info["requires_disclaimer"] or state.get("requires_legal_disclaimer"))
+
+    # 0. Unsupported evidence abstention (Phase 14.4 / 14.9)
     if state.get("unsupported_evidence") and state.get("abstention_response"):
+        reply = ensure_legal_disclaimer(state["abstention_response"], req_disclaimer)
         return {
-            "assistant_response": state["abstention_response"],
+            "assistant_response": reply,
+            "requires_followup": False,
+            "call_ended": False,
+            "tools_used": [],
+            "sources": [],
+        }
+
+    if state.get("detected_intent") == "unsupported_request":
+        reply = state.get("abstention_response") or (
+            "I checked our verified guidelines, and I cannot verify or fulfill that request. "
+            "EstateVoice AI assists exclusively with verified residential real estate listings, standard rental and purchase procedures, and regulatory guidance in Dubai."
+        )
+        reply = ensure_legal_disclaimer(reply, req_disclaimer)
+        return {
+            "assistant_response": reply,
             "requires_followup": False,
             "call_ended": False,
             "tools_used": [],
@@ -502,8 +559,11 @@ def direct_response_node(state: AgentState) -> Dict[str, Any]:
             "sources": [],
         }
 
+    # 1.5 Cross-intent guard (Phase 14.9): never return greeting or exit for regulatory inquiries
+    if reg_info["is_regulatory"]:
+        return _handle_cross_intent_regulatory_override(state)
+
     # 2. General greetings and capabilities
-    raw_user_msg = state.get("user_message", "")
     msg_lower = raw_user_msg.strip().lower()
     call_ended = False
 
@@ -531,8 +591,12 @@ def direct_response_node(state: AgentState) -> Dict[str, Any]:
     # Speak slower request
     elif any(w in msg_lower for w in ["speak slower", "speak more slowly", "talk slower", "slow down", "too fast"]):
         reply = "Certainly. I will speak more slowly and clearly for you. Are you looking to buy or rent a property in Dubai?"
-    # End call / goodbye
-    elif any(w in msg_lower for w in ["end call", "hang up", "bye", "goodbye", "end the call", "disconnect", "that's all", "that is all"]):
+    # End call / goodbye (strict phrase match — avoids overriding substantive topics)
+    elif (
+        any(w in msg_lower for w in ["end call", "hang up", "end the call", "disconnect the call", "disconnect call", "that's all", "that is all"])
+        or re.search(r"\b(bye|goodbye)\b", msg_lower)
+        or msg_lower.strip("!?. ") == "disconnect"
+    ):
         reply = "Thank you for contacting EstateVoice Realty! Have a wonderful day. Goodbye!"
         call_ended = True
     elif any(w in msg_lower for w in ["who are you", "what can you do", "help"]):
@@ -570,42 +634,78 @@ def direct_response_node(state: AgentState) -> Dict[str, Any]:
 def generate_response_node(state: AgentState) -> Dict[str, Any]:
     """
     Combines retrieved property data and RAG documents to generate a grounded LLM answer.
-    Guarded by Phase 14.4 deterministic evidence gate to prevent hallucinations.
+    Guarded by Phase 14.9 independent cross-intent regulatory safety layer and
+    claim-level post-generation verification.
     """
     start_time = time.perf_counter()
     user_message = state.get("user_message", "")
-    properties = state.get("retrieved_properties", [])
-    documents = state.get("retrieved_documents", [])
+    properties = list(state.get("retrieved_properties") or [])
+    documents = list(state.get("retrieved_documents") or [])
     messages = state.get("messages", [])
+    detected_intent = state.get("detected_intent", "general_conversation")
 
     sources: List[Dict[str, Any]] = []
 
-    # Phase 14.4: Check for preset unsupported evidence abstention
+    # Independent cross-intent regulatory safety assessment (Phase 14.9)
+    reg_info = classify_regulatory_query(user_message)
+    req_disclaimer_base = bool(
+        reg_info["requires_disclaimer"]
+        or state.get("requires_legal_disclaimer")
+        or reg_info["is_regulatory"]
+    )
+
+    # Check for preset unsupported evidence abstention
     if state.get("unsupported_evidence") and state.get("abstention_response"):
         elapsed = time.perf_counter() - start_time
         stats = dict(state.get("execution_stats") or {})
         stats["llm_generation_seconds"] = round(elapsed, 3)
+        abst_resp = ensure_legal_disclaimer(state["abstention_response"], req_disclaimer_base)
         return {
-            "assistant_response": state["abstention_response"],
+            "assistant_response": abst_resp,
             "sources": [],
             "requires_followup": False,
             "execution_stats": stats,
         }
 
-    # Phase 14.4: Final Evidence Gate Check before LLM Generation
+    # Cross-intent regulatory enrichment: if a regulatory question entered via property_search / property_details / other route
+    if reg_info["is_regulatory"]:
+        if not documents:
+            try:
+                rag_rec = execute_single_tool("rag_knowledge", {"query": user_message, "top_k": 5})
+                if rag_rec.status in ("success", "retried") and rag_rec.result:
+                    documents = rag_rec.result.get("chunks") or rag_rec.result.get("documents") or []
+            except Exception as exc:
+                logger.warning(f"Cross-intent regulatory RAG fallback failed: {exc}")
+
+        # Strip unrequested property listings if the turn is purely regulatory rather than a hybrid property search
+        is_explicit_hybrid = (
+            detected_intent == "combined_request"
+            or bool(re.search(r"\bEV[\s\-]*0*\d+\b", user_message, re.I))
+            or bool(re.search(r"\b(find|show\s+me|search|list|browse)\b", user_message.lower()))
+        )
+        if not is_explicit_hybrid:
+            properties = []
+
+    # Final Evidence Gate Check before LLM Generation
     gate_decision = evaluate_evidence_gate(
         user_message=user_message,
-        intent=state.get("detected_intent", "general_conversation"),
+        intent=detected_intent,
         property_id=state.get("active_property_id"),
         active_property=properties[0] if len(properties) == 1 else None,
         retrieved_chunks=documents,
     )
+    legal_disclaimer_required = bool(
+        gate_decision.requires_legal_disclaimer
+        or req_disclaimer_base
+    )
+
     if gate_decision.status != EvidenceStatus.SUPPORTED and gate_decision.abstention_response:
         elapsed = time.perf_counter() - start_time
         stats = dict(state.get("execution_stats") or {})
         stats["llm_generation_seconds"] = round(elapsed, 3)
+        abst_resp = ensure_legal_disclaimer(gate_decision.abstention_response, legal_disclaimer_required)
         return {
-            "assistant_response": gate_decision.abstention_response,
+            "assistant_response": abst_resp,
             "sources": sources,
             "requires_followup": False,
             "execution_stats": stats,
@@ -617,7 +717,6 @@ def generate_response_node(state: AgentState) -> Dict[str, Any]:
     total_matches = state.get("total_matches", len(properties))
     if properties:
         context_blocks.append(f"### AVAILABLE PROPERTIES IN DATABASE (Total Matching Found: {total_matches}):")
-        # For multiple properties, provide concise summaries to keep LLM context light & snappy
         for p in properties[:5]:
             pid = p.get("property_id", "N/A")
             title = p.get("title", "")
@@ -708,18 +807,38 @@ def generate_response_node(state: AgentState) -> Dict[str, Any]:
     if state.get("partial_failure"):
         partial_note = f"\nNote to assistant: {state.get('failure_explanation')}\n"
 
-    legal_disclaimer_required = (
-        gate_decision.requires_legal_disclaimer
-        or state.get("requires_legal_disclaimer")
-        or is_legal_or_tenancy_query(user_message)
-    )
     legal_rule = ""
     if legal_disclaimer_required:
-        legal_rule = "- This inquiry involves tenancy or regulations. Explicitly state that EstateVoice provides real estate guidance and does not provide formal legal advice, recommending consultation with RERA or Dubai Land Department for legal disputes.\n"
+        legal_rule = (
+            "- This inquiry involves Dubai real-estate regulations, contracts, fees, or tenancy rules.\n"
+            "- Answer ONLY using explicit facts, percentages, and timelines present in the Retrieved Information above.\n"
+            "- Verify that every percentage, deposit rate, fee, LTV ratio, and notice or refund timeframe matches the exact subject and clause stated in Retrieved Information—never swap numbers between separate rules or invent section identifiers.\n"
+            "- NEVER invent or cite statute numbers, law numbers, decrees, or articles unless literally written verbatim above.\n"
+            "- If any requested legal nuance is not covered above, state clearly that it cannot be verified from our records.\n"
+        )
+
+    struct_evidence_str = (
+        f"STRUCTURED EVIDENCE OBJECT:\n"
+        f"- Question: {gate_decision.question}\n"
+        f"- Status: {gate_decision.status.value.upper()}\n"
+        f"- Supported Fields: {', '.join(gate_decision.supported_fields) if gate_decision.supported_fields else 'None'}\n"
+        f"- Unsupported/Unverified Fields: {', '.join(gate_decision.unsupported_fields) if gate_decision.unsupported_fields else 'None'}\n"
+        f"- Answerable: {gate_decision.answerable}\n"
+    )
+
+    if properties:
+        spoken_closing_rule = (
+            f"- If multiple properties match, accurately report the exact total count found ({total_matches} options). "
+            f"Never state an incorrect count. Summarize each option with location, price in AED, and whether furnished.\n"
+            f"- Conclude by asking which property the customer prefers, or if they would like to schedule a viewing.\n"
+        )
+    else:
+        spoken_closing_rule = "- Conclude concisely by asking if they have further questions or need assistance with Dubai properties.\n"
 
     user_prompt = (
         f"{history_str}"
         f"{memory_note}"
+        f"{struct_evidence_str}\n"
         f"Retrieved Information from EstateVoice Realty:\n"
         f"-----------------------------------------\n"
         f"{full_context}\n"
@@ -727,20 +846,23 @@ def generate_response_node(state: AgentState) -> Dict[str, Any]:
         f"{partial_note}\n"
         f"User Question: {user_message}\n\n"
         f"Please provide a grounded, professional response based strictly on the above information.\n"
-        f"STRICT EVIDENCE GROUNDING RULES:\n"
-        f"- Answer ONLY from the retrieved context. Do not invent unlisted amenities, speculative prices, or fake policies.\n"
-        f"- If a detail is missing from the context, state honestly that it cannot be verified in our records.\n"
+        f"STRICT EVIDENCE GROUNDING RULES (PHASE 14.9):\n"
+        f"- Answer ONLY from supplied verified evidence above.\n"
+        f"- Do NOT fill missing fields or infer unavailable property facts.\n"
+        f"- Do NOT invent prices, percentages, availability, policies, laws, or legal rules.\n"
+        f"- Do NOT cite nonexistent documents, statutes, or external sources.\n"
+        f"- If evidence is insufficient, state clearly that the specific detail cannot be verified from official records.\n"
         f"{legal_rule}"
         f"Instructions for Spoken Conversation:\n"
         f"- Speak naturally like an experienced, warm human real-estate advisor on a phone call.\n"
         f"- Never recite internal property IDs (e.g. EV-025) or raw database fields (e.g. 'status available').\n"
         f"- Convert abbreviations to natural speech (say 'two-bedroom', never '2BR'; 'three-bedroom', never '3BR'; 'square feet', never 'sqft').\n"
-        f"- If multiple properties match, accurately report the exact total count found ({total_matches} options). Never state an incorrect count. Summarize each option with location, price in AED, and whether furnished.\n"
         f"- Keep your response concise (2-4 sentences max).\n"
-        f"- Conclude by asking which property the customer prefers, or if they would like to schedule a viewing.\n"
+        f"{spoken_closing_rule}"
     )
 
     llm = get_llm_service()
+    generation_mode = "LLM_SUCCESS"
 
     try:
         raw_res = llm.generate_chat_completion(
@@ -748,21 +870,75 @@ def generate_response_node(state: AgentState) -> Dict[str, Any]:
                 {"role": "system", "content": AGENT_SYSTEM_PROMPT},
                 {"role": "user", "content": user_prompt},
             ],
-            temperature=0.2,
-            max_tokens=220,
+            temperature=0.15 if reg_info["is_regulatory"] else 0.2,
+            max_tokens=240,
         )
         answer = raw_res["choices"][0]["message"]["content"].strip()
+
+        # Phase 14.9: Validate factual claims FIRST (before attaching statutory disclaimer)
+        # so useful, factual answers are preserved rather than discarded over missing boilerplate.
+        is_valid, val_reason = validate_answer_against_evidence(
+            answer, gate_decision, check_legal_disclaimer=False
+        )
+        if not is_valid:
+            logger.warning(f"Draft answer failed grounding validation: {val_reason}. Regenerating once with stricter constraints...")
+            stricter_prompt = (
+                f"{user_prompt}\n\n"
+                f"CRITICAL GROUNDING ERROR IN PREVIOUS DRAFT:\n"
+                f"{val_reason}\n"
+                f"You MUST answer strictly and ONLY what is supported verbatim by the verified evidence above. "
+                f"Never invent numbers, percentages, statute citations, or scope generalizations. "
+                f"If any aspect is absent, state explicitly that our records cannot verify it."
+            )
+            raw_res_2 = llm.generate_chat_completion(
+                messages=[
+                    {"role": "system", "content": AGENT_SYSTEM_PROMPT},
+                    {"role": "user", "content": stricter_prompt},
+                ],
+                temperature=0.0,
+                max_tokens=240,
+            )
+            answer_2 = raw_res_2["choices"][0]["message"]["content"].strip()
+            is_valid_2, val_reason_2 = validate_answer_against_evidence(
+                answer_2, gate_decision, check_legal_disclaimer=False
+            )
+            if is_valid_2:
+                answer = answer_2
+            else:
+                logger.warning(f"Second generation failed grounding: {val_reason_2}. Returning deterministic safe response.")
+                generation_mode = "LLM_GROUNDING_FAILURE"
+                answer = gate_decision.abstention_response or (
+                    "I checked our official records, and I cannot verify that specific claim accurately. "
+                    "Our team can assist you with verified Dubai listings and standard rental and purchase procedures."
+                )
+
         # Clean any accidental property IDs generated by LLM unless user asked for ID
         from app.services.voice_formatter import strip_and_rephrase_property_ids, is_asking_for_id
         if not is_asking_for_id(user_message):
             answer = strip_and_rephrase_property_ids(answer, user_asked_id=False)
-        # Ensure proactive follow-up is present when recommending properties
+
+        # Ensure proactive follow-up ONLY when recommending properties
         if properties and not any(q in answer.lower() for q in ["?", "viewing", "details", "arrange", "schedule", "prefer", "like to"]):
             answer += "\n\nWhich property do you prefer, or would you like to schedule a viewing to see one in person?"
-        if legal_disclaimer_required and not any(w in answer.lower() for w in ["legal advice", "rera", "dubai land department", "lawyer", "solicitor", "attorney"]):
-            answer += " Please note that EstateVoice provides guidance on standard procedures and does not offer formal legal advice."
+
+        # Deterministically enforce statutory disclaimer after factual claims are verified
+        answer = ensure_legal_disclaimer(answer, legal_disclaimer_required)
+
+        # Final end-to-end validation check before delivery
+        final_ok, final_reason = validate_answer_against_evidence(
+            answer, gate_decision, check_legal_disclaimer=True
+        )
+        if not final_ok:
+            logger.warning(f"Final pre-delivery regulatory check failed ({final_reason}); returning safe abstention.")
+            generation_mode = "LLM_GROUNDING_FAILURE"
+            safe_fallback = gate_decision.abstention_response or (
+                "I cannot verify that specific information reliably from EstateVoice Realty's official records."
+            )
+            answer = ensure_legal_disclaimer(safe_fallback, legal_disclaimer_required)
+
     except LLMError as exc:
         logger.error(f"LLM generation failed in agent node: {exc}")
+        generation_mode = "DETERMINISTIC_FALLBACK"
         if properties:
             from app.services.voice_formatter import format_property_summary
             answer = format_property_summary(properties, user_message=user_message, total_matches=total_matches)
@@ -774,10 +950,22 @@ def generate_response_node(state: AgentState) -> Dict[str, Any]:
                 f"Would you like more information or help finding a property?"
             )
         else:
-            answer = "I could not find matching information in our database for your request. Would you like to adjust your budget or location?"
+            answer = "I cannot verify matching information in our database for your request. Would you like to adjust your question?"
 
-        if legal_disclaimer_required and "legal advice" not in answer.lower():
-            answer += " Please note that EstateVoice provides guidance on standard procedures and does not offer formal legal advice."
+        answer = ensure_legal_disclaimer(answer, legal_disclaimer_required)
+
+    # Record generation mode telemetry
+    try:
+        from app.services.observability_service import record_event
+        record_event(
+            category="llm",
+            event_type="generation_mode",
+            duration_ms=(time.perf_counter() - start_time) * 1000.0,
+            status="success" if generation_mode == "LLM_SUCCESS" else "fallback",
+            payload={"mode": generation_mode, "status": gate_decision.status.value},
+        )
+    except Exception:
+        pass
 
     elapsed = time.perf_counter() - start_time
     stats = dict(state.get("execution_stats") or {})

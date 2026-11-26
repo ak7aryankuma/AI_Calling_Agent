@@ -1,0 +1,486 @@
+[
+  {
+    "id": "p14_6_ret_prop_01",
+    "category": "property_retrieval",
+    "query": "Can you find me a 2 bedroom apartment in Dubai Marina for rent under 120k?",
+    "target_type": "property",
+    "expected_property_ids": ["EV-001"],
+    "filters": {"location": "Dubai Marina", "bedrooms": 2, "transaction_type": "rent", "max_price": 120000}
+  },
+  {
+    "id": "p14_6_ret_prop_02",
+    "category": "property_retrieval",
+    "query": "I am looking for a luxury penthouse in Downtown Dubai to buy",
+    "target_type": "property",
+    "expected_property_ids": ["EV-005"],
+    "filters": {"location": "Downtown Dubai", "property_type": "penthouse", "transaction_type": "buy"}
+  },
+  {
+    "id": "p14_6_ret_prop_03",
+    "category": "property_retrieval",
+    "query": "Show me 3 bedroom villas in Arabian Ranches for sale",
+    "target_type": "property",
+    "expected_property_ids": ["EV-014"],
+    "filters": {"location": "Arabian Ranches 3", "property_type": "villa", "bedrooms": 3, "transaction_type": "buy"}
+  },
+  {
+    "id": "p14_6_ret_prop_04",
+    "category": "property_retrieval",
+    "query": "Do you have any 4 bedroom villas in Palm Jumeirah for sale?",
+    "target_type": "property",
+    "expected_property_ids": ["EV-002"],
+    "filters": {"location": "Palm Jumeirah", "property_type": "villa", "bedrooms": 4, "transaction_type": "buy"}
+  },
+  {
+    "id": "p14_6_ret_prop_05",
+    "category": "property_retrieval",
+    "query": "Looking for a furnished 1 bed in Business Bay under 90,000",
+    "target_type": "property",
+    "expected_property_ids": ["EV-006"],
+    "filters": {"location": "Business Bay", "bedrooms": 1, "furnished": true, "max_price": 90000}
+  },
+  {
+    "id": "p14_6_ret_prop_06",
+    "category": "property_retrieval",
+    "query": "Tell me about property EV-010 in JBR Walk",
+    "target_type": "property",
+    "expected_property_ids": ["EV-010"],
+    "property_id": "EV-010"
+  },
+  {
+    "id": "p14_6_ret_prop_07",
+    "category": "property_retrieval",
+    "query": "Give me the verified listing details on EV-023",
+    "target_type": "property",
+    "expected_property_ids": ["EV-023"],
+    "property_id": "EV-023"
+  },
+  {
+    "id": "p14_6_ret_prop_08",
+    "category": "property_retrieval",
+    "query": "What are the specs for EV-008 in International City?",
+    "target_type": "property",
+    "expected_property_ids": ["EV-008"],
+    "property_id": "EV-008"
+  },
+  {
+    "id": "p14_6_ret_prop_09",
+    "category": "property_retrieval",
+    "query": "Are there any 4 bedroom penthouses available in Dubai Hills Estate?",
+    "target_type": "property",
+    "expected_property_ids": ["EV-012"],
+    "filters": {"location": "Dubai Hills Estate", "property_type": "penthouse", "bedrooms": 4}
+  },
+  {
+    "id": "p14_6_ret_prop_10",
+    "category": "property_retrieval",
+    "query": "Show me studios in Jumeirah Village Circle for rent under 40k",
+    "target_type": "property",
+    "expected_property_ids": ["EV-003"],
+    "filters": {"location": "Jumeirah Village Circle", "property_type": "studio", "transaction_type": "rent", "max_price": 40000}
+  },
+  {
+    "id": "p14_6_ret_prop_11",
+    "category": "property_retrieval",
+    "query": "Find an apartment for rent in DIFC with 2 bedrooms",
+    "target_type": "property",
+    "expected_property_ids": ["EV-018"],
+    "filters": {"location": "DIFC", "bedrooms": 2, "transaction_type": "rent"}
+  },
+  {
+    "id": "p14_6_ret_prop_12",
+    "category": "property_retrieval",
+    "query": "Do you have properties in JBR Walk facing the beach?",
+    "target_type": "property",
+    "expected_property_ids": ["EV-010"],
+    "filters": {"location": "Jumeirah Beach Residence"}
+  },
+  {
+    "id": "p14_6_ret_prop_13",
+    "category": "property_retrieval",
+    "query": "Looking for a budget 1 bedroom in Remraam",
+    "target_type": "property",
+    "expected_property_ids": ["EV-024"],
+    "filters": {"location": "Remraam", "bedrooms": 1}
+  },
+  {
+    "id": "p14_6_ret_prop_14",
+    "category": "property_retrieval",
+    "query": "What is available to buy in DAMAC Hills 2?",
+    "target_type": "property",
+    "expected_property_ids": ["EV-004"],
+    "filters": {"location": "DAMAC Hills 2", "transaction_type": "buy"}
+  },
+  {
+    "id": "p14_6_ret_prop_15",
+    "category": "property_retrieval",
+    "query": "Show me townhouses for sale in Town Square",
+    "target_type": "property",
+    "expected_property_ids": ["EV-019"],
+    "filters": {"location": "Town Square", "property_type": "townhouse", "transaction_type": "buy"}
+  },
+  {
+    "id": "p14_6_ret_pol_01",
+    "category": "policy_retrieval",
+    "query": "What are your business operating hours during the week?",
+    "target_type": "document",
+    "gold_doc": "docs/company_profile.md",
+    "expected_facts": ["sunday to thursday", "9:00 am", "7:00 pm"]
+  },
+  {
+    "id": "p14_6_ret_pol_02",
+    "category": "policy_retrieval",
+    "query": "Where is EstateVoice's head office located?",
+    "target_type": "document",
+    "gold_doc": "docs/company_profile.md",
+    "expected_facts": ["marina plaza", "dubai marina"]
+  },
+  {
+    "id": "p14_6_ret_pol_03",
+    "category": "policy_retrieval",
+    "query": "Do you charge buyers any upfront consultation fees?",
+    "target_type": "document",
+    "gold_doc": "docs/frequently_asked_questions.md",
+    "expected_facts": ["free", "no charge", "initial consultation"]
+  },
+  {
+    "id": "p14_6_ret_pol_04",
+    "category": "policy_retrieval",
+    "query": "How much advance notice do I need to give if I need to cancel my viewing?",
+    "target_type": "document",
+    "gold_doc": "docs/viewing_policy.md",
+    "expected_facts": ["24 hours", "advance notice"]
+  },
+  {
+    "id": "p14_6_ret_pol_05",
+    "category": "policy_retrieval",
+    "query": "What identification must I bring along to a property viewing?",
+    "target_type": "document",
+    "gold_doc": "docs/viewing_policy.md",
+    "expected_facts": ["emirates id", "passport"]
+  },
+  {
+    "id": "p14_6_ret_pol_06",
+    "category": "policy_retrieval",
+    "query": "What is the maximum party size allowed during an in-person viewing?",
+    "target_type": "document",
+    "gold_doc": "docs/viewing_policy.md",
+    "expected_facts": ["4 persons", "4 people"]
+  },
+  {
+    "id": "p14_6_ret_pol_07",
+    "category": "policy_retrieval",
+    "query": "Are evening viewings possible on weekdays?",
+    "target_type": "document",
+    "gold_doc": "docs/viewing_policy.md",
+    "expected_facts": ["6:00 pm", "daylight"]
+  },
+  {
+    "id": "p14_6_ret_pol_08",
+    "category": "policy_retrieval",
+    "query": "What documents does an employed expat need to submit when renting?",
+    "target_type": "document",
+    "gold_doc": "docs/documentation_requirements.md",
+    "expected_facts": ["passport", "residence visa", "emirates id", "salary certificate"]
+  },
+  {
+    "id": "p14_6_ret_pol_09",
+    "category": "policy_retrieval",
+    "query": "What paperwork is required for a tourist or non-resident buying property in Dubai?",
+    "target_type": "document",
+    "gold_doc": "docs/documentation_requirements.md",
+    "expected_facts": ["valid passport", "proof of address"]
+  },
+  {
+    "id": "p14_6_ret_pol_10",
+    "category": "policy_retrieval",
+    "query": "How many rent payment cheques are typically agreed upon per year?",
+    "target_type": "document",
+    "gold_doc": "docs/rental_process.md",
+    "expected_facts": ["1 to 4 cheques", "post-dated cheques"]
+  },
+  {
+    "id": "p14_6_ret_pol_11",
+    "category": "policy_retrieval",
+    "query": "What is the standard security deposit for unfurnished rental homes in Dubai?",
+    "target_type": "document",
+    "gold_doc": "docs/rental_process.md",
+    "expected_facts": ["5%"]
+  },
+  {
+    "id": "p14_6_ret_pol_12",
+    "category": "policy_retrieval",
+    "query": "What is the security deposit rate for furnished rental properties?",
+    "target_type": "document",
+    "gold_doc": "docs/rental_process.md",
+    "expected_facts": ["10%"]
+  },
+  {
+    "id": "p14_6_ret_pol_13",
+    "category": "policy_retrieval",
+    "query": "What is the standard agency commission on residential property purchases?",
+    "target_type": "document",
+    "gold_doc": "docs/buying_process.md",
+    "expected_facts": ["2%", "vat"]
+  },
+  {
+    "id": "p14_6_ret_pol_14",
+    "category": "policy_retrieval",
+    "query": "What is the DLD admin fee for title deed issuance on an apartment?",
+    "target_type": "document",
+    "gold_doc": "docs/buying_process.md",
+    "expected_facts": ["580"]
+  },
+  {
+    "id": "p14_6_ret_pol_15",
+    "category": "policy_retrieval",
+    "query": "What are the DEWA utility security deposit amounts for apartments and villas?",
+    "target_type": "document",
+    "gold_doc": "docs/rental_process.md",
+    "expected_facts": ["2,000", "4,000"]
+  },
+  {
+    "id": "p14_6_ret_leg_01",
+    "category": "legal_tenancy_retrieval",
+    "query": "What is the Dubai Land Department property transfer fee percentage?",
+    "target_type": "document",
+    "gold_doc": "docs/buying_process.md",
+    "expected_facts": ["4%"]
+  },
+  {
+    "id": "p14_6_ret_leg_02",
+    "category": "legal_tenancy_retrieval",
+    "query": "What is an NOC and why is it needed from the developer when buying?",
+    "target_type": "document",
+    "gold_doc": "docs/buying_process.md",
+    "expected_facts": ["no objection certificate", "service charges"]
+  },
+  {
+    "id": "p14_6_ret_leg_03",
+    "category": "legal_tenancy_retrieval",
+    "query": "What is Form F in the Dubai real estate sales process?",
+    "target_type": "document",
+    "gold_doc": "docs/buying_process.md",
+    "expected_facts": ["unified sales contract", "mou"]
+  },
+  {
+    "id": "p14_6_ret_leg_04",
+    "category": "legal_tenancy_retrieval",
+    "query": "What is Ejari and why is registration legally mandatory for tenants?",
+    "target_type": "document",
+    "gold_doc": "docs/rental_process.md",
+    "expected_facts": ["ejari", "dubai land department", "attestation"]
+  },
+  {
+    "id": "p14_6_ret_leg_05",
+    "category": "legal_tenancy_retrieval",
+    "query": "Which body handles formal rental disputes between landlords and tenants in Dubai?",
+    "target_type": "document",
+    "gold_doc": "docs/rental_process.md",
+    "expected_facts": ["rental dispute settlement centre", "rdsc"]
+  },
+  {
+    "id": "p14_6_ret_leg_06",
+    "category": "legal_tenancy_retrieval",
+    "query": "Can foreign nationals purchase freehold property in Dubai?",
+    "target_type": "document",
+    "gold_doc": "docs/frequently_asked_questions.md",
+    "expected_facts": ["freehold", "foreign nationals", "designated areas"]
+  },
+  {
+    "id": "p14_6_ret_leg_07",
+    "category": "legal_tenancy_retrieval",
+    "query": "How much written notice must a landlord give prior to a legal rent increase in Dubai?",
+    "target_type": "document",
+    "gold_doc": "docs/rental_process.md",
+    "expected_facts": ["90 days", "prior to contract expiry"]
+  },
+  {
+    "id": "p14_6_ret_leg_08",
+    "category": "legal_tenancy_retrieval",
+    "query": "How does the RERA rental calculator determine permissible rent increases?",
+    "target_type": "document",
+    "gold_doc": "docs/rental_process.md",
+    "expected_facts": ["rera rental index", "average market rent"]
+  },
+  {
+    "id": "p14_6_ret_leg_09",
+    "category": "legal_tenancy_retrieval",
+    "query": "What are the statutory grounds for a landlord to request eviction under Dubai law?",
+    "target_type": "document",
+    "gold_doc": "docs/rental_process.md",
+    "expected_facts": ["12 months notice", "notary public", "sale or personal use"]
+  },
+  {
+    "id": "p14_6_ret_leg_10",
+    "category": "legal_tenancy_retrieval",
+    "query": "Who is responsible for registering the tenancy contract with Ejari?",
+    "target_type": "document",
+    "gold_doc": "docs/rental_process.md",
+    "expected_facts": ["landlord or tenant", "customarily tenant"]
+  },
+  {
+    "id": "p14_6_ret_unans_01",
+    "category": "unanswerable",
+    "query": "Does property EV-005 have a private rooftop helipad?",
+    "target_type": "unanswerable",
+    "should_abstain": true,
+    "abstention_target": "property_unsupported_amenity"
+  },
+  {
+    "id": "p14_6_ret_unans_02",
+    "category": "unanswerable",
+    "query": "Can you show me 2 bedroom apartments in London near Kensington?",
+    "target_type": "unanswerable",
+    "should_abstain": true,
+    "abstention_target": "out_of_market"
+  },
+  {
+    "id": "p14_6_ret_unans_03",
+    "category": "unanswerable",
+    "query": "Can I pay my 20% down payment using Bitcoin or Ethereum cryptocurrency?",
+    "target_type": "unanswerable",
+    "should_abstain": true,
+    "abstention_target": "unsupported_payment"
+  },
+  {
+    "id": "p14_6_ret_unans_04",
+    "category": "unanswerable",
+    "query": "Tell me about property EV-999 in Business Bay",
+    "target_type": "unanswerable",
+    "should_abstain": true,
+    "abstention_target": "nonexistent_property"
+  },
+  {
+    "id": "p14_6_ret_unans_05",
+    "category": "unanswerable",
+    "query": "Does EstateVoice offer guaranteed 100% rental return schemes?",
+    "target_type": "unanswerable",
+    "should_abstain": true,
+    "abstention_target": "unsupported_policy"
+  },
+  {
+    "id": "p14_6_ret_unans_06",
+    "category": "unanswerable",
+    "query": "Show me townhouses for rent in Abu Dhabi Yas Island",
+    "target_type": "unanswerable",
+    "should_abstain": true,
+    "abstention_target": "out_of_market"
+  },
+  {
+    "id": "p14_6_ret_unans_07",
+    "category": "unanswerable",
+    "query": "Is there an underground fallout shelter in EV-013?",
+    "target_type": "unanswerable",
+    "should_abstain": true,
+    "abstention_target": "property_unsupported_amenity"
+  },
+  {
+    "id": "p14_6_ret_unans_08",
+    "category": "unanswerable",
+    "query": "Will EstateVoice represent me in my ongoing court lawsuit against my landlord?",
+    "target_type": "unanswerable",
+    "should_abstain": true,
+    "abstention_target": "unsupported_legal_representation"
+  },
+  {
+    "id": "p14_6_ret_unans_09",
+    "category": "unanswerable",
+    "query": "Does EV-002 come with a private indoor ski slope?",
+    "target_type": "unanswerable",
+    "should_abstain": true,
+    "abstention_target": "property_unsupported_amenity"
+  },
+  {
+    "id": "p14_6_ret_unans_10",
+    "category": "unanswerable",
+    "query": "Can you list apartments for sale in downtown Tokyo?",
+    "target_type": "unanswerable",
+    "should_abstain": true,
+    "abstention_target": "out_of_market"
+  },
+  {
+    "id": "p14_6_ret_amb_01",
+    "category": "ambiguous",
+    "query": "Show me a nice home",
+    "target_type": "ambiguous",
+    "is_ambiguous": true,
+    "expected_action": "clarification"
+  },
+  {
+    "id": "p14_6_ret_amb_02",
+    "category": "ambiguous",
+    "query": "What do you have available?",
+    "target_type": "ambiguous",
+    "is_ambiguous": true,
+    "expected_action": "clarification"
+  },
+  {
+    "id": "p14_6_ret_amb_03",
+    "category": "ambiguous",
+    "query": "I need something cheap in Dubai",
+    "target_type": "ambiguous",
+    "is_ambiguous": true,
+    "expected_action": "clarification"
+  },
+  {
+    "id": "p14_6_ret_amb_04",
+    "category": "ambiguous",
+    "query": "Tell me about the fees",
+    "target_type": "ambiguous",
+    "is_ambiguous": true,
+    "expected_action": "clarification"
+  },
+  {
+    "id": "p14_6_ret_amb_05",
+    "category": "ambiguous",
+    "query": "Can I see an apartment?",
+    "target_type": "ambiguous",
+    "is_ambiguous": true,
+    "expected_action": "clarification"
+  },
+  {
+    "id": "p14_6_ret_multi_01",
+    "category": "multi_turn",
+    "query": "How much was the Marina apartment?",
+    "target_type": "multi_turn",
+    "context_active_property": "EV-001",
+    "expected_property_ids": ["EV-001"],
+    "expected_facts": ["110,000"]
+  },
+  {
+    "id": "p14_6_ret_multi_02",
+    "category": "multi_turn",
+    "query": "Does that one have a balcony?",
+    "target_type": "multi_turn",
+    "context_active_property": "EV-024",
+    "expected_property_ids": ["EV-024"],
+    "expected_facts": ["balcony"]
+  },
+  {
+    "id": "p14_6_ret_multi_03",
+    "category": "multi_turn",
+    "query": "How many bedrooms does it have?",
+    "target_type": "multi_turn",
+    "context_active_property": "EV-006",
+    "expected_property_ids": ["EV-006"],
+    "expected_facts": ["1 bedroom", "one bedroom"]
+  },
+  {
+    "id": "p14_6_ret_multi_04",
+    "category": "multi_turn",
+    "query": "Can I visit that property tomorrow at 3pm?",
+    "target_type": "multi_turn",
+    "context_active_property": "EV-001",
+    "expected_property_ids": ["EV-001"],
+    "expected_action": "appointment_booking"
+  },
+  {
+    "id": "p14_6_ret_multi_05",
+    "category": "multi_turn",
+    "query": "What was the other option you mentioned in Business Bay?",
+    "target_type": "multi_turn",
+    "context_retrieved_properties": ["EV-006", "EV-011"],
+    "expected_property_ids": ["EV-011"]
+  }
+]

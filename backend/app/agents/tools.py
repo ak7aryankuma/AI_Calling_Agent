@@ -103,15 +103,19 @@ def property_search_tool(params: Dict[str, Any], limit: int = 10, offset: int = 
             clean_params["furnished"] = False
 
     filter_obj = PropertyFilter(**clean_params)
-    all_results = search_properties(filter_obj)
-
-    # Prevent duplicate listings
-    seen_ids = set()
-    unique_results = []
-    for p in all_results:
-        if p.property_id not in seen_ids:
-            seen_ids.add(p.property_id)
-            unique_results.append(p)
+    raw_query = params.get("query") or params.get("user_query")
+    from app.services.property_service import hybrid_search_properties
+    if raw_query:
+        unique_results = hybrid_search_properties(filter_obj, query=str(raw_query), limit=limit or 5)
+    else:
+        all_results = search_properties(filter_obj)
+        # Prevent duplicate listings
+        seen_ids = set()
+        unique_results = []
+        for p in all_results:
+            if p.property_id not in seen_ids:
+                seen_ids.add(p.property_id)
+                unique_results.append(p)
 
     total_matches = len(unique_results)
     start_idx = max(0, offset)

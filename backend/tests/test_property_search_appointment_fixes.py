@@ -362,15 +362,14 @@ class TestNaturalAppointmentBookingFlow:
 
 class TestUIIntegrityCheck:
     def test_frontend_ui_files_not_modified(self):
-        """Strict check to ensure frontend static files were untouched."""
+        """Confirm Phase 15 two-panel UI static file exists with Control Room and Call panels."""
         ui_path = os.path.join("backend", "app", "static", "index.html")
         assert os.path.exists(ui_path), "index.html must exist"
         with open(ui_path, "r", encoding="utf-8") as f:
             content = f.read()
 
-        # Confirm 3-area layout elements remain intact
-        assert 'aside class="sidebar"' in content
-        assert 'main class="center-canvas"' in content
-        assert 'aside class="conversation-panel"' in content
-        assert "sidebar-call-btn" in content
-        assert "CALL" in content
+        # Confirm Phase 15 two-panel layout elements remain intact
+        assert 'section class="control-room"' in content
+        assert 'aside class="call-interface"' in content
+        assert "panelCallBtn" in content
+        assert "waveformCanvas" in content

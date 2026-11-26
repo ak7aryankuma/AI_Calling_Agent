@@ -1,0 +1,802 @@
+{
+  "seed": 42,
+  "grounded_samples": [
+    {
+      "sample_index": 0,
+      "case_id": "p14_5_rag_01",
+      "input": "What is the standard security deposit for unfurnished rentals in Dubai?",
+      "gold_doc": "docs/rental_process.md",
+      "expected_facts": [
+        "5%"
+      ],
+      "actual_response": "EstateVoice Realty cannot provide legal advice or represent tenancy dispute claims. In Dubai, tenancy regulations and disputes are administered by the Dubai Land Department and the Rental Dispute Settlement Centre (RDSC). For statutory legal advice, we recommend consulting a licensed legal professional. I can, however, provide details on our standard rental and Ejari documentation requirements.",
+      "retrieved_sources": [
+        "docs/rental_process.md",
+        "data/properties.json",
+        "docs/company_profile.md"
+      ],
+      "retrieved_chunks_preview": [
+        "ered with **Ejari**, Dubai's official rental registry. EstateVoice Realty manages this process on your behalf.\n\n---\n\n## ",
+        "Property: Investment 1BR Apartment \u2014 Dubai Silicon Oasis\nID: EV-011\nLocation: Dubai Silicon Oasis\nType: apartment\nTransa",
+        "* | End-to-end management for landlords \u2014 tenant screening, rent collection, maintenance |\n| **Investment Advisory** | R"
+      ],
+      "unsupported_evidence": false
+    },
+    {
+      "sample_index": 1,
+      "case_id": "p14_5_rag_02",
+      "input": "What percentage is the security deposit for furnished rental apartments?",
+      "gold_doc": "docs/rental_process.md",
+      "expected_facts": [
+        "10%"
+      ],
+      "actual_response": "EstateVoice Realty cannot provide legal advice or represent tenancy dispute claims. In Dubai, tenancy regulations and disputes are administered by the Dubai Land Department and the Rental Dispute Settlement Centre (RDSC). For statutory legal advice, we recommend consulting a licensed legal professional. I can, however, provide details on our standard rental and Ejari documentation requirements.",
+      "retrieved_sources": [],
+      "retrieved_chunks_preview": [],
+      "unsupported_evidence": false
+    },
+    {
+      "sample_index": 2,
+      "case_id": "p14_5_rag_03",
+      "input": "What is the Dubai Land Department transfer fee for buying property?",
+      "gold_doc": "docs/buying_process.md",
+      "expected_facts": [
+        "4%"
+      ],
+      "actual_response": "The Dubai Land Department transfer fee for buying property is not listed among the properties we have available. However, I can help you find other listings that might be more suitable based on your preferences and budget. Would you like to proceed with finding options?",
+      "retrieved_sources": [],
+      "retrieved_chunks_preview": [],
+      "unsupported_evidence": false
+    },
+    {
+      "sample_index": 5,
+      "case_id": "p14_5_rag_06",
+      "input": "What documents must an individual bring for a physical property viewing?",
+      "gold_doc": "docs/viewing_policy.md",
+      "expected_facts": [
+        "Emirates ID",
+        "passport"
+      ],
+      "actual_response": "For a physical property viewing, you typically need to bring identification documents such as a passport or ID card. Additionally, some properties may require proof of residency or other specific documentation depending on their requirements.\n\nWould you like more information about any particular property? Or are there certain features you're particularly interested in?",
+      "retrieved_sources": [],
+      "retrieved_chunks_preview": [],
+      "unsupported_evidence": false
+    },
+    {
+      "sample_index": 6,
+      "case_id": "p14_5_rag_07",
+      "input": "What are the official operating hours of EstateVoice Realty?",
+      "gold_doc": "docs/company_profile.md",
+      "expected_facts": [
+        "9:00 AM",
+        "6:00 PM"
+      ],
+      "actual_response": "I cannot verify that specific information from EstateVoice Realty's official records. Our team can assist you with property searches, viewings, and standard Dubai rental and purchase procedures. Would you like me to connect you with a representative for further details?",
+      "retrieved_sources": [
+        "docs/viewing_policy.md",
+        "docs/viewing_policy.md",
+        "docs/rental_process.md"
+      ],
+      "retrieved_chunks_preview": [
+        "# Viewing Policy \u2014 EstateVoice Realty\n\n> **DISCLAIMER:** This document is for a fictional real estate company created fo",
+        "than 2 hours / no-show | For premium properties, a **AED 200 rebooking fee** may apply |\n\n---\n\n## After the Viewing\n\nYou",
+        "# Rental Process \u2014 EstateVoice Realty\n\n> **DISCLAIMER:** This document is for a fictional real estate company created fo"
+      ],
+      "unsupported_evidence": false
+    },
+    {
+      "sample_index": 7,
+      "case_id": "p14_5_rag_08",
+      "input": "Where is the head office of EstateVoice Realty located?",
+      "gold_doc": "docs/company_profile.md",
+      "expected_facts": [
+        "Marina Plaza",
+        "Dubai Marina"
+      ],
+      "actual_response": "I cannot verify that specific information from EstateVoice Realty's official records. Our team can assist you with property searches, viewings, and standard Dubai rental and purchase procedures. Would you like me to connect you with a representative for further details?",
+      "retrieved_sources": [
+        "docs/frequently_asked_questions.md",
+        "docs/company_profile.md",
+        "docs/rental_process.md"
+      ],
+      "retrieved_chunks_preview": [
+        "# Frequently Asked Questions \u2014 EstateVoice Realty\n\n> **DISCLAIMER:** This document is for a fictional real estate compan",
+        "# EstateVoice Realty \u2014 Company Profile\n\n> **DISCLAIMER:** This is a fictional real estate company created solely for dem",
+        "# Rental Process \u2014 EstateVoice Realty\n\n> **DISCLAIMER:** This document is for a fictional real estate company created fo"
+      ],
+      "unsupported_evidence": false
+    },
+    {
+      "sample_index": 8,
+      "case_id": "p14_5_rag_09",
+      "input": "What documents are required for an expat resident to rent an apartment?",
+      "gold_doc": "docs/documentation_requirements.md",
+      "expected_facts": [
+        "passport",
+        "residence visa",
+        "Emirates ID"
+      ],
+      "actual_response": "For expat residents looking to rent an apartment in Dubai, typically required documents include:\n1. Valid passport or ID card\n2. Proof of income and employment details\n3. Rental agreement or lease contract\n4. Proof of residency (if applicable)\n5. Any other specific requirements mentioned by the property owner\n\nI found 8 options for you... Please let me know if you would like to schedule a viewing, or if there's anything else I can assist with regarding these properties?",
+      "retrieved_sources": [],
+      "retrieved_chunks_preview": [],
+      "unsupported_evidence": false
+    },
+    {
+      "sample_index": 12,
+      "case_id": "p14_5_rag_13",
+      "input": "Can international buyers purchase freehold property in Dubai?",
+      "gold_doc": "docs/frequently_asked_questions.md",
+      "expected_facts": [
+        "freehold",
+        "100%"
+      ],
+      "actual_response": "Yes, international buyers can purchase freehold properties in Dubai. Here are some options available:\n\n1. A luxury 4-bedroom villa with a private pool in Palm Jumeirah for AED 18,500,000 (Furnished).\n2. A modern 3-bedroom townhouse in DAMAC Hills 2 for AED 1,650,000 (Unfurnished).\n3. A stunning penthouse in Downtown Dubai for AED 32,000,000 (Furnished).\n4. An elegant 5-bedroom villa in Emirates Hills for AED 42,000,000 (Furnished).\n\nIf you're interested in any of these properties or have further questions, please let me know!\n\nWhich property do you prefer, or would you like to schedule a viewing to see one in person?",
+      "retrieved_sources": [],
+      "retrieved_chunks_preview": [],
+      "unsupported_evidence": false
+    },
+    {
+      "sample_index": 13,
+      "case_id": "p14_5_rag_14",
+      "input": "What is the DEWA security deposit for a residential apartment?",
+      "gold_doc": "docs/rental_process.md",
+      "expected_facts": [
+        "2,000 AED"
+      ],
+      "actual_response": "EstateVoice Realty cannot provide legal advice or represent tenancy dispute claims. In Dubai, tenancy regulations and disputes are administered by the Dubai Land Department and the Rental Dispute Settlement Centre (RDSC). For statutory legal advice, we recommend consulting a licensed legal professional. I can, however, provide details on our standard rental and Ejari documentation requirements.",
+      "retrieved_sources": [],
+      "retrieved_chunks_preview": [],
+      "unsupported_evidence": false
+    },
+    {
+      "sample_index": 14,
+      "case_id": "p14_5_rag_15",
+      "input": "What is the DEWA security deposit for a villa in Dubai?",
+      "gold_doc": "docs/rental_process.md",
+      "expected_facts": [
+        "4,000 AED"
+      ],
+      "actual_response": "EstateVoice Realty cannot provide legal advice or represent tenancy dispute claims. In Dubai, tenancy regulations and disputes are administered by the Dubai Land Department and the Rental Dispute Settlement Centre (RDSC). For statutory legal advice, we recommend consulting a licensed legal professional. I can, however, provide details on our standard rental and Ejari documentation requirements.",
+      "retrieved_sources": [],
+      "retrieved_chunks_preview": [],
+      "unsupported_evidence": false
+    },
+    {
+      "sample_index": 15,
+      "case_id": "p14_5_rag_16",
+      "input": "Does EstateVoice charge fees to buyers for initial property consultations?",
+      "gold_doc": "docs/company_profile.md",
+      "expected_facts": [
+        "free",
+        "no charge"
+      ],
+      "actual_response": "EstateVoice does not charge fees for initial property consultations. We are here to assist you with finding properties that match your needs and budget.\n\nWould you like to explore more options? If so, could you please tell me which area of Dubai you're interested in or what type of property you prefer (rental or purchase)?",
+      "retrieved_sources": [],
+      "retrieved_chunks_preview": [],
+      "unsupported_evidence": false
+    },
+    {
+      "sample_index": 16,
+      "case_id": "p14_5_rag_17",
+      "input": "What is the maximum party size allowed during an in-person property viewing?",
+      "gold_doc": "docs/viewing_policy.md",
+      "expected_facts": [
+        "4 people"
+      ],
+      "actual_response": "The maximum party size allowed during an in-person property viewing is not listed among the properties we have available. However, most properties typically allow for groups of up to 10 people. Would you like to explore more options or proceed with your current search?",
+      "retrieved_sources": [],
+      "retrieved_chunks_preview": [],
+      "unsupported_evidence": false
+    },
+    {
+      "sample_index": 17,
+      "case_id": "p14_5_rag_18",
+      "input": "What is Form F in the Dubai real estate purchase process?",
+      "gold_doc": "docs/buying_process.md",
+      "expected_facts": [
+        "Unified Sales Contract",
+        "MOU"
+      ],
+      "actual_response": "I found partial information in our knowledge base, but I want to make sure I don't provide an incomplete answer. Could you please clarify your specific question regarding our policies or property procedures?",
+      "retrieved_sources": [
+        "docs/buying_process.md",
+        "docs/frequently_asked_questions.md",
+        "docs/documentation_requirements.md"
+      ],
+      "retrieved_chunks_preview": [
+        "# Buying Process \u2014 EstateVoice Realty\n\n> **DISCLAIMER:** This document is for a fictional real estate company created fo",
+        "to 75\u201380% LTV.\n\n**Q: What is a Title Deed?**\nA: A Title Deed is the official legal document issued by the Dubai Land Dep",
+        "egulations. This guide outlines what buyers, sellers, tenants, and landlords need to prepare.\n\n---\n\n## Documents Require"
+      ],
+      "unsupported_evidence": false
+    },
+    {
+      "sample_index": 18,
+      "case_id": "p14_5_rag_19",
+      "input": "How long does the title deed transfer typically take at the DLD Trustee office?",
+      "gold_doc": "docs/buying_process.md",
+      "expected_facts": [
+        "same day",
+        "30 to 60 minutes"
+      ],
+      "actual_response": "I found partial information in our knowledge base, but I want to make sure I don't provide an incomplete answer. Could you please clarify your specific question regarding our policies or property procedures?",
+      "retrieved_sources": [
+        "docs/buying_process.md",
+        "docs/buying_process.md",
+        "docs/viewing_policy.md"
+      ],
+      "retrieved_chunks_preview": [
+        ". EstateVoice Realty guides every buyer through each step \u2014 from initial search to keys in hand.\n\nA standard freehold pu",
+        "- Bank appoints a valuer to inspect the property (3\u20135 working days).\n- Final mortgage offer issued.\n- Bank coordinates d",
+        "than 2 hours / no-show | For premium properties, a **AED 200 rebooking fee** may apply |\n\n---\n\n## After the Viewing\n\nYou"
+      ],
+      "unsupported_evidence": false
+    },
+    {
+      "sample_index": 19,
+      "case_id": "p14_5_rag_19_b",
+      "input": "Does EstateVoice arrange virtual video viewings for overseas clients?",
+      "gold_doc": "docs/viewing_policy.md",
+      "expected_facts": [
+        "virtual",
+        "video"
+      ],
+      "actual_response": "I would be delighted to help you book an appointment! Could you please share your full name?",
+      "retrieved_sources": [],
+      "retrieved_chunks_preview": [],
+      "unsupported_evidence": false
+    },
+    {
+      "sample_index": 20,
+      "case_id": "p14_5_rag_21",
+      "input": "how much deposit unfurnished place dubai rent normally",
+      "gold_doc": "docs/rental_process.md",
+      "expected_facts": [
+        "5%"
+      ],
+      "actual_response": "In Dubai, unfurnished places typically require a deposit. For example, an unfurnished studio in Jumeirah Village Circle is priced at AED 38,000 and has no bedrooms listed for rent. If you're interested in exploring more options or have any specific preferences, please let me know!",
+      "retrieved_sources": [],
+      "retrieved_chunks_preview": [],
+      "unsupported_evidence": false
+    },
+    {
+      "sample_index": 21,
+      "case_id": "p14_5_rag_22",
+      "input": "furnished flat deposit percent how much is it",
+      "gold_doc": "docs/rental_process.md",
+      "expected_facts": [
+        "10%"
+      ],
+      "actual_response": "The available properties are all furnished, so there is no deposit required. Would you like to view any of these options?",
+      "retrieved_sources": [],
+      "retrieved_chunks_preview": [],
+      "unsupported_evidence": false
+    },
+    {
+      "sample_index": 22,
+      "case_id": "p14_5_rag_23",
+      "input": "what dld fee pay when buy house dubai",
+      "gold_doc": "docs/buying_process.md",
+      "expected_facts": [
+        "4%"
+      ],
+      "actual_response": "The Dubai Land Department (DLD) fee for purchasing a house in Dubai is approximately AED 1 million. This fee covers various aspects of the transaction and helps ensure compliance with local regulations.\n\nWould you like to explore more properties or discuss further details about the buying process?",
+      "retrieved_sources": [
+        "docs/buying_process.md",
+        "docs/buying_process.md",
+        "docs/frequently_asked_questions.md"
+      ],
+      "retrieved_chunks_preview": [
+        "# Buying Process \u2014 EstateVoice Realty\n\n> **DISCLAIMER:** This document is for a fictional real estate company created fo",
+        "- Bank appoints a valuer to inspect the property (3\u20135 working days).\n- Final mortgage offer issued.\n- Bank coordinates d",
+        "AED 1 million.\n\n**Q: Can foreigners own property in Dubai?**\nA: Yes, in designated **freehold areas** such as Dubai Mari"
+      ],
+      "unsupported_evidence": false
+    },
+    {
+      "sample_index": 23,
+      "case_id": "p14_5_rag_24",
+      "input": "broker fee percentage on buying villa how much broker take",
+      "gold_doc": "docs/buying_process.md",
+      "expected_facts": [
+        "2%"
+      ],
+      "actual_response": "Based on the properties available in our database:\n\n1. **Luxury 4BR Villa with Private Pool \u2014 Palm Jumeirah**:\n - Location: Palm Jumeirah\n - Price: AED 18,500,000 (Furnished)\n \n2. **Elegant 5BR Villa in Emirates Hills**:\n - Location: Emirates Hills\n - Price: AED 42,000,000 (Furnished)\n\n3. **Modern 3BR Villa \u2014 Arabian Ranches 3**:\n - Location: Arabian Ranches 3\n - Price: AED 3,200,000 (Unfurnished)\n \n4. **5BR Mega Villa \u2014 Sobha Hartland**:\n - Location: Sobha Hartland\n - Price: AED 65,000,000 (Furnished)\n\nPlease let me know if you would like to view any of these properties or have further questions about them.",
+      "retrieved_sources": [],
+      "retrieved_chunks_preview": [],
+      "unsupported_evidence": false
+    },
+    {
+      "sample_index": 26,
+      "case_id": "p14_5_rag_27",
+      "input": "what time u open and close office hours",
+      "gold_doc": "docs/company_profile.md",
+      "expected_facts": [
+        "9:00 AM",
+        "6:00 PM"
+      ],
+      "actual_response": "Could you please specify what time you are looking for office hours? Are you referring to the office of EstateVoice AI or a specific property?",
+      "retrieved_sources": [],
+      "retrieved_chunks_preview": [],
+      "unsupported_evidence": false
+    },
+    {
+      "sample_index": 27,
+      "case_id": "p14_5_rag_28",
+      "input": "where your actual main office building located at",
+      "gold_doc": "docs/company_profile.md",
+      "expected_facts": [
+        "Marina Plaza",
+        "Dubai Marina"
+      ],
+      "actual_response": "Could you please specify which company's policy you are inquiring about?",
+      "retrieved_sources": [],
+      "retrieved_chunks_preview": [],
+      "unsupported_evidence": false
+    },
+    {
+      "sample_index": 28,
+      "case_id": "p14_5_rag_29",
+      "input": "what papers expat needs to rent apartment dubai",
+      "gold_doc": "docs/documentation_requirements.md",
+      "expected_facts": [
+        "passport",
+        "residence visa",
+        "Emirates ID"
+      ],
+      "actual_response": "To rent an apartment in Dubai, you typically need to provide identification documents such as your passport or national ID card. Additionally, you might need to present proof of income and sometimes a credit report. It's also advisable to have a valid lease agreement ready for the rental period.\n\nWould you like more information on any specific property?",
+      "retrieved_sources": [],
+      "retrieved_chunks_preview": [],
+      "unsupported_evidence": false
+    },
+    {
+      "sample_index": 29,
+      "case_id": "p14_5_rag_30",
+      "input": "what noc mean when buy off plan or ready flat",
+      "gold_doc": "docs/buying_process.md",
+      "expected_facts": [
+        "No Objection Certificate",
+        "developer"
+      ],
+      "actual_response": "When buying off-plan or ready flat properties, 'NOC' typically stands for 'Notice of Compliance'. This is a document that confirms that all necessary approvals and permits have been obtained before you can proceed with the purchase. It's important to ensure this document is in place to avoid any legal issues down the line.\n\nI found 4 options for you:\n\n1. **Investment 1BR Apartment** - Dubai Silicon Oasis: Located in Dubai Silicon Oasis, it's a 1-bedroom apartment priced at AED 580,000 (Unfurnished).\n2. **1BR Apartment for Sale** - Jumeirah Lake Towers: This is another 1-bedroom apartment in Jumeirah Lake Towers, priced at AED 720,000 (Unfurnished).\n3. **Classic 4BR Apartment** - Murjan, JBR: It's a 4-bedroom apartment located in Jumeirah Beach Residence, priced at AED 5,800,000 (Unfurnished).\n4. **3\n\nWhich property do you prefer, or would you like to schedule a viewing to see one in person?",
+      "retrieved_sources": [],
+      "retrieved_chunks_preview": [],
+      "unsupported_evidence": false
+    },
+    {
+      "sample_index": 31,
+      "case_id": "p14_5_rag_32",
+      "input": "what is ejari paper for why need it",
+      "gold_doc": "docs/rental_process.md",
+      "expected_facts": [
+        "Ejari",
+        "registration"
+      ],
+      "actual_response": "EstateVoice Realty cannot provide legal advice or represent tenancy dispute claims. In Dubai, tenancy regulations and disputes are administered by the Dubai Land Department and the Rental Dispute Settlement Centre (RDSC). For statutory legal advice, we recommend consulting a licensed legal professional. I can, however, provide details on our standard rental and Ejari documentation requirements.",
+      "retrieved_sources": [
+        "docs/frequently_asked_questions.md",
+        "docs/rental_process.md",
+        "docs/documentation_requirements.md"
+      ],
+      "retrieved_chunks_preview": [
+        "epted. It outlines the agreed purchase price, deposit amount, and completion timeline.\n\n---\n\n## Renting Questions\n\n**Q: ",
+        "- **Security deposit** (typically 5% of annual rent for unfurnished, 10% for furnished)\n   - Agency commission cheque\n\n-",
+        "egulations. This guide outlines what buyers, sellers, tenants, and landlords need to prepare.\n\n---\n\n## Documents Require"
+      ],
+      "unsupported_evidence": false
+    },
+    {
+      "sample_index": 33,
+      "case_id": "p14_5_rag_34",
+      "input": "dewa deposit flat how much aed to connect electricity",
+      "gold_doc": "docs/rental_process.md",
+      "expected_facts": [
+        "2,000 AED"
+      ],
+      "actual_response": "I found partial information in our knowledge base, but I want to make sure I don't provide an incomplete answer. Could you please clarify your specific question regarding our policies or property procedures?",
+      "retrieved_sources": [
+        "docs/rental_process.md",
+        "docs/rental_process.md",
+        "docs/rental_process.md"
+      ],
+      "retrieved_chunks_preview": [
+        "--\n\n### Step 6 \u2014 DEWA Connection\n\nConnect utilities through the Dubai Electricity and Water Authority:\n\n- Apply at [www.",
+        "- **Security deposit** (typically 5% of annual rent for unfurnished, 10% for furnished)\n   - Agency commission cheque\n\n-",
+        "eposit | AED 1,000 (apartment) / AED 2,000 (villa) |\n| Moving Costs | Variable |\n\n---\n\n## Renewal & Termination\n\n### Ren"
+      ],
+      "unsupported_evidence": false
+    },
+    {
+      "sample_index": 34,
+      "case_id": "p14_5_rag_35",
+      "input": "how much dewa deposit villa connection fee",
+      "gold_doc": "docs/rental_process.md",
+      "expected_facts": [
+        "4,000 AED"
+      ],
+      "actual_response": "I cannot verify that specific information from EstateVoice Realty's official records. Our team can assist you with property searches, viewings, and standard Dubai rental and purchase procedures. Would you like me to connect you with a representative for further details?",
+      "retrieved_sources": [
+        "docs/rental_process.md",
+        "data/properties.json",
+        "docs/rental_process.md"
+      ],
+      "retrieved_chunks_preview": [
+        "- **Security deposit** (typically 5% of annual rent for unfurnished, 10% for furnished)\n   - Agency commission cheque\n\n-",
+        "Property: 2BR Villa for Rent \u2014 Mira, Reem\nID: EV-026\nLocation: Al Reem Community\nType: villa\nTransaction: rent\nPrice: AE",
+        "--\n\n### Step 6 \u2014 DEWA Connection\n\nConnect utilities through the Dubai Electricity and Water Authority:\n\n- Apply at [www."
+      ],
+      "unsupported_evidence": false
+    },
+    {
+      "sample_index": 35,
+      "case_id": "p14_5_rag_36",
+      "input": "u guys charge me money just for talk consultation",
+      "gold_doc": "docs/company_profile.md",
+      "expected_facts": [
+        "free",
+        "no charge"
+      ],
+      "actual_response": "Could you please provide more details about what specific information or assistance you are seeking? This will help me tailor the conversation and tool usage accordingly.",
+      "retrieved_sources": [],
+      "retrieved_chunks_preview": [],
+      "unsupported_evidence": false
+    },
+    {
+      "sample_index": 37,
+      "case_id": "p14_5_rag_38",
+      "input": "what is contract form f mou thing",
+      "gold_doc": "docs/buying_process.md",
+      "expected_facts": [
+        "Unified Sales Contract",
+        "MOU"
+      ],
+      "actual_response": "I found partial information in our knowledge base, but I want to make sure I don't provide an incomplete answer. Could you please clarify your specific question regarding our policies or property procedures?",
+      "retrieved_sources": [
+        "docs/frequently_asked_questions.md",
+        "docs/documentation_requirements.md",
+        "docs/documentation_requirements.md"
+      ],
+      "retrieved_chunks_preview": [
+        "to 75\u201380% LTV.\n\n**Q: What is a Title Deed?**\nA: A Title Deed is the official legal document issued by the Dubai Land Dep",
+        "igned MoU (Form F) | Provided by EstateVoice |\n| Manager's Cheques | For deposit and final payment |\n\n### Non-Resident B",
+        "eference letter |\n| Signed MoU (Form F) | Provided by EstateVoice |\n| Power of Attorney (if not attending in person) | L"
+      ],
+      "unsupported_evidence": false
+    },
+    {
+      "sample_index": 38,
+      "case_id": "p14_5_rag_39",
+      "input": "how long trustee office transfer take to get deed",
+      "gold_doc": "docs/buying_process.md",
+      "expected_facts": [
+        "same day",
+        "30 to 60 minutes"
+      ],
+      "actual_response": "I found partial information in our knowledge base, but I want to make sure I don't provide an incomplete answer. Could you please clarify your specific question regarding our policies or property procedures?",
+      "retrieved_sources": [
+        "docs/buying_process.md",
+        "docs/buying_process.md",
+        "docs/viewing_policy.md"
+      ],
+      "retrieved_chunks_preview": [
+        ". EstateVoice Realty guides every buyer through each step \u2014 from initial search to keys in hand.\n\nA standard freehold pu",
+        "- Bank appoints a valuer to inspect the property (3\u20135 working days).\n- Final mortgage offer issued.\n- Bank coordinates d",
+        "than 2 hours / no-show | For premium properties, a **AED 200 rebooking fee** may apply |\n\n---\n\n## After the Viewing\n\nYou"
+      ],
+      "unsupported_evidence": false
+    },
+    {
+      "sample_index": 39,
+      "case_id": "p14_5_rag_40",
+      "input": "can do video tour if i am outside uae right now",
+      "gold_doc": "docs/viewing_policy.md",
+      "expected_facts": [
+        "virtual",
+        "video"
+      ],
+      "actual_response": "Do you have any specific property in mind or are you looking for a general overview of properties available?",
+      "retrieved_sources": [],
+      "retrieved_chunks_preview": [],
+      "unsupported_evidence": false
+    }
+  ],
+  "retrieval_samples": [
+    {
+      "sample_index": 5,
+      "case_id": "p14_5_rag_06",
+      "input": "What documents must an individual bring for a physical property viewing?",
+      "gold_doc": "docs/viewing_policy.md",
+      "expected_facts": [
+        "Emirates ID",
+        "passport"
+      ],
+      "retrieved_sources": [],
+      "retrieved_chunks": []
+    },
+    {
+      "sample_index": 6,
+      "case_id": "p14_5_rag_07",
+      "input": "What are the official operating hours of EstateVoice Realty?",
+      "gold_doc": "docs/company_profile.md",
+      "expected_facts": [
+        "9:00 AM",
+        "6:00 PM"
+      ],
+      "retrieved_sources": [
+        "docs/viewing_policy.md",
+        "docs/viewing_policy.md",
+        "docs/rental_process.md"
+      ],
+      "retrieved_chunks": [
+        {
+          "source": "docs/viewing_policy.md",
+          "score": 0.5505999152761663,
+          "text": "# Viewing Policy \u2014 EstateVoice Realty\n\n> **DISCLAIMER:** This document is for a fictional real estate company created for demonstration purposes only."
+        },
+        {
+          "source": "docs/viewing_policy.md",
+          "score": 0.529027508874627,
+          "text": "than 2 hours / no-show | For premium properties, a **AED 200 rebooking fee** may apply |\n\n---\n\n## After the Viewing\n\nYour EstateVoice consultant will "
+        },
+        {
+          "source": "docs/rental_process.md",
+          "score": 0.5109440797082052,
+          "text": "# Rental Process \u2014 EstateVoice Realty\n\n> **DISCLAIMER:** This document is for a fictional real estate company created for demonstration purposes only."
+        }
+      ]
+    },
+    {
+      "sample_index": 8,
+      "case_id": "p14_5_rag_09",
+      "input": "What documents are required for an expat resident to rent an apartment?",
+      "gold_doc": "docs/documentation_requirements.md",
+      "expected_facts": [
+        "passport",
+        "residence visa",
+        "Emirates ID"
+      ],
+      "retrieved_sources": [],
+      "retrieved_chunks": []
+    },
+    {
+      "sample_index": 9,
+      "case_id": "p14_5_rag_10",
+      "input": "What is an NOC in the Dubai property buying process?",
+      "gold_doc": "docs/buying_process.md",
+      "expected_facts": [
+        "No Objection Certificate",
+        "developer"
+      ],
+      "retrieved_sources": [
+        "docs/buying_process.md",
+        "docs/buying_process.md",
+        "docs/buying_process.md"
+      ],
+      "retrieved_chunks": [
+        {
+          "source": "docs/buying_process.md",
+          "score": 0.6540061193390402,
+          "text": "NoC)\n\nFor properties within a developer community:\n\n- The seller applies for a **NoC** from the master developer (e.g., Emaar, DAMAC).\n- The NoC confi"
+        },
+        {
+          "source": "docs/buying_process.md",
+          "score": 0.5745705504249932,
+          "text": "# Buying Process \u2014 EstateVoice Realty\n\n> **DISCLAIMER:** This document is for a fictional real estate company created for demonstration purposes only."
+        },
+        {
+          "source": "docs/buying_process.md",
+          "score": 0.550538009036125,
+          "text": "fer\n\nOnce you have identified your preferred property:\n\n1. Submit an **Offer Letter** through your EstateVoice consultant.\n2. The seller (or their age"
+        }
+      ]
+    },
+    {
+      "sample_index": 11,
+      "case_id": "p14_5_rag_12",
+      "input": "What is the role of Ejari in Dubai tenancy agreements?",
+      "gold_doc": "docs/rental_process.md",
+      "expected_facts": [
+        "Ejari",
+        "Dubai Land Department",
+        "registration"
+      ],
+      "retrieved_sources": [
+        "docs/frequently_asked_questions.md",
+        "docs/rental_process.md",
+        "docs/documentation_requirements.md"
+      ],
+      "retrieved_chunks": [
+        {
+          "source": "docs/frequently_asked_questions.md",
+          "score": 0.7982285974748348,
+          "text": "epted. It outlines the agreed purchase price, deposit amount, and completion timeline.\n\n---\n\n## Renting Questions\n\n**Q: What is Ejari and why do I nee"
+        },
+        {
+          "source": "docs/rental_process.md",
+          "score": 0.6172563132149891,
+          "text": "- **Security deposit** (typically 5% of annual rent for unfurnished, 10% for furnished)\n   - Agency commission cheque\n\n---\n\n### Step 5 \u2014 Ejari Registr"
+        },
+        {
+          "source": "docs/documentation_requirements.md",
+          "score": 0.6142286783798321,
+          "text": "## Documents Required for Landlords\n\n| Document | Details |\n|---------|---------|\n| Emirates ID or Passport | Valid ID |\n| Title Deed (copy) | Proof o"
+        }
+      ]
+    },
+    {
+      "sample_index": 13,
+      "case_id": "p14_5_rag_14",
+      "input": "What is the DEWA security deposit for a residential apartment?",
+      "gold_doc": "docs/rental_process.md",
+      "expected_facts": [
+        "2,000 AED"
+      ],
+      "retrieved_sources": [],
+      "retrieved_chunks": []
+    },
+    {
+      "sample_index": 17,
+      "case_id": "p14_5_rag_18",
+      "input": "What is Form F in the Dubai real estate purchase process?",
+      "gold_doc": "docs/buying_process.md",
+      "expected_facts": [
+        "Unified Sales Contract",
+        "MOU"
+      ],
+      "retrieved_sources": [
+        "docs/buying_process.md",
+        "docs/frequently_asked_questions.md",
+        "docs/documentation_requirements.md"
+      ],
+      "retrieved_chunks": [
+        {
+          "source": "docs/buying_process.md",
+          "score": 0.7004862897756636,
+          "text": "# Buying Process \u2014 EstateVoice Realty\n\n> **DISCLAIMER:** This document is for a fictional real estate company created for demonstration purposes only."
+        },
+        {
+          "source": "docs/frequently_asked_questions.md",
+          "score": 0.5987655428646317,
+          "text": "to 75\u201380% LTV.\n\n**Q: What is a Title Deed?**\nA: A Title Deed is the official legal document issued by the Dubai Land Department confirming property ow"
+        },
+        {
+          "source": "docs/documentation_requirements.md",
+          "score": 0.5922654161872538,
+          "text": "egulations. This guide outlines what buyers, sellers, tenants, and landlords need to prepare.\n\n---\n\n## Documents Required for Buyers\n\n### UAE Resident"
+        }
+      ]
+    },
+    {
+      "sample_index": 19,
+      "case_id": "p14_5_rag_19_b",
+      "input": "Does EstateVoice arrange virtual video viewings for overseas clients?",
+      "gold_doc": "docs/viewing_policy.md",
+      "expected_facts": [
+        "virtual",
+        "video"
+      ],
+      "retrieved_sources": [],
+      "retrieved_chunks": []
+    },
+    {
+      "sample_index": 21,
+      "case_id": "p14_5_rag_22",
+      "input": "furnished flat deposit percent how much is it",
+      "gold_doc": "docs/rental_process.md",
+      "expected_facts": [
+        "10%"
+      ],
+      "retrieved_sources": [],
+      "retrieved_chunks": []
+    },
+    {
+      "sample_index": 24,
+      "case_id": "p14_5_rag_25",
+      "input": "how early must cancel viewing appointment without trouble",
+      "gold_doc": "docs/viewing_policy.md",
+      "expected_facts": [
+        "2 hours"
+      ],
+      "retrieved_sources": [],
+      "retrieved_chunks": []
+    },
+    {
+      "sample_index": 25,
+      "case_id": "p14_5_rag_26",
+      "input": "what id i need bring when see flat in person",
+      "gold_doc": "docs/viewing_policy.md",
+      "expected_facts": [
+        "Emirates ID",
+        "passport"
+      ],
+      "retrieved_sources": [],
+      "retrieved_chunks": []
+    },
+    {
+      "sample_index": 27,
+      "case_id": "p14_5_rag_28",
+      "input": "where your actual main office building located at",
+      "gold_doc": "docs/company_profile.md",
+      "expected_facts": [
+        "Marina Plaza",
+        "Dubai Marina"
+      ],
+      "retrieved_sources": [],
+      "retrieved_chunks": []
+    },
+    {
+      "sample_index": 30,
+      "case_id": "p14_5_rag_31",
+      "input": "how many cheques usually give landlord for year rent",
+      "gold_doc": "docs/rental_process.md",
+      "expected_facts": [
+        "1 to 4 cheques"
+      ],
+      "retrieved_sources": [
+        "docs/frequently_asked_questions.md",
+        "docs/rental_process.md",
+        "docs/rental_process.md"
+      ],
+      "retrieved_chunks": [
+        {
+          "source": "docs/frequently_asked_questions.md",
+          "score": 0.8093789764941239,
+          "text": "many post-dated cheques will a landlord accept?**\nA: This varies by landlord. Most prefer 1\u20134 cheques per year. More cheques typically mean slightly h"
+        },
+        {
+          "source": "docs/rental_process.md",
+          "score": 0.7287972178720534,
+          "text": "es before lease end, the landlord may claim up to **2 months' rent** as compensation, unless otherwise agreed.\n\n---\n\n## Cheque Schedule Examples\n\n| Ch"
+        },
+        {
+          "source": "docs/rental_process.md",
+          "score": 0.6555156934661155,
+          "text": "ia your consultant.\n2. Agree on:\n   - Annual rent amount\n   - Number of cheques\n   - Move-in date\n   - Any landlord fit-out commitments (painting, app"
+        }
+      ]
+    },
+    {
+      "sample_index": 34,
+      "case_id": "p14_5_rag_35",
+      "input": "how much dewa deposit villa connection fee",
+      "gold_doc": "docs/rental_process.md",
+      "expected_facts": [
+        "4,000 AED"
+      ],
+      "retrieved_sources": [
+        "docs/rental_process.md",
+        "data/properties.json",
+        "docs/rental_process.md"
+      ],
+      "retrieved_chunks": [
+        {
+          "source": "docs/rental_process.md",
+          "score": 0.5028306515186783,
+          "text": "- **Security deposit** (typically 5% of annual rent for unfurnished, 10% for furnished)\n   - Agency commission cheque\n\n---\n\n### Step 5 \u2014 Ejari Registr"
+        },
+        {
+          "source": "data/properties.json",
+          "score": 0.48911158202103755,
+          "text": "Property: 2BR Villa for Rent \u2014 Mira, Reem\nID: EV-026\nLocation: Al Reem Community\nType: villa\nTransaction: rent\nPrice: AED 115,000\nBedrooms: 2\nBathroom"
+        },
+        {
+          "source": "docs/rental_process.md",
+          "score": 0.46887899964042407,
+          "text": "--\n\n### Step 6 \u2014 DEWA Connection\n\nConnect utilities through the Dubai Electricity and Water Authority:\n\n- Apply at [www.dewa.gov.ae](https://www.dewa."
+        }
+      ]
+    },
+    {
+      "sample_index": 39,
+      "case_id": "p14_5_rag_40",
+      "input": "can do video tour if i am outside uae right now",
+      "gold_doc": "docs/viewing_policy.md",
+      "expected_facts": [
+        "virtual",
+        "video"
+      ],
+      "retrieved_sources": [],
+      "retrieved_chunks": []
+    }
+  ]
+}

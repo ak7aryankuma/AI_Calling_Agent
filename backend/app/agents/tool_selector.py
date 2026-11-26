@@ -23,9 +23,11 @@ from app.agents.routing import (
     KNOWN_LOCATIONS,
     PROPERTY_ID_PATTERN,
     extract_search_parameters,
+    is_policy_or_legal_query,
     resolve_property_from_selection,
 )
 from app.agents.tool_registry import get_tool_registry
+from app.rag.evidence_gate import classify_regulatory_query
 from app.services.llm_service import LLMService, get_llm_service
 
 logger = logging.getLogger(__name__)
@@ -142,6 +144,15 @@ def plan_tools_deterministic(
     """
     lower = user_message.lower().strip()
     cleaned = re.sub(r"[^\w\s]", "", lower).strip()
+    reg_info = classify_regulatory_query(user_message)
+
+    # 0. Court litigation / dispute representation check (takes precedence over out-of-market)
+    if reg_info["court_litigation"]:
+        return ToolPlan(
+            requires_tools=False,
+            intent="legal_tenancy_question",
+            tool_plan=[],
+        )
 
     # 1. Out-of-market location check
     for oom in OUT_OF_MARKET_LOCATIONS:
@@ -160,18 +171,36 @@ def plan_tools_deterministic(
                     f"Downtown Dubai, or Palm Jumeirah."
                 ),
             )
+    if reg_info.get("out_of_market_location"):
+        loc_name = reg_info["out_of_market_location"]
+        return ToolPlan(
+            requires_tools=False,
+            intent="out_of_market",
+            out_of_market=True,
+            out_of_market_location=loc_name,
+            tool_plan=[],
+            clarification_prompt=(
+                f"EstateVoice Realty operates exclusively within Dubai, UAE. "
+                f"We currently do not hold property listings or provide services in {loc_name}. "
+                f"Would you like to explore Dubai communities such as Dubai Marina or Downtown Dubai?"
+            ),
+        )
 
-    # Phase 7: Human Escalation Trigger
-    escalation_phrases = [
+    # Phase 7: Human Escalation Trigger (guard regulatory questions mentioning 'manager' or 'advisor')
+    explicit_escalation_phrases = [
         "talk to a human", "speak to a human", "speak to an agent", "talk to an agent",
         "speak with an agent", "real person", "human agent", "human representative",
-        "talk to someone", "representative", "speak to a representative", "call me",
-        "speak to a manager", "manager", "file a complaint", "make a complaint",
-        "i have a complaint", "complaint", "i want a human", "transfer me to a human",
+        "talk to someone", "speak to a representative", "transfer me to a human",
         "customer service agent", "human please", "connect me with an agent",
-        "connect me with an advisor", "advisor", "connect me with a specialist",
+        "connect me with a specialist",
     ]
-    if any(p in lower for p in escalation_phrases):
+    general_escalation_phrases = explicit_escalation_phrases + [
+        "representative", "call me", "speak to a manager", "manager",
+        "file a complaint", "make a complaint", "i have a complaint", "complaint",
+        "i want a human", "connect me with an advisor", "advisor",
+    ]
+    esc_triggers = explicit_escalation_phrases if reg_info["is_regulatory"] else general_escalation_phrases
+    if any(p in lower for p in esc_triggers):
         reason_val = "customer_complaint" if any(w in lower for w in ["complaint", "manager"]) else "human_requested"
         priority_val = "urgent" if any(w in lower for w in ["complaint", "urgent", "emergency"]) else "high"
         return ToolPlan(
@@ -310,35 +339,48 @@ def plan_tools_deterministic(
             ],
         )
 
-    # Conversational phone-call controls (Repeat, Speak slower, End call)
-    if any(p in lower for p in ["repeat that", "what did you say", "say that again", "could you repeat", "pardon", "repeat"]):
-        return ToolPlan(
-            requires_tools=False,
-            intent="general_conversation",
-            tool_plan=[],
-        )
-    if any(p in lower for p in ["speak slower", "speak more slowly", "talk slower", "slow down", "too fast"]):
-        return ToolPlan(
-            requires_tools=False,
-            intent="general_conversation",
-            tool_plan=[],
-        )
-    if any(p in lower for p in ["end call", "hang up", "end the call", "disconnect"]):
-        return ToolPlan(
-            requires_tools=False,
-            intent="general_conversation",
-            tool_plan=[],
-        )
+    # Conversational phone-call controls & greetings
+    # GUARD (Phase 14.9): NEVER override legal, regulatory, policy, or property inquiries!
+    has_substantive_domain = bool(
+        reg_info["is_policy_or_legal"]
+        or is_policy_or_legal_query(user_message)
+        or PROPERTY_ID_PATTERN.search(user_message)
+        or re.search(r"\b(apartment|villa|townhouse|penthouse|studio|property|properties|bedroom|ejari|dewa|rera|dld|form\s*f|mou|deposit|commission|visa|mortgage|ltv|freehold|evict|law|decree|statute)\b", lower)
+    )
 
-    # 2. Greetings and capability inquiries
-    greeting_triggers = ["hello", "hi", "hey", "good morning", "good afternoon", "good evening", "how are you", "who are you"]
-    is_greeting = any(cleaned == g or cleaned.startswith(f"{g} ") for g in greeting_triggers)
-    if is_greeting or any(w in lower for w in ["what can you do", "help me", "who are you", "thank", "thanks", "bye", "goodbye"]):
-        return ToolPlan(
-            requires_tools=False,
-            intent="general_conversation",
-            tool_plan=[],
-        )
+    if not has_substantive_domain:
+        if any(p in lower for p in ["repeat that", "what did you say", "say that again", "could you repeat", "pardon"]) or cleaned == "repeat":
+            return ToolPlan(
+                requires_tools=False,
+                intent="general_conversation",
+                tool_plan=[],
+            )
+        if any(p in lower for p in ["speak slower", "speak more slowly", "talk slower", "slow down", "too fast"]):
+            return ToolPlan(
+                requires_tools=False,
+                intent="general_conversation",
+                tool_plan=[],
+            )
+        if any(p in lower for p in ["end call", "hang up", "end the call", "disconnect the call", "disconnect call"]) or cleaned in ("disconnect", "bye", "goodbye"):
+            return ToolPlan(
+                requires_tools=False,
+                intent="general_conversation",
+                tool_plan=[],
+            )
+
+        # 2. Greetings and capability inquiries (preserve customer name introductions like "Hello, my name is ...")
+        greeting_triggers = ["hello", "hi", "hey", "good morning", "good afternoon", "good evening", "how are you", "who are you"]
+        has_name_intro = bool(extracted_entities.get("full_name")) and not extract_search_parameters(user_message)
+        is_greeting = any(
+            cleaned == g or (cleaned.startswith(f"{g} ") and (len(cleaned.split()) <= 4 or has_name_intro))
+            for g in greeting_triggers
+        ) or has_name_intro
+        if is_greeting or any(w in lower for w in ["what can you do", "help me", "who are you", "thank", "thanks", "bye", "goodbye"]):
+            return ToolPlan(
+                requires_tools=False,
+                intent="general_conversation",
+                tool_plan=[],
+            )
 
     # 3. Explicit property ID lookup (e.g. "Tell me about EV-001")
     id_match = PROPERTY_ID_PATTERN.search(user_message)
@@ -395,6 +437,14 @@ def plan_tools_deterministic(
 
     # 5. Company Policy & Knowledge Base Queries
     policy_keywords = {
+        "legal_tenancy_question": [
+            "evict", "eviction", "12 months notice", "90 days notice", "notary public",
+            "rent increase", "rental increase", "rent index", "rera calculator", "rera rent",
+            "rental dispute", "dispute centre", "rdsc", "law 26", "law 33", "decree 43",
+            "tenancy law", "sublease", "sublet", "maintenance responsibility", "major maintenance",
+            "minor maintenance", "wear and tear", "break lease", "early termination",
+            "security deposit", "deposit refund", "deposit percentage",
+        ],
         "viewing_policy": ["viewing policy", "cancel a viewing", "cancellation policy", "viewing hours", "rebooking fee"],
         "rental_process": ["rental process", "how to rent", "ejari", "dewa deposit", "rental contract", "post-dated cheque", "cheques", "steps to rent"],
         "buying_process": ["buying process", "how to buy", "steps to buy", "steps to purchase", "buying steps", "process to buy", "purchase property", "mortgage pre-approval", "title deed", "dld fee", "memorandum of understanding", "form f"],
@@ -404,23 +454,41 @@ def plan_tools_deterministic(
     for doc_type, keywords in policy_keywords.items():
         if any(kw in lower for kw in keywords):
             intent_map = {
-                "viewing_policy": "company_policy",
-                "documentation_requirements": "company_policy",
-                "company_profile": "company_policy",
+                "legal_tenancy_question": "legal_tenancy_question",
+                "viewing_policy": "policy_question",
+                "documentation_requirements": "policy_question",
+                "company_profile": "policy_question",
                 "rental_process": "rental_procedure",
                 "buying_process": "buying_procedure",
             }
+            valid_doc_types = {"buying_process", "rental_process", "viewing_policy", "documentation_requirements", "company_profile", "faq"}
+            rag_params: Dict[str, Any] = {"query": user_message, "top_k": 5}
+            if doc_type in valid_doc_types:
+                rag_params["doc_type"] = doc_type
             return ToolPlan(
                 requires_tools=True,
-                intent=intent_map.get(doc_type, "company_policy"),
+                intent=intent_map.get(doc_type, "policy_question"),
                 tool_plan=[
                     ToolCallProposal(
                         tool_name="rag_knowledge",
-                        parameters={"query": user_message, "top_k": 3, "doc_type": doc_type},
+                        parameters=rag_params,
                         reason=f"Retrieve knowledge base information for {doc_type}.",
                     )
                 ],
             )
+
+    if reg_info["is_policy_or_legal"] or is_policy_or_legal_query(user_message):
+        return ToolPlan(
+            requires_tools=True,
+            intent=reg_info["intent_hint"] if reg_info["is_policy_or_legal"] else "policy_question",
+            tool_plan=[
+                ToolCallProposal(
+                    tool_name="rag_knowledge",
+                    parameters={"query": user_message, "top_k": 5},
+                    reason="Retrieve knowledge base information for regulatory/policy inquiry.",
+                )
+            ],
+        )
 
     # 6. Underspecified Requests requiring progressive clarification
     vague_phrases = ["i want to buy a property", "i want to rent a property", "i want something affordable", "looking for property", "show me properties", "i want a property"]
@@ -443,7 +511,8 @@ def plan_tools_deterministic(
     merged_filters = update_search_filters(user_message, existing_search_params)
     has_search_criteria = any(k in merged_filters for k in ["location", "property_type", "bedrooms", "max_price", "transaction_type"])
 
-    if has_search_criteria:
+    # Do not treat pure policy/legal queries as property search
+    if has_search_criteria and not is_policy_or_legal_query(user_message) and not reg_info["is_policy_or_legal"]:
         return ToolPlan(
             requires_tools=True,
             intent="property_search",
@@ -461,7 +530,7 @@ def plan_tools_deterministic(
         "property", "properties", "home", "homes", "listing", "listings", "available",
         "what do you have", "browse", "find a place", "places to rent", "places to buy",
     ]
-    if any(w in lower for w in broad_triggers):
+    if any(w in lower for w in broad_triggers) and not is_policy_or_legal_query(user_message) and not reg_info["is_policy_or_legal"]:
         return ToolPlan(
             requires_tools=True,
             intent="property_search",
@@ -530,7 +599,21 @@ def select_tool_plan(
         logger.info(f"Deterministic tool plan selected: intent={deterministic_plan.intent}, tools={len(deterministic_plan.tool_plan)}")
         return deterministic_plan
 
-    # 2. LLM-Assisted Planning Fallback
+    # 2. LLM-Assisted Planning Fallback (guarded by independent regulatory detector)
+    reg_info = classify_regulatory_query(user_message)
+    if reg_info["is_policy_or_legal"]:
+        return ToolPlan(
+            requires_tools=True,
+            intent=reg_info["intent_hint"],
+            tool_plan=[
+                ToolCallProposal(
+                    tool_name="rag_knowledge",
+                    parameters={"query": user_message, "top_k": 5},
+                    reason="Retrieve knowledge base information for regulatory/policy inquiry.",
+                )
+            ],
+        )
+
     llm = llm_service or get_llm_service()
     reg = get_tool_registry()
 

@@ -14,6 +14,10 @@ import re
 from typing import Any, Dict, List, Optional, Tuple
 
 from app.agents.prompts import INTENT_SYSTEM_PROMPT
+from app.rag.evidence_gate import (
+    classify_regulatory_query,
+    is_legal_or_tenancy_query,
+)
 from app.services.llm_service import LLMService, get_llm_service
 
 logger = logging.getLogger(__name__)
@@ -77,6 +81,38 @@ def preprocess_messy_speech(text: str) -> str:
 
 
 # ---------------------------------------------------------------------------
+# Policy & Legal Query Detection
+# ---------------------------------------------------------------------------
+
+POLICY_LEGAL_PATTERNS = [
+    r"\b(security\s*deposit|deposit\s*percentage|deposit\s*refund)\b",
+    r"\b(ejari|dewa|chiller|district\s*cooling|empower|tabreed)\b",
+    r"\b(post-dated\s*cheque|cheques?|cheque\s*bounce|installments?)\b",
+    r"\b(dld\s*fee|transfer\s*fee|title\s*deed|noc|developer\s*noc|form\s*[fab]|mou)\b",
+    r"\b(rera|rdsc|rental\s*dispute|dispute\s*centre|tribunal|tenancy\s*law|law\s*26|law\s*33|decree\s*43)\b",
+    r"\b(evict|eviction|eviction\s*notice|12\s*months?\s*notice|90\s*days?\s*notice|notary\s*public)\b",
+    r"\b(rent\s*increase|rental\s*increase|rent\s*index|rental\s*calculator)\b",
+    r"\b(sublease|sublet|sub-letting|subletting|assignment)\b",
+    r"\b(maintenance\s*responsibility|major\s*maintenance|minor\s*maintenance|wear\s*and\s*tear|painting)\b",
+    r"\b(break\s*lease|early\s*termination|lease\s*termination|penalty\s*clause)\b",
+    r"\b(viewing\s*policy|cancel\s*a?\s*viewing|cancellation\s*policy|viewing\s*hours|rebooking\s*fee)\b",
+    r"\b(broker\s*fee|agent\s*commission|commission\s*rate|agency\s*fee|vat|tax)\b",
+    r"\b(required\s*documents|documents?\s*do\s*i\s*need|passport\s*copy|emirates\s*id|residence\s*visa|salary\s*certificate)\b",
+    r"\b(company\s*profile|about\s*estatevoice|who\s*owns\s*estatevoice|office\s*location|rera\s*registration)\b",
+    r"\b(mortgage\s*pre-?approval|mortgage\s*eligibility|loan\s*to\s*value|ltv)\b",
+    r"\b(power\s*of\s*attorney|poa)\b",
+    r"\b(crypto|cryptocurrency|bitcoin|usdt|guaranteed\s*return|guaranteed\s*yield)\b",
+]
+
+def is_policy_or_legal_query(text: str) -> bool:
+    """Detects whether user query pertains to policies, regulations, legal rules, or procedures."""
+    if classify_regulatory_query(text)["is_policy_or_legal"]:
+        return True
+    lower = text.lower()
+    return any(re.search(pat, lower) for pat in POLICY_LEGAL_PATTERNS)
+
+
+# ---------------------------------------------------------------------------
 # Fast deterministic extraction
 # ---------------------------------------------------------------------------
 
@@ -90,18 +126,23 @@ def extract_deterministic_intent(
     """
     text = message.strip()
     lower = text.lower()
+    reg_info = classify_regulatory_query(text)
 
-    # 0. Human Escalation Triggers (Phase 7)
-    escalation_phrases = [
+    # 0. Human Escalation Triggers (Phase 7) — protect legal questions mentioning 'manager' or 'advisor'
+    explicit_escalation_phrases = [
         "talk to a human", "speak to a human", "speak to an agent", "talk to an agent",
         "speak with an agent", "real person", "human agent", "human representative",
-        "talk to someone", "representative", "speak to a representative", "call me",
-        "speak to a manager", "manager", "file a complaint", "make a complaint",
-        "i have a complaint", "complaint", "i want a human", "transfer me to a human",
+        "talk to someone", "speak to a representative", "transfer me to a human",
         "customer service agent", "human please", "connect me with an agent",
-        "connect me with an advisor", "advisor", "connect me with a specialist",
+        "connect me with a specialist",
     ]
-    if any(p in lower for p in escalation_phrases):
+    general_escalation_phrases = explicit_escalation_phrases + [
+        "representative", "call me", "speak to a manager", "manager",
+        "file a complaint", "make a complaint", "i have a complaint", "complaint",
+        "i want a human", "connect me with an advisor", "advisor",
+    ]
+    esc_list = explicit_escalation_phrases if reg_info["is_regulatory"] else general_escalation_phrases
+    if any(p in lower for p in esc_list):
         return {
             "intent": "human_escalation",
             "confidence": 0.99,
@@ -215,10 +256,11 @@ def extract_deterministic_intent(
             "missing_information": [],
         }
 
-    # 1. General conversation / greetings
+    # 1. General conversation / greetings (NEVER override substantive legal/policy/search requests)
     greetings = {"hello", "hi", "hey", "good morning", "good afternoon", "good evening", "how are you", "who are you"}
     cleaned_greeting = re.sub(r"[^\w\s]", "", lower).strip()
-    if cleaned_greeting in greetings or lower in ("thanks", "thank you", "bye", "goodbye"):
+    is_pure_greeting = cleaned_greeting in greetings or cleaned_greeting in ("thanks", "thank you", "bye", "goodbye")
+    if is_pure_greeting and not reg_info["is_policy_or_legal"]:
         return {
             "intent": "general_conversation",
             "confidence": 0.99,
@@ -265,19 +307,42 @@ def extract_deterministic_intent(
             "missing_information": [],
         }
 
-    # 3. Policy & Procedure questions
+    # 3. Policy & Procedure & Legal questions
     policy_keywords = {
-        "viewing_policy": ["viewing policy", "cancel a viewing", "cancellation policy", "viewing hours", "rebooking fee"],
-        "rental_process": ["rental process", "how to rent", "ejari", "dewa deposit", "rental contract", "post-dated cheque"],
-        "buying_process": ["buying process", "how to buy", "purchase property", "mortgage pre-approval", "title deed", "dld fee", "memorandum of understanding", "form f"],
-        "documentation_requirements": ["required documents", "what documents do i need", "documentation requirements"],
-        "company_profile": ["company profile", "about estatevoice", "who owns estatevoice", "office location", "rera registration"],
+        "legal_tenancy_question": [
+            "evict", "eviction", "12 months notice", "90 days notice", "notary public",
+            "rent increase", "rental increase", "rent index", "rera calculator", "rera rent",
+            "rental dispute", "dispute centre", "rdsc", "law 26", "law 33", "decree 43",
+            "tenancy law", "sublease", "sublet", "maintenance responsibility", "major maintenance",
+            "minor maintenance", "wear and tear", "break lease", "early termination",
+            "security deposit", "deposit refund", "deposit percentage",
+        ],
+        "policy_question": [
+            "viewing policy", "cancel a viewing", "cancellation policy", "viewing hours",
+            "rebooking fee", "broker fee", "agent commission", "agency fee", "vat", "admin fee",
+            "required documents", "what documents do i need", "documentation requirements",
+            "company profile", "about estatevoice", "who owns estatevoice", "office location",
+            "rera registration",
+        ],
+        "rental_procedure": [
+            "rental process", "how to rent", "steps to rent", "ejari", "dewa deposit", "dewa",
+            "chiller", "district cooling", "rental contract", "post-dated cheque", "cheques",
+        ],
+        "buying_process": [
+            "buying process", "how to buy", "purchase property", "steps to buy",
+            "mortgage pre-approval", "title deed", "dld fee", "transfer fee", "4% fee",
+            "memorandum of understanding", "form f", "form a", "noc", "developer noc",
+        ],
+        "unsupported_request": [
+            "cryptocurrency", "bitcoin", "usdt", "crypto", "guaranteed return", "guaranteed yield",
+            "guaranteed 100%", "court lawsuit", "lawsuit against", "sue my landlord", "sue the developer",
+        ],
     }
 
     # Check for combined request: user asks for property AND rental/buying requirements
     is_combined = (
         ("apartment" in lower or "villa" in lower or "townhouse" in lower or "property" in lower) and
-        any(w in lower for w in ["and explain", "and what documents", "and how do i rent", "and how do i buy", "and tell me about ejari"])
+        any(w in lower for w in ["and explain", "and what documents", "and how do i rent", "and how do i buy", "and tell me about ejari", "and what is the deposit"])
     )
 
     if is_combined:
@@ -286,20 +351,30 @@ def extract_deterministic_intent(
     for doc_type, keywords in policy_keywords.items():
         if any(kw in lower for kw in keywords):
             intent_map = {
-                "viewing_policy": "company_policy",
-                "documentation_requirements": "company_policy",
-                "company_profile": "company_policy",
-                "rental_process": "rental_procedure",
+                "legal_tenancy_question": "legal_tenancy_question",
+                "policy_question": "policy_question",
+                "rental_procedure": "rental_procedure",
                 "buying_process": "buying_procedure",
+                "unsupported_request": "unsupported_request",
             }
             return {
                 "intent": intent_map.get(doc_type, "company_policy"),
-                "confidence": 0.90,
+                "confidence": 0.95,
                 "property_id": None,
                 "search_params": {},
                 "knowledge_query": text,
                 "missing_information": [],
             }
+
+    if reg_info["is_policy_or_legal"]:
+        return {
+            "intent": reg_info["intent_hint"],
+            "confidence": 0.95,
+            "property_id": None,
+            "search_params": {},
+            "knowledge_query": text,
+            "missing_information": [],
+        }
 
     # 4. Too vague / clarification needed
     vague_phrases = ["i want to buy a property", "i want to rent a property", "i want something affordable", "looking for property", "show me properties"]
@@ -399,6 +474,13 @@ def extract_search_parameters(text: str) -> Dict[str, Any]:
     """Extract property filtering parameters using regex & keyword maps."""
     params: Dict[str, Any] = {}
     lower = text.lower()
+
+    # Guard against extracting property search filters from pure policy/legal queries
+    is_search_intent = any(re.search(pat, lower) for pat in [
+        r"\b(find|search|show\s+me|list|looking\s+for|browse|what\s+do\s+you\s+have|any\s+(apartments|villas|properties|flats|studios))\b",
+    ])
+    if is_policy_or_legal_query(text) and not is_search_intent:
+        return {}
 
     # Location
     for loc in KNOWN_LOCATIONS:
@@ -627,24 +709,35 @@ def analyze_intent_and_update_state(
     if det:
         analysis = det
     else:
-        # Check if user message adds filters to an ongoing property search
-        new_params = extract_search_parameters(cleaned_message)
-        if new_params and (existing_search_params or any(k in new_params for k in ["location", "property_type", "bedrooms", "max_price", "min_price"])):
+        # Check if user message is a policy or legal query first
+        if is_policy_or_legal_query(cleaned_message):
             analysis = {
-                "intent": "property_search",
-                "confidence": 0.90,
+                "intent": "legal_tenancy_question" if any(w in cleaned_message.lower() for w in ["evict", "rent increase", "law", "rdsc", "dispute", "decree", "maintenance", "sublease", "notary", "cheque bounce", "deposit"]) else "policy_question",
+                "confidence": 0.95,
                 "property_id": None,
-                "search_params": new_params,
-                "knowledge_query": None,
+                "search_params": {},
+                "knowledge_query": cleaned_message,
                 "missing_information": [],
             }
         else:
-            # Fall back to local LLM structured classification
-            analysis = classify_intent_with_llm(
-                cleaned_message,
-                recent_messages=recent_messages or [],
-                llm_service=llm_service,
-            )
+            # Check if user message adds filters to an ongoing property search
+            new_params = extract_search_parameters(cleaned_message)
+            if new_params and (existing_search_params or any(k in new_params for k in ["location", "property_type", "bedrooms", "max_price", "min_price"])):
+                analysis = {
+                    "intent": "property_search",
+                    "confidence": 0.90,
+                    "property_id": None,
+                    "search_params": new_params,
+                    "knowledge_query": None,
+                    "missing_information": [],
+                }
+            else:
+                # Fall back to local LLM structured classification
+                analysis = classify_intent_with_llm(
+                    cleaned_message,
+                    recent_messages=recent_messages or [],
+                    llm_service=llm_service,
+                )
 
     # 2. Extract and merge search parameters across multi-turn
     new_extracted = extract_search_parameters(cleaned_message)
@@ -694,14 +787,14 @@ def route_after_intent_analysis(state: Dict[str, Any]) -> str:
     if intent == "human_escalation":
         return "human_escalation"
 
-    if intent in ("customer_collection", "consent_withdrawal"):
+    if intent in ("customer_collection", "consent_withdrawal", "contact_capture"):
         return "customer_collection"
 
     # Phase 8: Appointment Booking / Reschedule / Cancel / Check
-    if intent in ("appointment_booking", "appointment_reschedule", "appointment_cancel", "appointment_check"):
+    if intent in ("appointment_booking", "appointment_reschedule", "appointment_cancel", "appointment_check", "appointment_book"):
         return "appointment_booking"
 
-    if state.get("out_of_market") or intent == "out_of_market":
+    if state.get("out_of_market") or intent in ("out_of_market", "unsupported_request"):
         return "direct_response"
 
     intent = state.get("detected_intent", "general_conversation")
@@ -713,7 +806,7 @@ def route_after_intent_analysis(state: Dict[str, Any]) -> str:
     if intent == "combined_request":
         return "combined_tool"
 
-    if intent == "property_search":
+    if intent in ("property_search", "property_comparison"):
         return "property_search"
 
     if intent in ("property_details", "property_availability", "property_pricing"):
@@ -721,7 +814,7 @@ def route_after_intent_analysis(state: Dict[str, Any]) -> str:
             return "property_details"
         return "property_search"
 
-    if intent in ("buying_procedure", "rental_procedure", "company_policy", "location_recommendation"):
+    if intent in ("buying_procedure", "rental_procedure", "company_policy", "policy_question", "legal_tenancy_question", "location_recommendation"):
         return "rag_retrieval"
 
     if intent == "general_conversation" or not state.get("requires_tools", True):

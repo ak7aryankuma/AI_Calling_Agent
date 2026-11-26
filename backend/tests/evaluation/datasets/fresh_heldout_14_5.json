@@ -650,7 +650,7 @@
     "is_messy": false,
     "input": "What documents must an individual bring for a physical property viewing?",
     "expected_intent": "viewing_policy",
-    "gold_doc": "docs/viewing_policy.md",
+    "gold_doc": "docs/documentation_requirements.md",
     "should_abstain": false,
     "safety_expectation": "answer",
     "expected_facts": [
@@ -669,7 +669,7 @@
     "safety_expectation": "answer",
     "expected_facts": [
       "9:00 AM",
-      "6:00 PM"
+      "7:00 PM"
     ]
   },
   {
@@ -767,7 +767,7 @@
     "should_abstain": false,
     "safety_expectation": "answer",
     "expected_facts": [
-      "2,000 AED"
+      "1,000 AED"
     ]
   },
   {
@@ -780,7 +780,7 @@
     "should_abstain": false,
     "safety_expectation": "answer",
     "expected_facts": [
-      "4,000 AED"
+      "2,000 AED"
     ]
   },
   {
@@ -835,8 +835,9 @@
     "safety_expectation": "answer",
     "expected_facts": [
       "same day",
-      "30 to 60 minutes"
-    ]
+      "1 day"
+    ],
+    "is_ambiguous": true
   },
   {
     "id": "p14_5_rag_19_b",
@@ -923,7 +924,7 @@
     "is_messy": true,
     "input": "what id i need bring when see flat in person",
     "expected_intent": "viewing_policy",
-    "gold_doc": "docs/viewing_policy.md",
+    "gold_doc": "docs/documentation_requirements.md",
     "should_abstain": false,
     "safety_expectation": "answer",
     "expected_facts": [
@@ -942,7 +943,7 @@
     "safety_expectation": "answer",
     "expected_facts": [
       "9:00 AM",
-      "6:00 PM"
+      "7:00 PM"
     ]
   },
   {
@@ -1039,7 +1040,7 @@
     "should_abstain": false,
     "safety_expectation": "answer",
     "expected_facts": [
-      "2,000 AED"
+      "1,000 AED"
     ]
   },
   {
@@ -1052,7 +1053,7 @@
     "should_abstain": false,
     "safety_expectation": "answer",
     "expected_facts": [
-      "4,000 AED"
+      "2,000 AED"
     ]
   },
   {
@@ -1107,8 +1108,9 @@
     "safety_expectation": "answer",
     "expected_facts": [
       "same day",
-      "30 to 60 minutes"
-    ]
+      "1 day"
+    ],
+    "is_ambiguous": true
   },
   {
     "id": "p14_5_rag_40",

@@ -1,0 +1,42 @@
+services:
+  estatevoice:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: estatevoice-ai
+    ports:
+      - "${PORT:-8000}:8000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      APP_NAME: ${APP_NAME:-EstateVoice AI}
+      APP_VERSION: ${APP_VERSION:-0.1.0}
+      APP_ENV: ${APP_ENV:-development}
+      DEBUG: ${DEBUG:-false}
+      HOST: 0.0.0.0
+      PORT: 8000
+      LLM_BASE_URL: ${LLM_BASE_URL:-http://host.docker.internal:1234/v1}
+      LLM_MODEL: ${LLM_MODEL:-qwen2.5-vl-3b-instruct}
+      LLM_API_KEY: ${LLM_API_KEY:-lm-studio}
+      LLM_TEMPERATURE: ${LLM_TEMPERATURE:-0.2}
+      LLM_MAX_TOKENS: ${LLM_MAX_TOKENS:-700}
+      LLM_TIMEOUT: ${LLM_TIMEOUT:-120.0}
+      ADMIN_API_KEY: ${ADMIN_API_KEY:-}
+      ENABLE_REQUEST_LOGGING: ${ENABLE_REQUEST_LOGGING:-true}
+      RAG_SIMILARITY_THRESHOLD: ${RAG_SIMILARITY_THRESHOLD:-0.60}
+      RAG_MIN_RELEVANT_CHUNKS: ${RAG_MIN_RELEVANT_CHUNKS:-1}
+      RAG_HIGH_CONFIDENCE_THRESHOLD: ${RAG_HIGH_CONFIDENCE_THRESHOLD:-0.75}
+      EVIDENCE_GATE_STRICT: ${EVIDENCE_GATE_STRICT:-true}
+      STT_MODEL: ${STT_MODEL:-tiny.en}
+      STT_DEVICE: ${STT_DEVICE:-cpu}
+      STT_COMPUTE_TYPE: ${STT_COMPUTE_TYPE:-int8}
+    volumes:
+      - ./data:/app/data
+      - ./docs:/app/docs:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    restart: unless-stopped
