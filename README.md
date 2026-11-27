@@ -138,7 +138,9 @@ Once running, open:
 
 ### Demo Video
 
-- **AI Calling Agent Demo**: [Watch Demo Video (MP4)](docs/assets/ai-calling-agent-demo.mp4)
+[![EstateVoice AI Calling Agent Demo](docs/assets/ai-calling-agent-demo.gif)](https://github.com/ak7aryankuma/AI_Calling_Agent/raw/master/docs/assets/ai-calling-agent-demo.mp4)
+
+- **Full Demo with Voice Audio (3 min, 3.0 MB H.264 MP4)**: [Download / Open MP4](https://github.com/ak7aryankuma/AI_Calling_Agent/raw/master/docs/assets/ai-calling-agent-demo.mp4)
 
 <video src="docs/assets/ai-calling-agent-demo.mp4" controls width="100%"></video>
 
